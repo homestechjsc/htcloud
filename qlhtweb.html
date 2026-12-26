@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quản trị nội dung htweb.html — Dalat Star Hotel</title>
+  <link rel="icon" type="image/png" href="https://homestechjsc.vn/wp-content/uploads/2026/12/htroomhub.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F3F6F8; color: #142B3B; }
+    .panel { background: #fff; border: 1px solid #E3EBEF; border-radius: 20px; box-shadow: 0 6px 20px rgba(20,43,59,.04); }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-30 bg-[#142B3B] text-white border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <img src="https://homestechjsc.vn/wp-content/uploads/2026/12/htroomhub.png" class="w-9 h-9 rounded-xl bg-white/10 p-1 object-contain" alt="Logo" />
+        <div>
+          <div class="font-extrabold text-sm">QLHTWEB CMS</div>
+          <div class="text-[11px] text-[#8CE3D7]">Quản lý nội dung website khách sạn</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="htweb.html" target="_blank" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Xem htweb.html</a>
+        <button type="button" onclick="saveAllConfig()" class="px-4 py-2 rounded-xl bg-[#18A999] hover:bg-[#149385] text-[#102331] text-xs font-extrabold">Lưu xuất bản</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- Kết nối Firebase DB -->
+    <section class="panel p-5 flex flex-col md:flex-row gap-3 items-stretch md:items-end">
+      <div class="flex-1">
+        <label class="block text-xs font-bold text-stone-600 mb-1">Firebase Realtime Database URL (đồng bộ với admin.js)</label>
+        <input id="db-url" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm" />
+      </div>
+      <div class="w-full md:w-56">
+        <label class="block text-xs font-bold text-stone-600 mb-1">Auth / Secret Token (tùy chọn)</label>
+        <input id="db-token" type="password" placeholder="Để trống nếu Rules cho phép" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm" />
+      </div>
+      <button type="button" onclick="loadFromCloud()" class="px-4 py-2.5 rounded-xl bg-[#142B3B] text-white text-xs font-bold">Tải từ DB</button>
+    </section>
+
+    <div id="cms-toast" class="hidden px-4 py-3 rounded-xl text-xs font-bold"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Thương hiệu & Hero -->
+        <section class="panel p-5 space-y-3">
+          <h2 class="text-base font-extrabold">1. Thương hiệu & Banner chính</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-bold text-stone-500">Tên khách sạn</label><input id="f-brandName" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+            <div><label class="text-xs font-bold text-stone-500">Khẩu hiệu phụ</label><input id="f-tagline" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-bold text-stone-500">URL Logo</label><input id="f-logoUrl" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+            <div><label class="text-xs font-bold text-stone-500">Badge Hero</label><input id="f-heroBadge" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+          </div>
+          <div><label class="text-xs font-bold text-stone-500">Tiêu đề Hero</label><input id="f-heroTitle" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+          <div><label class="text-xs font-bold text-stone-500">Mô tả Hero</label><textarea id="f-heroSubtitle" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm"></textarea></div>
+          <div><label class="text-xs font-bold text-stone-500">URL Ảnh nền Hero</label><input id="f-heroImage" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+        </section>
+
+        <!-- Giới thiệu & Liên hệ -->
+        <section class="panel p-5 space-y-3">
+          <h2 class="text-base font-extrabold">2. Giới thiệu, chính sách & liên hệ</h2>
+          <div><label class="text-xs font-bold text-stone-500">Tiêu đề giới thiệu</label><input id="f-aboutHeading" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+          <div><label class="text-xs font-bold text-stone-500">Nội dung giới thiệu</label><textarea id="f-aboutBody" rows="4" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm"></textarea></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><label class="text-xs font-bold text-stone-500">Nhận phòng</label><input id="f-checkInTime" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+            <div><label class="text-xs font-bold text-stone-500">Trả phòng</label><input id="f-checkOutTime" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+            <div class="col-span-2"><label class="text-xs font-bold text-stone-500">Hotline / Zalo</label><input id="f-phone" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+          </div>
+          <div><label class="text-xs font-bold text-stone-500">Địa chỉ</label><input id="f-address" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+          <div><label class="text-xs font-bold text-stone-500">Thông tin ngân hàng cọc</label><input id="f-bankInfo" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+          <div><label class="text-xs font-bold text-stone-500">Chính sách hủy/đổi</label><input id="f-policy" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm" /></div>
+        </section>
+      </div>
+
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Tiện ích -->
+        <section class="panel p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold">3. Tiện ích nổi bật</h2>
+            <button type="button" onclick="addAmenity()" class="text-xs font-bold text-[#087F78]">+ Thêm</button>
+          </div>
+          <div id="amenities-editor" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Gallery -->
+        <section class="panel p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold">4. Thư viện ảnh Gallery</h2>
+            <button type="button" onclick="addGallery()" class="text-xs font-bold text-[#087F78]">+ Thêm</button>
+          </div>
+          <div id="gallery-editor" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Xuất/Nhập JSON -->
+        <section class="panel p-5 space-y-2.5">
+          <h2 class="text-base font-extrabold">5. Sao lưu JSON</h2>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportJson()" class="flex-1 py-2 rounded-xl bg-stone-100 text-xs font-bold">Tải JSON</button>
+            <label class="flex-1 py-2 rounded-xl bg-stone-100 text-xs font-bold text-center cursor-pointer">
+              Nhập JSON <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+            </label>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const CMS_STATE = {
+      amenities: [
+        { icon: "fa-wifi", title: "Wi-Fi cáp quang", desc: "Phủ sóng ổn định từng tầng" },
+        { icon: "fa-car", title: "Bãi đỗ xe thuận tiện", desc: "An ninh camera 24/7" }
+      ],
+      gallery: [
+        { title: "Sảnh đón khách", url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=75" }
+      ]
+    };
+
+    function notify(msg, ok = true) {
+      const el = document.getElementById("cms-toast");
+      el.className = `px-4 py-3 rounded-xl text-xs font-bold ${ok ? "bg-emerald-50 text-emerald-900 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200"}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function fillForm(c) {
+      const map = ["brandName","tagline","logoUrl","heroBadge","heroTitle","heroSubtitle","heroImage","aboutHeading","aboutBody","checkInTime","checkOutTime","phone","address","bankInfo","policy"];
+      map.forEach((k) => { const el = document.getElementById("f-" + k); if (el) el.value = c[k] || ""; });
+      CMS_STATE.amenities = Array.isArray(c.amenities) ? c.amenities : CMS_STATE.amenities;
+      CMS_STATE.gallery = Array.isArray(c.gallery) ? c.gallery : CMS_STATE.gallery;
+      renderEditors();
+    }
+
+    function collectForm() {
+      const c = {
+        amenities: CMS_STATE.amenities,
+        gallery: CMS_STATE.gallery,
+        updatedAt: Date.now()
+      };
+      ["brandName","tagline","logoUrl","heroBadge","heroTitle","heroSubtitle","heroImage","aboutHeading","aboutBody","checkInTime","checkOutTime","phone","address","bankInfo","policy"].forEach((k) => {
+        c[k] = document.getElementById("f-" + k).value.trim();
+      });
+      return c;
+    }
+
+    function renderEditors() {
+      document.getElementById("amenities-editor").innerHTML = CMS_STATE.amenities.map((a, i) => `
+        <div class="p-3 rounded-xl bg-[#F3F6F8] space-y-2">
+          <div class="flex gap-2">
+            <input value="${a.icon || "fa-star"}" oninput="CMS_STATE.amenities[${i}].icon=this.value" placeholder="fa-wifi" class="w-28 px-2.5 py-1.5 rounded-lg border bg-white text-xs" />
+            <input value="${a.title || ""}" oninput="CMS_STATE.amenities[${i}].title=this.value" placeholder="Tên tiện ích" class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs" />
+            <button type="button" onclick="CMS_STATE.amenities.splice(${i},1);renderEditors()" class="px-2 text-rose-600 text-xs font-bold">Xóa</button>
+          </div>
+          <input value="${a.desc || ""}" oninput="CMS_STATE.amenities[${i}].desc=this.value" placeholder="Mô tả ngắn" class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-xs" />
+        </div>
+      `).join("");
+
+      document.getElementById("gallery-editor").innerHTML = CMS_STATE.gallery.map((g, i) => `
+        <div class="p-3 rounded-xl bg-[#F3F6F8] space-y-2">
+          <div class="flex gap-2">
+            <input value="${g.title || ""}" oninput="CMS_STATE.gallery[${i}].title=this.value" placeholder="Chú thích ảnh" class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs" />
+            <button type="button" onclick="CMS_STATE.gallery.splice(${i},1);renderEditors()" class="px-2 text-rose-600 text-xs font-bold">Xóa</button>
+          </div>
+          <input value="${g.url || ""}" oninput="CMS_STATE.gallery[${i}].url=this.value" placeholder="https://..." class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-xs" />
+        </div>
+      `).join("");
+    }
+
+    function addAmenity() { CMS_STATE.amenities.push({ icon: "fa-check", title: "Tiện ích mới", desc: "" }); renderEditors(); }
+    function addGallery() { CMS_STATE.gallery.push({ title: "Ảnh mới", url: "" }); renderEditors(); }
+
+    async function loadFromCloud() {
+      const base = document.getElementById("db-url").value.trim().replace(/\/+$/, "");
+      const token = document.getElementById("db-token").value.trim();
+      localStorage.setItem("HT_PMS_DB_URL", base);
+      if (!base) return notify("Chưa nhập URL Firebase DB; đang dùng bản lưu cục bộ.", false);
+      try {
+        const q = token ? `?auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/websiteConfig.json${q}`);
+        if (!res.ok) throw new Error("Lỗi đọc websiteConfig");
+        const data = await res.json();
+        if (data) { fillForm(data); localStorage.setItem("HT_WEBSITE_CONFIG", JSON.stringify(data)); notify("Đã tải cấu hình từ Firebase."); }
+        else notify("Chưa có dữ liệu websiteConfig trên DB, hãy bấm Lưu xuất bản.", false);
+      } catch (e) { notify(e.message, false); }
+    }
+
+    async function saveAllConfig() {
+      const cfg = collectForm();
+      localStorage.setItem("HT_WEBSITE_CONFIG", JSON.stringify(cfg));
+      const base = document.getElementById("db-url").value.trim().replace(/\/+$/, "");
+      const token = document.getElementById("db-token").value.trim();
+      if (base) {
+        localStorage.setItem("HT_PMS_DB_URL", base);
+        try {
+          const q = token ? `?auth=${encodeURIComponent(token)}` : "";
+          const res = await fetch(`${base}/websiteConfig.json${q}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
+          if (!res.ok) throw new Error("Không ghi được lên Firebase (kiểm tra Rules/token).");
+          return notify("Đã lưu cục bộ và xuất bản lên Firebase /websiteConfig.");
+        } catch (e) {
+          return notify("Đã lưu localStorage nhưng lỗi cloud: " + e.message, false);
+        }
+      }
+      notify("Đã lưu cấu hình vào localStorage (htweb.html sẽ đọc ngay).");
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(collectForm(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "htweb-config.json";
+      a.click();
+    }
+
+    function importJson(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { fillForm(JSON.parse(r.result)); notify("Đã nhập JSON."); } catch { notify("JSON không hợp lệ.", false); } };
+      r.readAsText(f);
+    }
+
+    (function init() {
+      const savedUrl = localStorage.getItem("HT_PMS_DB_URL") || "";
+      document.getElementById("db-url").value = savedUrl;
+      const savedCfg = JSON.parse(localStorage.getItem("HT_WEBSITE_CONFIG") || "null") || {
+        brandName: "Dalat Star Hotel",
+        tagline: "Đà Lạt • Boutique Resort & Stay",
+        logoUrl: "https://homestechjsc.vn/wp-content/uploads/2026/12/htroomhub.png",
+        heroBadge: "Đà Lạt • Không gian nghỉ dưỡng",
+        heroTitle: "Chạm vào sương mai Đà Lạt, lưu trú trọn vẹn.",
+        heroSubtitle: "Khách sạn boutique gần trung tâm với ban công đón nắng và dịch vụ 24/7.",
+        heroImage: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80",
+        aboutHeading: "Câu chuyện & Trải nghiệm lưu trú",
+        aboutBody: "Không gian ấm áp, tiện nghi đầy đủ, đồng bộ trực tiếp quầy lễ tân.",
+        checkInTime: "14:00",
+        checkOutTime: "12:00",
+        phone: "0906 255 788",
+        address: "Đà Lạt, Lâm Đồng",
+        bankInfo: "VCB • 0000000000 • DALAT STAR HOTEL",
+        policy: "Hỗ trợ đổi lịch miễn phí trước 24h.",
+        amenities: CMS_STATE.amenities,
+        gallery: CMS_STATE.gallery
+      };
+      fillForm(savedCfg);
+      if (savedUrl) loadFromCloud();
+    })();
+  </script>
+</body>
+</html>

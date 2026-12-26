@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTCloud — Cấp phát & Cấu hình khóa TTLock (Admin)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #F2F7FC;
+      color: #082C62;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 lg:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <header class="bg-white rounded-2xl border border-[#DCE8F3] p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div class="flex items-center gap-3.5">
+        <img
+          src="https://homestechjsc.vn/wp-content/uploads/2026/12/logo2.png"
+          alt="HOMESTECH JSC"
+          class="h-11 w-auto object-contain rounded-lg bg-[#F2F7FC] p-1 border border-[#DCE8F3]"
+        />
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#087ED6]">HOMESTECH JSC • Provisioning Portal</p>
+          <h1 class="text-xl font-extrabold text-[#082C62] mt-0.5">Cấu hình khóa TTLock cho khách hàng</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnExportJson" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#DCE8F3] text-xs font-bold text-[#082C62] transition">
+          <i class="fa-solid fa-file-export mr-1.5"></i>Xuất JSON
+        </button>
+        <label class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#DCE8F3] text-xs font-bold text-[#082C62] cursor-pointer transition">
+          <i class="fa-solid fa-file-import mr-1.5"></i>Nhập JSON
+          <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </header>
+
+    <!-- 1. Kết nối Firebase RTDB khách hàng -->
+    <section class="bg-white rounded-2xl border border-[#DCE8F3] p-5 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-[#082C62]">1. Kết nối Firebase RTDB khách hàng</h2>
+        <span id="cfgPathPreview" class="text-[11px] font-mono text-slate-400">pms/settings/ttlock</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Database URL</label>
+          <input id="fbUrl" placeholder="https://xxx.firebasedatabase.app" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Mã khách hàng / Tenant ID</label>
+          <input id="tenantId" placeholder="KH001" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Auth / DB Secret (nếu dùng REST)</label>
+          <input id="fbAuth" type="password" placeholder="Tùy chọn" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" id="btnLoadTenant" class="px-4 py-2 rounded-xl bg-[#082C62] hover:bg-[#104B91] text-white text-xs font-bold transition">
+          <i class="fa-solid fa-rotate mr-1.5"></i>Tải dữ liệu phòng &amp; cấu hình
+        </button>
+        <span id="statusText" class="text-xs font-medium text-slate-500">Sẵn sàng.</span>
+      </div>
+    </section>
+
+    <!-- 2. Thông số Proxy TTLock -->
+    <section class="bg-white rounded-2xl border border-[#DCE8F3] p-5 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-[#082C62]">2. Thông số Proxy TTLock</h2>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+          <input type="checkbox" id="ttEnabled" class="w-4 h-4 accent-[#082C62]" />
+          Kích hoạt TTLock
+        </label>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Proxy URL (Backend / Cloud Function)</label>
+          <input id="proxyUrl" type="url" placeholder="https://api.yourdomain.com/ttlock" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Proxy Bearer Token</label>
+          <input id="proxyToken" type="password" placeholder="Nhập token bảo vệ proxy..." class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm items-center">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Độ dài mã số mặc định</label>
+          <select id="pinLength" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white focus:outline-none focus:border-[#087ED6]">
+            <option value="6">6 chữ số</option>
+            <option value="7">7 chữ số</option>
+            <option value="8">8 chữ số</option>
+          </select>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs cursor-pointer pt-4">
+          <input type="checkbox" id="autoCreate" class="w-4 h-4 accent-[#082C62]" checked /> Tự tạo mã khi Check-in
+        </label>
+        <label class="inline-flex items-center gap-2 text-xs cursor-pointer pt-4">
+          <input type="checkbox" id="autoDelete" class="w-4 h-4 accent-[#082C62]" checked /> Tự thu hồi khi Check-out
+        </label>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" id="btnTestProxy" class="px-4 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#DCE8F3] text-xs font-bold text-[#082C62] transition">
+          Kiểm tra kết nối
+        </button>
+        <button type="button" id="btnSaveConfig" class="px-5 py-2 rounded-xl bg-[#087ED6] hover:bg-[#086CB9] text-white text-xs font-bold transition">
+          Lưu cấu hình TTLock
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Ánh xạ Phòng <-> Lock ID -->
+    <section class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden shadow-sm">
+      <div class="p-4 border-b border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-[#082C62]">3. Ánh xạ Phòng &harr; Lock ID</h2>
+        <button type="button" id="btnSaveAllMaps" class="px-4 py-2 rounded-xl bg-[#082C62] hover:bg-[#104B91] text-white text-xs font-bold transition">
+          Lưu tất cả mapping
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase">
+            <tr>
+              <th class="px-4 py-2.5">Phòng</th>
+              <th class="px-4 py-2.5">Lock ID</th>
+              <th class="px-4 py-2.5">Tên gợi nhớ</th>
+              <th class="px-4 py-2.5 text-center">Gateway</th>
+            </tr>
+          </thead>
+          <tbody id="mapBody" class="divide-y divide-[#DCE8F3]">
+            <tr>
+              <td colspan="4" class="px-4 py-6 text-center text-xs text-slate-400">Nhập Database URL rồi bấm Tải dữ liệu.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Test kết nối khóa & tạo / thu hồi mã PIN Check-in -->
+    <section class="bg-white rounded-2xl border border-[#DCE8F3] p-5 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-[#082C62]">4. Test kết nối khóa &amp; tạo / thu hồi mã PIN Check-in</h2>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" id="saveTestToRoom" class="w-4 h-4 accent-[#082C62]" />
+          Ghi mã test vào phòng trên RTDB
+        </label>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Phòng (đã có Lock ID)</label>
+          <select id="testRoomSelect" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white focus:outline-none focus:border-[#087ED6]">
+            <option value="">Chưa tải phòng</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Tên khách</label>
+          <input id="testGuestName" value="Khách test" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Giờ nhận (Check-in)</label>
+          <input id="testCheckIn" type="datetime-local" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Giờ trả (Check-out)</label>
+          <input id="testCheckOut" type="datetime-local" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl focus:outline-none focus:border-[#087ED6]" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btnCreateTestPin" class="px-4 py-2 rounded-xl bg-[#087ED6] hover:bg-[#086CB9] text-white text-xs font-bold transition">
+          <i class="fa-solid fa-key mr-1.5"></i>Tạo mã PIN test
+        </button>
+        <button type="button" id="btnDeleteTestPin" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+          <i class="fa-solid fa-trash-can mr-1.5"></i>Thu hồi mã vừa tạo
+        </button>
+        <button type="button" id="btnCopyLastPin" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#DCE8F3] text-xs font-bold text-[#082C62] transition">
+          Copy mã PIN
+        </button>
+      </div>
+      <pre id="testPinResult" class="p-3.5 rounded-xl bg-[#F2F7FC] border border-[#DCE8F3] text-xs text-[#082C62] overflow-x-auto">Chưa chạy test.</pre>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const LOCAL_META_KEY = "htcloud_ttlock_admin_meta_v1";
+
+      let roomsCache = {};
+      let configCache = {
+        enabled: false,
+        proxyUrl: "",
+        proxyToken: "",
+        defaultPinLength: 6,
+        autoGenerateOnCheckIn: true,
+        autoDeleteOnCheckOut: true,
+        lockMappings: {}
+      };
+      let lastCreatedPwd = null;
+
+      function setStatus(msg, isError = false) {
+        const el = $("statusText");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "text-xs font-medium " + (isError ? "text-rose-600" : "text-emerald-600");
+      }
+
+      function normalizeConfig(raw) {
+        const cfg = raw || {};
+        return {
+          enabled: Boolean(cfg.enabled),
+          proxyUrl: String(cfg.proxyUrl || "").trim().replace(/\/+$/, ""),
+          proxyToken: String(cfg.proxyToken || "").trim(),
+          defaultPinLength: Number(cfg.defaultPinLength) || 6,
+          autoGenerateOnCheckIn: cfg.autoGenerateOnCheckIn !== false,
+          autoDeleteOnCheckOut: cfg.autoDeleteOnCheckOut !== false,
+          lockMappings: cfg.lockMappings && typeof cfg.lockMappings === "object" ? cfg.lockMappings : {}
+        };
+      }
+
+      function cfgPath() {
+        const tid = ($("tenantId").value || "").trim();
+        return tid ? `pms/tenants/${encodeURIComponent(tid)}/ttlock` : "pms/settings/ttlock";
+      }
+
+      function updatePathPreview() {
+        if ($("cfgPathPreview")) $("cfgPathPreview").textContent = cfgPath();
+      }
+
+      function saveLocalMeta() {
+        try {
+          localStorage.setItem(LOCAL_META_KEY, JSON.stringify({
+            fbUrl: ($("fbUrl").value || "").trim(),
+            tenantId: ($("tenantId").value || "").trim()
+          }));
+        } catch (_) {}
+      }
+
+      function loadLocalMeta() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(LOCAL_META_KEY) || "{}");
+          if (raw.fbUrl) $("fbUrl").value = raw.fbUrl;
+          if (raw.tenantId) $("tenantId").value = raw.tenantId;
+          updatePathPreview();
+        } catch (_) {}
+      }
+
+      function baseDbUrl() {
+        const raw = ($("fbUrl").value || "").trim().replace(/\/+$/, "");
+        if (!raw) throw new Error("Thiếu Database URL của khách hàng");
+        return raw;
+      }
+
+      function authQuery() {
+        const t = ($("fbAuth").value || "").trim();
+        return t ? `?auth=${encodeURIComponent(t)}` : "";
+      }
+
+      async function rtdbRequest(path, method = "GET", body = null) {
+        const url = `${baseDbUrl()}/${path}.json${authQuery()}`;
+        const opts = { method, headers: { "Content-Type": "application/json" } };
+        if (body !== null) opts.body = JSON.stringify(body);
+        const res = await fetch(url, opts);
+        if (!res.ok) throw new Error(`Firebase RTDB lỗi (${res.status})`);
+        return res.json();
+      }
+
+      function applyConfigToForm(cfg) {
+        configCache = normalizeConfig(cfg);
+        $("ttEnabled").checked = configCache.enabled;
+        $("proxyUrl").value = configCache.proxyUrl;
+        $("proxyToken").value = configCache.proxyToken;
+        $("pinLength").value = String(configCache.defaultPinLength || 6);
+        $("autoCreate").checked = configCache.autoGenerateOnCheckIn;
+        $("autoDelete").checked = configCache.autoDeleteOnCheckOut;
+      }
+
+      function collectFormConfig() {
+        const lockMappings = {};
+        $("mapBody").querySelectorAll("tr[data-room-id]").forEach((tr) => {
+          const roomId = tr.dataset.roomId;
+          const lockId = tr.querySelector(".m-id").value.trim();
+          if (lockId) {
+            lockMappings[roomId] = {
+              lockId,
+              lockAlias: tr.querySelector(".m-alias").value.trim(),
+              hasGateway: tr.querySelector(".m-gw").checked
+            };
+          }
+        });
+        return normalizeConfig({
+          enabled: $("ttEnabled").checked,
+          proxyUrl: $("proxyUrl").value,
+          proxyToken: $("proxyToken").value,
+          defaultPinLength: Number($("pinLength").value) || 6,
+          autoGenerateOnCheckIn: $("autoCreate").checked,
+          autoDeleteOnCheckOut: $("autoDelete").checked,
+          lockMappings
+        });
+      }
+
+      function syncTestRoomSelect() {
+        const sel = $("testRoomSelect");
+        if (!sel) return;
+        const maps = configCache.lockMappings || {};
+        const entries = Object.entries(roomsCache || {}).filter(([roomId]) => maps[roomId]?.lockId);
+        if (!entries.length) {
+          sel.innerHTML = '<option value="">Chưa có phòng nào có Lock ID</option>';
+          return;
+        }
+        sel.innerHTML = entries.map(([roomId, r]) => {
+          const label = r.number || r.roomNumber || r.name || roomId;
+          return `<option value="${roomId}">${label} — Lock ${maps[roomId].lockId}</option>`;
+        }).join("");
+      }
+
+      function renderMappings() {
+        const tbody = $("mapBody");
+        const entries = Object.entries(roomsCache || {});
+        if (!entries.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-slate-400">Không có phòng nào trong pms/rooms.</td></tr>';
+          syncTestRoomSelect();
+          return;
+        }
+        const maps = configCache.lockMappings || {};
+        tbody.innerHTML = entries.map(([roomId, r]) => {
+          const m = maps[roomId] || {};
+          const label = r.number || r.roomNumber || r.name || roomId;
+          return `
+            <tr data-room-id="${roomId}">
+              <td class="px-4 py-2.5 font-semibold text-[#082C62]">${label}</td>
+              <td class="px-4 py-2.5">
+                <input class="m-id w-full px-2.5 py-1.5 border border-[#D4E2F0] rounded-lg text-xs" value="${m.lockId || ""}" placeholder="VD: 12345678" />
+              </td>
+              <td class="px-4 py-2.5">
+                <input class="m-alias w-full px-2.5 py-1.5 border border-[#D4E2F0] rounded-lg text-xs" value="${m.lockAlias || ""}" placeholder="Khóa cửa chính" />
+              </td>
+              <td class="px-4 py-2.5 text-center">
+                <input type="checkbox" class="m-gw w-4 h-4 accent-[#082C62]" ${m.hasGateway ? "checked" : ""} />
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll(".m-id, .m-alias, .m-gw").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            configCache = collectFormConfig();
+            syncTestRoomSelect();
+          });
+        });
+
+        syncTestRoomSelect();
+      }
+
+      async function callProxy(action, payload, cfgOverride) {
+        const cfg = normalizeConfig(cfgOverride || collectFormConfig());
+        if (!cfg.proxyUrl) throw new Error("Chưa cấu hình Proxy URL cho TTLock");
+        const res = await fetch(`${cfg.proxyUrl}/${action}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(cfg.proxyToken ? { Authorization: `Bearer ${cfg.proxyToken}` } : {})
+          },
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.message || `Proxy TTLock lỗi (${res.status})`);
+        }
+        return data;
+      }
+
+      async function saveConfigToFirebase() {
+        saveLocalMeta();
+        configCache = collectFormConfig();
+        await rtdbRequest(cfgPath(), "PUT", configCache);
+        syncTestRoomSelect();
+        setStatus(`Đã lưu cấu hình TTLock tại ${cfgPath()}.`);
+      }
+
+      function toLocalInput(d) {
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+
+      // Init defaults
+      loadLocalMeta();
+      const now = new Date();
+      $("testCheckIn").value = toLocalInput(now);
+      $("testCheckOut").value = toLocalInput(new Date(now.getTime() + 24 * 3600 * 1000));
+
+      $("tenantId").addEventListener("input", updatePathPreview);
+
+      $("btnLoadTenant").addEventListener("click", async () => {
+        try {
+          saveLocalMeta();
+          updatePathPreview();
+          setStatus("Đang tải danh sách phòng & cấu hình...");
+          const [rooms, cfg] = await Promise.all([
+            rtdbRequest("pms/rooms", "GET"),
+            rtdbRequest(cfgPath(), "GET")
+          ]);
+          roomsCache = rooms && typeof rooms === "object" ? rooms : {};
+          applyConfigToForm(cfg || {});
+          renderMappings();
+          setStatus(`Đã tải ${Object.keys(roomsCache).length} phòng.`);
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      });
+
+      $("btnSaveConfig").addEventListener("click", () => saveConfigToFirebase().catch((e) => setStatus(e.message, true)));
+      $("btnSaveAllMaps").addEventListener("click", () => saveConfigToFirebase().catch((e) => setStatus(e.message, true)));
+
+      $("btnTestProxy").addEventListener("click", async () => {
+        try {
+          const cfg = collectFormConfig();
+          setStatus("Đang kiểm tra kết nối proxy TTLock...");
+          const data = await callProxy("health", {}, cfg);
+          $("testPinResult").textContent = JSON.stringify(data, null, 2);
+          setStatus("Kết nối proxy TTLock thành công.");
+        } catch (err) {
+          setStatus("Không kết nối được: " + err.message, true);
+        }
+      });
+
+      $("btnCreateTestPin").addEventListener("click", async () => {
+        const cfg = collectFormConfig();
+        const roomId = $("testRoomSelect").value;
+        const map = cfg.lockMappings[roomId];
+        if (!map?.lockId) return setStatus("Chọn phòng đã có Lock ID để test.", true);
+
+        const startMs = new Date($("testCheckIn").value).getTime();
+        const endMs = new Date($("testCheckOut").value).getTime();
+        if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+          return setStatus("Khung giờ check-in / check-out không hợp lệ.", true);
+        }
+
+        try {
+          setStatus("Đang tạo mã PIN test trên TTLock...");
+          const roomObj = roomsCache[roomId] || {};
+          const payload = {
+            lockId: map.lockId,
+            roomId,
+            roomNumber: roomObj.number || roomObj.roomNumber || roomObj.name || roomId,
+            guestName: ($("testGuestName").value || "Khách test").trim(),
+            startDate: startMs,
+            endDate: endMs,
+            pinLength: cfg.defaultPinLength,
+            addType: map.hasGateway ? 2 : 1
+          };
+          const data = await callProxy("passcode/create", payload, cfg);
+          const passcode = data.passcode || data.keyboardPwd || "";
+          const keyboardPwdId = data.keyboardPwdId || "";
+
+          lastCreatedPwd = { roomId, lockId: map.lockId, keyboardPwdId, passcode, hasGateway: map.hasGateway };
+          $("testPinResult").textContent = JSON.stringify(data, null, 2);
+
+          if ($("saveTestToRoom").checked && ($("fbUrl").value || "").trim()) {
+            const record = {
+              keyboardPwdId,
+              passcode,
+              startDate: new Date(startMs).toISOString(),
+              endDate: new Date(endMs).toISOString(),
+              status: map.hasGateway ? "active" : "pending_sync",
+              issuedAt: new Date().toISOString()
+            };
+            await rtdbRequest(`pms/rooms/${roomId}/currentStay/ttlockPasscode`, "PUT", record);
+          }
+          setStatus(`Tạo mã PIN thành công${passcode ? `: ${passcode}` : ""}.`);
+        } catch (err) {
+          $("testPinResult").textContent = err.message;
+          setStatus("Lỗi tạo mã PIN: " + err.message, true);
+        }
+      });
+
+      $("btnDeleteTestPin").addEventListener("click", async () => {
+        if (!lastCreatedPwd?.keyboardPwdId) {
+          return setStatus("Chưa có mã PIN test nào để thu hồi.", true);
+        }
+        try {
+          const cfg = collectFormConfig();
+          setStatus("Đang thu hồi mã PIN test...");
+          const data = await callProxy("passcode/delete", {
+            lockId: lastCreatedPwd.lockId,
+            keyboardPwdId: lastCreatedPwd.keyboardPwdId,
+            deleteType: lastCreatedPwd.hasGateway ? 2 : 1
+          }, cfg);
+          $("testPinResult").textContent = JSON.stringify(data, null, 2);
+          if ($("saveTestToRoom").checked && ($("fbUrl").value || "").trim()) {
+            await rtdbRequest(`pms/rooms/${lastCreatedPwd.roomId}/currentStay/ttlockPasscode/status`, "PUT", "revoked");
+          }
+          setStatus("Đã thu hồi mã PIN test.");
+        } catch (err) {
+          setStatus("Lỗi thu hồi mã PIN: " + err.message, true);
+        }
+      });
+
+      $("btnCopyLastPin").addEventListener("click", async () => {
+        const pin = lastCreatedPwd?.passcode || "";
+        if (!pin) return setStatus("Chưa có mã PIN để copy.", true);
+        try {
+          await navigator.clipboard.writeText(pin);
+          setStatus(`Đã copy mã PIN: ${pin}`);
+        } catch (_) {
+          setStatus("Không copy tự động được, xem trong khung kết quả.", true);
+        }
+      });
+
+      $("btnExportJson").addEventListener("click", () => {
+        const cfg = collectFormConfig();
+        const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ttlock-${($("tenantId").value || "hotel").trim()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $("importJsonInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          applyConfigToForm(parsed);
+          renderMappings();
+          setStatus("Đã nạp JSON (nhớ bấm Lưu cấu hình TTLock để ghi lên Firebase).");
+        } catch (err) {
+          setStatus("File JSON không hợp lệ: " + err.message, true);
+        } finally {
+          e.target.value = "";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

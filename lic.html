@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quản lý bản quyền • HTCloud Hotel</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#082C62;font-family:system-ui,sans-serif;color:#082C62}
+  main{width:100%;max-width:900px;background:#fff;border-radius:20px;padding:28px;border-top:5px solid #F5A300}
+  h1{font-size:20px;margin:8px 0 4px} p{font-size:13px;color:#475569;margin:0 0 14px}
+  label{display:block;font-size:12px;font-weight:700;margin-bottom:10px}
+  input{width:100%;margin-top:4px;padding:10px 12px;border:1px solid #D4E2F0;border-radius:10px;font-size:14px}
+  button{width:100%;padding:11px;border:0;border-radius:10px;background:#0876C9;color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
+  button:disabled{opacity:.6} button.link{background:none;color:#0876C9;padding:6px}
+  #msg{font-size:13px;font-weight:700;margin:12px 0 0;white-space:pre-line}
+  select{width:100%;margin-top:4px;padding:10px;border:1px solid #D4E2F0;border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px} td,th{padding:8px 4px;border-top:1px solid #DCE8F3;text-align:left;vertical-align:top}
+  td button{width:auto;padding:5px 9px;margin:0 4px 4px 0;font-size:12px} .scroll{overflow-x:auto} h2{font-size:15px;margin:20px 0 8px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#082C62"/><stop offset="1" stop-color="#08AEEA"/></linearGradient><linearGradient id="hc-sky-l" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7FD8FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="hc-gold" x1="0" x2="1"><stop offset="0" stop-color="#E58E00"/><stop offset="1" stop-color="#FFC233"/></linearGradient></defs><symbol id="hc-mark" viewBox="0 0 120 88"><path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/><path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/><path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/><path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/></symbol></svg>
+<main>
+  <h1>Quản lý key bản quyền</h1>
+  <form id="login">
+    <label>Email quản trị<input name="email" type="email" required autocomplete="username" /></label>
+    <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" /></label>
+    <button type="submit">Đăng nhập</button>
+  </form>
+  <div id="panel" hidden>
+    <h2>Tạo key gia hạn</h2>
+    <form id="create">
+      <label>Thời hạn<select name="days"><option value="30">1 tháng</option><option value="180">6 tháng</option><option value="365" selected>1 năm</option></select></label>
+      <button type="submit">Tạo key</button>
+    </form>
+    <div class="scroll"><table><thead><tr><th>Key</th><th>Thời hạn</th><th>Tình trạng</th><th></th></tr></thead><tbody id="keys"></tbody></table></div>
+    <h2>Khách hàng</h2>
+    <input id="search" type="search" placeholder="Tìm mã, khách sạn, email..." />
+    <div class="scroll"><table><thead><tr><th>Khách hàng</th><th>Hạn dùng</th><th>Thao tác</th></tr></thead><tbody id="customers"></tbody></table></div>
+  </div>
+  <p id="msg" role="status"></p>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCJS9GJk5xUNI8QotNncgC-q0-LZ380CqI",
+  authDomain: "db-hotel-1b513.firebaseapp.com",
+  databaseURL: "https://db-hotel-1b513-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "db-hotel-1b513",
+  storageBucket: "db-hotel-1b513.firebasestorage.app",
+  messagingSenderId: "253451130456",
+  appId: "1:253451130456:web:1746b08d86b2ab1e6edc2d",
+  measurementId: "G-LL0SSHTHP0"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = "vi";
+const db = getDatabase(app);
+const $ = (id) => document.getElementById(id);
+const say = (text, ok = true) => { $("msg").textContent = text; $("msg").style.color = ok ? "#047857" : "#be123c"; };
+const onSubmit = (id, task) => { $(id).onsubmit = async (e) => {
+  e.preventDefault();
+  const button = e.submitter; if (button) button.disabled = true;
+  try { await task(Object.fromEntries(new FormData(e.target))); } catch (err) { say(err.message, false); }
+  finally { if (button) button.disabled = false; }
+}; };
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+let licenses = {};
+let keys = {};
+
+function render() {
+  $("keys").innerHTML = Object.entries(keys).sort((a, b) => b[1].createdAt - a[1].createdAt).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${Number(v.days)} ngày</td><td>${v.usedBy ? `Đã dùng: ${esc(v.usedBy)}` : "Chưa dùng"}</td><td><button data-act="copy" data-id="${esc(k)}">Sao chép</button>${v.usedBy ? "" : `<button data-act="del" data-id="${esc(k)}">Xóa</button>`}</td></tr>`).join("");
+  const q = $("search").value.toLowerCase();
+  $("customers").innerHTML = Object.entries(licenses).filter(([c, l]) => `${c} ${l.hotelName} ${l.email}`.toLowerCase().includes(q)).map(([c, l]) => `<tr><td><b>${esc(c)}</b> ${esc(l.hotelName)}<br>${esc(l.email)}</td><td style="color:${l.locked || l.expiresAt < Date.now() ? "#be123c" : "#047857"}">${new Date(l.expiresAt).toLocaleDateString("vi-VN")}${l.locked ? " (đã khóa)" : ""}</td><td><button data-act="30" data-id="${esc(c)}">+30 ngày</button><button data-act="365" data-id="${esc(c)}">+1 năm</button><button data-act="lock" data-id="${esc(c)}">${l.locked ? "Mở khóa" : "Khóa"}</button></td></tr>`).join("");
+}
+
+onSubmit("login", async ({ email, password }) => {
+  const { user } = await signInWithEmailAndPassword(auth, email, password);
+  if ((await get(ref(db, `admins/${user.uid}`))).val() !== true) return say(`Tài khoản chưa có quyền quản trị.\nUID: ${user.uid}`, false);
+  $("login").hidden = true;
+  $("panel").hidden = false;
+  say("");
+  onValue(ref(db, "licenses"), (s) => { licenses = s.val() || {}; render(); }, (e) => say(e.message, false));
+  onValue(ref(db, "licenseKeys"), (s) => { keys = s.val() || {}; render(); }, (e) => say(e.message, false));
+});
+
+onSubmit("create", async ({ days }) => {
+  const chars = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
+  const key = `HT-${chars.match(/.{4}/g).join("-")}`;
+  await set(ref(db, `licenseKeys/${key}`), { days: Number(days), createdAt: Date.now() });
+  say(`Đã tạo key: ${key}`);
+});
+
+$("search").oninput = render;
+$("panel").addEventListener("click", async (e) => {
+  const { act, id } = e.target.dataset;
+  if (!act) return;
+  try {
+    if (act === "copy") { await navigator.clipboard.writeText(id); return say("Đã sao chép key"); }
+    if (act === "del") { if (confirm(`Xóa key ${id}?`)) await remove(ref(db, `licenseKeys/${id}`)); return; }
+    if (act === "lock") { if (confirm(`Đổi trạng thái khóa của ${id}?`)) await update(ref(db, `licenses/${id}`), { locked: !licenses[id].locked }); return; }
+    if (confirm(`Gia hạn ${id} thêm ${act} ngày?`)) await update(ref(db, `licenses/${id}`), { expiresAt: Math.max(Date.now(), licenses[id].expiresAt || 0) + Number(act) * 86400000, plan: "paid" });
+  } catch (err) {
+    say(err.message, false);
+  }
+});
+</script>
+</body>
+</html>

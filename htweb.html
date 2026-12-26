@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#142B3B" />
+  <title>Dalat Star Hotel — Khách sạn & Đặt phòng trực tuyến</title>
+
+  <link rel="icon" type="image/png" href="https://homestechjsc.vn/wp-content/uploads/2026/12/htroomhub.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <style>
+    :root {
+      --ink: #142B3B;
+      --teal: #18A999;
+      --teal-dark: #087F78;
+      --ivory: #F3F6F8;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--ivory);
+      color: var(--ink);
+    }
+    .hero-surface {
+      background:
+        radial-gradient(circle at 84% 18%, rgba(24, 169, 153, 0.30), transparent 42%),
+        linear-gradient(135deg, rgba(11, 24, 34, 0.88) 0%, rgba(20, 43, 59, 0.84) 55%, rgba(29, 59, 77, 0.88) 100%),
+        var(--hero-img, url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80')) center/cover no-repeat;
+    }
+    .card-surface {
+      background: #FFFFFF;
+      border: 1px solid #E3EBEF;
+      border-radius: 22px;
+      box-shadow: 0 8px 26px rgba(20, 43, 59, 0.05);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-[#142B3B]/95 backdrop-blur border-b border-white/10 text-white">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-[#18A999]/40 p-1.5 flex items-center justify-center shrink-0">
+          <img id="hdr-logo" src="https://homestechjsc.vn/wp-content/uploads/2026/12/htroomhub.png" alt="Logo" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div id="hdr-brand" class="font-extrabold text-base leading-tight truncate">Dalat Star Hotel</div>
+          <div id="hdr-tagline" class="text-[11px] text-[#8CE3D7] truncate">Đà Lạt • Boutique Resort & Stay</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-200">
+        <a href="#about-section" class="hover:text-[#8CE3D7] transition">Giới thiệu</a>
+        <a href="#rooms-section" class="hover:text-[#8CE3D7] transition">Hạng phòng</a>
+        <a href="#gallery-section" class="hover:text-[#8CE3D7] transition">Không gian</a>
+        <a href="#booking-section" class="hover:text-[#8CE3D7] transition">Đặt phòng</a>
+        <a href="#contact-section" class="hover:text-[#8CE3D7] transition">Liên hệ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="db-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 text-stone-200">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Demo
+        </span>
+        <a href="#booking-section" class="px-3.5 py-2 rounded-xl bg-[#18A999] hover:bg-[#149385] text-[#102331] text-xs font-extrabold transition">
+          Đặt phòng
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO + TÌM PHÒNG -->
+  <section id="top" class="hero-surface text-white pt-14 pb-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="max-w-2xl space-y-4">
+        <span id="hero-badge" class="inline-block text-[11px] font-bold uppercase tracking-[0.2em] px-3.5 py-1 rounded-full bg-[#18A999]/20 text-[#8CE3D7] border border-[#18A999]/40">
+          Đà Lạt • Không gian nghỉ dưỡng
+        </span>
+        <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Chạm vào sương mai Đà Lạt, lưu trú trọn vẹn.
+        </h1>
+        <p id="hero-subtitle" class="text-sm sm:text-base text-stone-200 leading-relaxed">
+          Khách sạn boutique gần trung tâm với ban công đón nắng, dịch vụ tận tâm và hệ thống đặt phòng đồng bộ trực tiếp quầy lễ tân.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#booking-section" class="px-5 py-3 rounded-xl bg-[#18A999] hover:bg-[#149385] text-[#102331] text-sm font-extrabold transition">
+            Giữ phòng ngay
+          </a>
+          <a href="#about-section" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold border border-white/20 transition">
+            Khám phá khách sạn
+          </a>
+        </div>
+      </div>
+
+      <!-- Thanh tìm ngày -->
+      <div class="mt-9 bg-white text-[#142B3B] rounded-2xl p-4 shadow-2xl border border-white/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Nhận phòng</label>
+          <input id="search-checkin" type="date" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE5EA] text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Trả phòng</label>
+          <input id="search-checkout" type="date" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE5EA] text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Hình thức</label>
+          <select id="search-rent-type" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE5EA] text-sm font-semibold">
+            <option value="day">Theo ngày</option>
+            <option value="overnight">Qua đêm</option>
+            <option value="hour">Theo giờ</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Hạng phòng</label>
+          <select id="search-room-type" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE5EA] text-sm font-semibold">
+            <option value="all">Tất cả hạng</option>
+          </select>
+        </div>
+        <button type="button" onclick="renderRooms()" class="w-full py-2.5 px-4 rounded-xl bg-[#142B3B] hover:bg-[#1D3B4D] text-[#E7FAF7] text-sm font-bold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-magnifying-glass text-[#18A999]"></i> Tìm phòng
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-4 -mt-8 pb-20 space-y-16">
+    <!-- GIỚI THIỆU KHÁCH SẠN & TIỆN ÍCH -->
+    <section id="about-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-6 card-surface p-7 space-y-4">
+        <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#087F78]">Về chúng tôi</div>
+        <h2 id="about-heading" class="text-2xl sm:text-3xl font-extrabold text-[#142B3B]">Câu chuyện & Trải nghiệm lưu trú</h2>
+        <p id="about-body" class="text-sm text-stone-600 leading-relaxed whitespace-pre-line">
+          Dalat Star Hotel mang đến không gian yên tĩnh giữa lòng phố núi, kết hợp kiến trúc ấm áp, nước nóng ổn định 24/7, Wi-Fi tốc độ cao và đội ngũ hỗ trợ linh hoạt cho cả khách du lịch lẫn công tác.
+        </p>
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="bg-[#F3F6F8] rounded-2xl p-3 text-center">
+            <div id="pol-checkin" class="text-sm font-extrabold text-[#142B3B]">14:00</div>
+            <div class="text-[11px] text-stone-500">Nhận phòng</div>
+          </div>
+          <div class="bg-[#F3F6F8] rounded-2xl p-3 text-center">
+            <div id="pol-checkout" class="text-sm font-extrabold text-[#142B3B]">12:00</div>
+            <div class="text-[11px] text-stone-500">Trả phòng</div>
+          </div>
+          <div class="bg-[#F3F6F8] rounded-2xl p-3 text-center">
+            <div class="text-sm font-extrabold text-[#087F78]">24/7</div>
+            <div class="text-[11px] text-stone-500">Lễ tân</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="amenities-grid" class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- HẠNG PHÒNG & BẢNG GIÁ -->
+    <section id="rooms-section" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-4 rounded-2xl border border-[#E3EBEF]">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#142B3B]">Hạng phòng & Bảng giá</h2>
+          <p id="rooms-summary" class="text-xs text-stone-500">Đang tải danh sách phòng...</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-avail="all" onclick="setAvailFilter('all')" class="avail-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#142B3B] text-white">Tất cả</button>
+          <button data-avail="available" onclick="setAvailFilter('available')" class="avail-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700">Còn trống</button>
+        </div>
+      </div>
+      <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- BỘ SƯU TẬP KHÔNG GIAN -->
+    <section id="gallery-section" class="space-y-4">
+      <div class="flex items-end justify-between">
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#087F78]">Gallery</div>
+          <h2 class="text-2xl font-extrabold text-[#142B3B]">Không gian khách sạn</h2>
+        </div>
+      </div>
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- DỊCH VỤ BỔ SUNG -->
+    <section id="services-section" class="space-y-3">
+      <h2 class="text-xl font-extrabold text-[#142B3B]">Dịch vụ tại khách sạn</h2>
+      <div id="services-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- ĐẶT PHÒNG ONLINE -->
+    <section id="booking-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 card-surface p-6 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#E3EBEF] pb-3.5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#142B3B]">Đặt phòng trực tuyến</h2>
+            <p class="text-xs text-stone-500">Phiếu tạo ở trạng thái <code>pending</code> để lễ tân xác nhận trên <code>admin.js</code></p>
+          </div>
+          <span id="selected-room-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-[#18A999]/15 text-[#087F78]">Chưa chọn</span>
+        </div>
+
+        <form id="online-booking-form" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Họ và tên *</label>
+              <input id="b-guestName" required placeholder="Nguyễn Văn A" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Số điện thoại *</label>
+              <input id="b-phone" type="tel" required placeholder="090xxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">CCCD / Hộ chiếu</label>
+              <input id="b-cccd" placeholder="Tùy chọn" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Phòng *</label>
+              <select id="b-roomNumber" required onchange="recalcEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Hình thức</label>
+              <select id="b-rentType" onchange="recalcEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white font-semibold">
+                <option value="day">Theo ngày</option>
+                <option value="overnight">Qua đêm</option>
+                <option value="hour">Theo giờ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Ngày nhận *</label>
+              <input id="b-checkInDate" type="date" required onchange="recalcEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Ngày trả *</label>
+              <input id="b-checkOutDate" type="date" required onchange="recalcEstimate()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Đặt cọc (đ)</label>
+              <input id="b-deposit" type="number" min="0" step="10000" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1">Ghi chú</label>
+              <input id="b-note" placeholder="Giờ đến, yêu cầu giường..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EA] text-sm bg-white" />
+            </div>
+          </div>
+
+          <button id="b-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-[#142B3B] hover:bg-[#1D3B4D] text-[#E7FAF7] font-bold text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-calendar-check text-[#18A999]"></i>
+            <span>Gửi yêu cầu đặt phòng</span>
+          </button>
+        </form>
+
+        <div id="booking-result" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs space-y-1"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div class="card-surface p-6 space-y-3">
+          <h3 class="text-base font-extrabold text-[#142B3B]">Tạm tính chi phí</h3>
+          <div class="flex justify-between text-sm text-stone-600"><span>Đơn giá</span><span id="est-unit" class="font-bold text-[#142B3B]">0đ</span></div>
+          <div class="flex justify-between text-sm text-stone-600"><span>Thời lượng</span><span id="est-units" class="font-bold text-[#142B3B]">1 đêm</span></div>
+          <div class="border-t border-dashed border-[#DCE5EA] pt-2.5 flex justify-between text-base font-extrabold text-[#087F78]">
+            <span>Tổng tạm tính</span><span id="est-total">0đ</span>
+          </div>
+        </div>
+
+        <div id="bank-box" class="card-surface p-5 text-xs space-y-1.5">
+          <div class="font-extrabold text-sm text-[#142B3B]"><i class="fa-solid fa-building-columns text-[#18A999] mr-1.5"></i>Thông tin chuyển khoản cọc</div>
+          <div id="bank-info" class="text-stone-600">Đang cập nhật...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIÊN HỆ -->
+    <section id="contact-section" class="card-surface p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div>
+        <div class="text-xs font-extrabold uppercase text-[#087F78]">Địa chỉ</div>
+        <div id="c-address" class="text-sm font-semibold text-[#142B3B] mt-1">Đà Lạt, Lâm Đồng</div>
+      </div>
+      <div>
+        <div class="text-xs font-extrabold uppercase text-[#087F78]">Hotline / Zalo</div>
+        <div id="c-phone" class="text-sm font-semibold text-[#142B3B] mt-1">0906 255 788</div>
+      </div>
+      <div>
+        <div class="text-xs font-extrabold uppercase text-[#087F78]">Chính sách</div>
+        <div id="c-policy" class="text-xs text-stone-600 mt-1">Hỗ trợ đổi lịch trước 24h.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CHATBOX TƯ VẤN -->
+  <button id="chat-fab" type="button" onclick="toggleChat(true)" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-2xl bg-[#142B3B] hover:bg-[#1D3B4D] text-[#8CE3D7] shadow-2xl border border-[#18A999]/50 flex items-center justify-center transition">
+    <i class="fa-solid fa-comments text-xl"></i>
+  </button>
+
+  <div id="chat-panel" class="hidden fixed bottom-5 right-5 z-50 w-[calc(100vw-2rem)] max-w-sm bg-white rounded-3xl shadow-2xl border border-[#DCE5EA] overflow-hidden flex flex-col max-h-[75vh]">
+    <div class="bg-[#142B3B] text-white px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#18A999]/20 text-[#8CE3D7] flex items-center justify-center"><i class="fa-solid fa-headset"></i></div>
+        <div>
+          <div class="text-sm font-extrabold">Tư vấn khách sạn</div>
+          <div class="text-[11px] text-[#8CE3D7]">Hỏi phòng, giá, tiện ích</div>
+        </div>
+      </div>
+      <button type="button" onclick="toggleChat(false)" class="text-stone-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="px-3 py-2 bg-[#F3F6F8] border-b border-[#E3EBEF] flex gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" onclick="sendQuickChat('Phòng trống hôm nay')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-[#DCE5EA]">Phòng trống</button>
+      <button type="button" onclick="sendQuickChat('Bảng giá phòng')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-[#DCE5EA]">Bảng giá</button>
+      <button type="button" onclick="sendQuickChat('Giờ nhận trả phòng & cọc')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-[#DCE5EA]">Nhận/trả & cọc</button>
+    </div>
+    <div id="chat-messages" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto text-xs bg-[#FAFBFD]"></div>
+    <form id="chat-form" class="p-2.5 border-t border-[#E3EBEF] bg-white flex gap-2">
+      <input id="chat-input" type="text" required placeholder="Nhập câu hỏi..." class="flex-1 px-3 py-2 rounded-xl border border-[#DCE5EA] text-xs" />
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#18A999] text-[#102331] font-bold text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </div>
+
+  <script>
+    const PMS_CONFIG = window.HT_PMS_CONFIG || { databaseURL: "", authToken: "" };
+
+    const DEFAULT_CONFIG = {
+      brandName: "Dalat Star Hotel",
+      tagline: "Đà Lạt • Boutique Resort & Stay",
+      logoUrl: "https://homestechjsc.vn/wp-content/uploads/2026/12/htroomhub.png",
+      heroBadge: "Đà Lạt • Không gian nghỉ dưỡng",
+      heroTitle: "Chạm vào sương mai Đà Lạt, lưu trú trọn vẹn.",
+      heroSubtitle: "Khách sạn boutique gần trung tâm với ban công đón nắng, dịch vụ tận tâm và hệ thống đặt phòng đồng bộ trực tiếp quầy lễ tân.",
+      heroImage: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80",
+      aboutHeading: "Câu chuyện & Trải nghiệm lưu trú",
+      aboutBody: "Dalat Star Hotel mang đến không gian yên tĩnh giữa lòng phố núi, kết hợp kiến trúc ấm áp, nước nóng ổn định 24/7, Wi-Fi tốc độ cao và đội ngũ hỗ trợ linh hoạt cho cả khách du lịch lẫn công tác.",
+      checkInTime: "14:00",
+      checkOutTime: "12:00",
+      address: "Đà Lạt, Lâm Đồng",
+      phone: "0906 255 788",
+      policy: "Hỗ trợ đổi lịch miễn phí trước 24h. Đặt cọc giữ phòng theo thỏa thuận.",
+      bankInfo: "VCB • 0000000000 • DALAT STAR HOTEL",
+      amenities: [
+        { icon: "fa-wifi", title: "Wi-Fi cáp quang", desc: "Phủ sóng ổn định từng tầng" },
+        { icon: "fa-car", title: "Bãi đỗ xe thuận tiện", desc: "An ninh camera 24/7" },
+        { icon: "fa-mug-hot", title: "Trà & cà phê", desc: "Phục vụ miễn phí tại sảnh" },
+        { icon: "fa-shield-halved", title: "Khóa thông minh", desc: "An toàn, nhận phòng nhanh" }
+      ],
+      gallery: [
+        { title: "Sảnh đón khách", url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=75" },
+        { title: "Phòng Deluxe", url: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=75" },
+        { title: "Ban công view núi", url: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=75" },
+        { title: "Không gian thư giãn", url: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=75" }
+      ],
+      faqNote: "Chào mừng bạn đến với Dalat Star Hotel."
+    };
+
+    const DEMO_ROOMS = {
+      r101: { number: "101", type: "Standard Double", status: "available", priceDay: 550000, priceOvernight: 420000, priceHour: 180000 },
+      r201: { number: "201", type: "Deluxe Balcony",  status: "available", priceDay: 850000, priceOvernight: 650000, priceHour: 260000 },
+      r301: { number: "301", type: "Family Suite",    status: "available", priceDay: 1350000, priceOvernight: 1050000, priceHour: 380000 }
+    };
+
+    const DEMO_SERVICES = {
+      s1: { name: "Nước suối / Minibar", category: "Minibar", price: 20000 },
+      s2: { name: "Giặt ủi nhanh", category: "Giặt ủi", price: 60000 }
+    };
+
+    const STATE = { config: { ...DEFAULT_CONFIG }, rooms: {}, bookings: {}, services: {}, availFilter: "all" };
+    const fmtVnd = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const todayIso = () => new Date().toISOString().slice(0, 10);
+    const tomorrowIso = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
+
+    function getDbBaseUrl() {
+      return (PMS_CONFIG.databaseURL || localStorage.getItem("HT_PMS_DB_URL") || "").trim().replace(/\/+$/, "");
+    }
+
+    async function loadAllData() {
+      const localCfg = JSON.parse(localStorage.getItem("HT_WEBSITE_CONFIG") || "null");
+      if (localCfg) STATE.config = { ...DEFAULT_CONFIG, ...localCfg };
+
+      const base = getDbBaseUrl();
+      const badge = document.getElementById("db-status-badge");
+      if (base) {
+        try {
+          const q = PMS_CONFIG.authToken ? `?auth=${encodeURIComponent(PMS_CONFIG.authToken)}` : "";
+          const [cRes, rRes, bRes, sRes] = await Promise.all([
+            fetch(`${base}/websiteConfig.json${q}`),
+            fetch(`${base}/rooms.json${q}`),
+            fetch(`${base}/bookings.json${q}`),
+            fetch(`${base}/services.json${q}`)
+          ]);
+          if (cRes.ok) {
+            const cfg = await cRes.json();
+            if (cfg) STATE.config = { ...DEFAULT_CONFIG, ...cfg };
+          }
+          if (rRes.ok) {
+            STATE.rooms = (await rRes.json()) || DEMO_ROOMS;
+            STATE.bookings = (bRes.ok ? await bRes.json() : {}) || {};
+            STATE.services = (sRes.ok ? await sRes.json() : {}) || DEMO_SERVICES;
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Realtime DB`;
+            return;
+          }
+        } catch (_) {}
+      }
+
+      STATE.rooms = DEMO_ROOMS;
+      STATE.services = DEMO_SERVICES;
+      STATE.bookings = JSON.parse(localStorage.getItem("HT_WEB_DEMO_BOOKINGS") || "{}");
+    }
+
+    function applyConfigToDom() {
+      const c = STATE.config;
+      document.title = `${c.brandName} — Khách sạn & Đặt phòng trực tuyến`;
+      document.getElementById("hdr-brand").textContent = c.brandName;
+      document.getElementById("hdr-tagline").textContent = c.tagline;
+      document.getElementById("hdr-logo").src = c.logoUrl || DEFAULT_CONFIG.logoUrl;
+      document.getElementById("hero-badge").textContent = c.heroBadge;
+      document.getElementById("hero-title").textContent = c.heroTitle;
+      document.getElementById("hero-subtitle").textContent = c.heroSubtitle;
+      if (c.heroImage) {
+        document.querySelector(".hero-surface").style.setProperty("--hero-img", `url('${c.heroImage.replace(/'/g, "%27")}')`);
+      }
+      document.getElementById("about-heading").textContent = c.aboutHeading;
+      document.getElementById("about-body").textContent = c.aboutBody;
+      document.getElementById("pol-checkin").textContent = c.checkInTime;
+      document.getElementById("pol-checkout").textContent = c.checkOutTime;
+      document.getElementById("bank-info").textContent = c.bankInfo;
+      document.getElementById("c-address").textContent = c.address;
+      document.getElementById("c-phone").textContent = c.phone;
+      document.getElementById("c-policy").textContent = c.policy;
+
+      const amenities = Array.isArray(c.amenities) && c.amenities.length ? c.amenities : DEFAULT_CONFIG.amenities;
+      document.getElementById("amenities-grid").innerHTML = amenities.map((a) => `
+        <div class="card-surface p-5 space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-[#18A999]/15 text-[#087F78] flex items-center justify-center">
+            <i class="fa-solid ${esc(a.icon || "fa-star")}"></i>
+          </div>
+          <div class="font-extrabold text-sm text-[#142B3B]">${esc(a.title)}</div>
+          <div class="text-xs text-stone-500">${esc(a.desc)}</div>
+        </div>
+      `).join("");
+
+      const gallery = Array.isArray(c.gallery) && c.gallery.length ? c.gallery : DEFAULT_CONFIG.gallery;
+      document.getElementById("gallery-grid").innerHTML = gallery.map((g) => `
+        <figure class="card-surface overflow-hidden group">
+          <img src="${esc(g.url)}" alt="${esc(g.title || "Ảnh khách sạn")}" class="w-full h-48 object-cover group-hover:scale-105 transition duration-300" />
+          <figcaption class="px-3.5 py-2.5 text-xs font-bold text-[#142B3B]">${esc(g.title || "Không gian")}</figcaption>
+        </figure>
+      `).join("");
+    }
+
+    function hasOverlap(num, ci, co) {
+      return Object.values(STATE.bookings || {}).some((b) => b && b.status !== "cancelled" && String(b.roomNumber) === String(num) && ci < b.checkOutDate && co > b.checkInDate);
+    }
+
+    function setAvailFilter(mode) {
+      STATE.availFilter = mode;
+      document.querySelectorAll(".avail-btn").forEach((btn) => {
+        const active = btn.dataset.avail === mode;
+        btn.className = active ? "avail-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#142B3B] text-white" : "avail-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700";
+      });
+      renderRooms();
+    }
+
+    function renderRooms() {
+      const ci = document.getElementById("search-checkin").value || todayIso();
+      const co = document.getElementById("search-checkout").value || tomorrowIso();
+      const rentType = document.getElementById("search-rent-type").value;
+      const roomType = document.getElementById("search-room-type").value;
+
+      const rooms = Object.values(STATE.rooms)
+        .sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
+        .filter((r) => roomType === "all" || r.type === roomType)
+        .map((r) => ({ ...r, overlap: hasOverlap(r.number, ci, co) }))
+        .filter((r) => STATE.availFilter === "all" || (r.status === "available" && !r.overlap));
+
+      document.getElementById("rooms-summary").textContent = `${rooms.length} hạng phòng phù hợp (${ci} → ${co})`;
+      document.getElementById("rooms-grid").innerHTML = rooms.map((r) => {
+        const unit = rentType === "overnight" ? r.priceOvernight : rentType === "hour" ? r.priceHour : r.priceDay;
+        const statusTag = r.overlap
+          ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Kín lịch</span>`
+          : r.status === "available"
+            ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Còn trống</span>`
+            : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Đang phục vụ</span>`;
+        return `
+          <div class="card-surface p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-extrabold uppercase text-[#087F78]">Phòng ${esc(r.number)}</div>
+                  <h3 class="text-lg font-extrabold text-[#142B3B]">${esc(r.type || "Standard")}</h3>
+                </div>
+                ${statusTag}
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 bg-[#F3F6F8] p-2.5 rounded-xl text-center">
+                <div><div class="text-[10px] text-stone-500">Giờ</div><div class="text-xs font-bold">${fmtVnd(r.priceHour)}</div></div>
+                <div><div class="text-[10px] text-stone-500">Đêm</div><div class="text-xs font-bold">${fmtVnd(r.priceOvernight)}</div></div>
+                <div><div class="text-[10px] text-stone-500">Ngày</div><div class="text-xs font-bold text-[#087F78]">${fmtVnd(r.priceDay)}</div></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-[#E3EBEF]">
+              <div class="text-base font-extrabold text-[#142B3B]">${fmtVnd(unit)}</div>
+              <button type="button" onclick="selectRoom('${esc(r.number)}')" class="px-4 py-2 rounded-xl bg-[#142B3B] hover:bg-[#18A999] hover:text-[#102331] text-white text-xs font-bold transition">Đặt phòng</button>
+            </div>
+          </div>`;
+      }).join("") || `<div class="col-span-full card-surface p-10 text-center text-sm text-stone-500">Không có phòng phù hợp.</div>`;
+    }
+
+    function renderServices() {
+      document.getElementById("services-grid").innerHTML = Object.values(STATE.services || {}).map((s) => `
+        <div class="card-surface p-4 space-y-1">
+          <div class="text-[10px] font-bold uppercase text-[#087F78]">${esc(s.category || "Dịch vụ")}</div>
+          <div class="text-sm font-extrabold text-[#142B3B]">${esc(s.name)}</div>
+          <div class="text-xs font-bold text-stone-600">${fmtVnd(s.price)}</div>
+        </div>
+      `).join("");
+    }
+
+    function populateSelects(preferred) {
+      const types = [...new Set(Object.values(STATE.rooms).map((r) => r.type).filter(Boolean))];
+      document.getElementById("search-room-type").innerHTML = `<option value="all">Tất cả hạng</option>` + types.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      const rooms = Object.values(STATE.rooms).sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true }));
+      const sel = document.getElementById("b-roomNumber");
+      sel.innerHTML = rooms.map((r) => `<option value="${esc(r.number)}">P.${esc(r.number)} — ${esc(r.type || "Phòng")}</option>`).join("");
+      if (preferred) sel.value = String(preferred);
+      recalcEstimate();
+    }
+
+    function selectRoom(number) {
+      document.getElementById("b-rentType").value = document.getElementById("search-rent-type").value;
+      document.getElementById("b-checkInDate").value = document.getElementById("search-checkin").value || todayIso();
+      document.getElementById("b-checkOutDate").value = document.getElementById("search-checkout").value || tomorrowIso();
+      populateSelects(number);
+      document.getElementById("booking-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function recalcEstimate() {
+      const num = document.getElementById("b-roomNumber").value;
+      const rentType = document.getElementById("b-rentType").value;
+      const ci = document.getElementById("b-checkInDate").value;
+      const co = document.getElementById("b-checkOutDate").value;
+      const r = Object.values(STATE.rooms).find((x) => String(x.number) === String(num));
+      document.getElementById("selected-room-pill").textContent = r ? `P.${r.number} • ${r.type || "Phòng"}` : "Chưa chọn";
+      const unit = r ? (rentType === "overnight" ? r.priceOvernight : rentType === "hour" ? r.priceHour : r.priceDay) : 0;
+      const units = rentType === "day" && ci && co ? Math.max(1, Math.round((new Date(co) - new Date(ci)) / 86400000)) : 1;
+      document.getElementById("est-unit").textContent = fmtVnd(unit);
+      document.getElementById("est-units").textContent = `${units} ${rentType === "hour" ? "giờ" : "đêm"}`;
+      document.getElementById("est-total").textContent = fmtVnd(unit * units);
+    }
+
+    document.getElementById("online-booking-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        guestName: document.getElementById("b-guestName").value.trim(),
+        phone: document.getElementById("b-phone").value.trim(),
+        cccd: document.getElementById("b-cccd").value.trim(),
+        roomNumber: document.getElementById("b-roomNumber").value,
+        rentType: document.getElementById("b-rentType").value,
+        checkInDate: document.getElementById("b-checkInDate").value,
+        checkOutDate: document.getElementById("b-checkOutDate").value,
+        deposit: Number(document.getElementById("b-deposit").value || 0),
+        note: document.getElementById("b-note").value.trim(),
+        source: "htweb",
+        status: "pending",
+        createdAt: Date.now()
+      };
+      const box = document.getElementById("booking-result");
+      let id = "WEB-" + Date.now().toString().slice(-6);
+      const base = getDbBaseUrl();
+      if (base) {
+        try {
+          const q = PMS_CONFIG.authToken ? `?auth=${encodeURIComponent(PMS_CONFIG.authToken)}` : "";
+          const res = await fetch(`${base}/bookings.json${q}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          if (res.ok) id = (await res.json()).name || id;
+        } catch (_) {}
+      }
+      STATE.bookings[id] = payload;
+      localStorage.setItem("HT_WEB_DEMO_BOOKINGS", JSON.stringify(STATE.bookings));
+      box.className = "p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs space-y-1";
+      box.innerHTML = `<div class="font-extrabold">Đã gửi yêu cầu đặt phòng!</div><div>Mã: <b>${esc(id)}</b> • Phòng <b>P.${esc(payload.roomNumber)}</b> • Trạng thái: <b>pending</b></div>`;
+      box.classList.remove("hidden");
+      renderRooms();
+    });
+
+    function toggleChat(open) {
+      document.getElementById("chat-panel").classList.toggle("hidden", !open);
+      document.getElementById("chat-fab").classList.toggle("hidden", open);
+    }
+    function appendChat(text, role = "bot") {
+      const box = document.getElementById("chat-messages");
+      const el = document.createElement("div");
+      el.className = role === "user"
+        ? "ml-auto max-w-[82%] px-3 py-2 rounded-2xl rounded-br-sm bg-[#142B3B] text-white"
+        : "mr-auto max-w-[88%] px-3 py-2 rounded-2xl rounded-bl-sm bg-white border border-[#E3EBEF] text-[#142B3B] whitespace-pre-line";
+      el.textContent = text;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+    function replyChat(q) {
+      const s = q.toLowerCase();
+      const rooms = Object.values(STATE.rooms);
+      if (s.includes("trống")) return "Phòng đang trống:\n" + rooms.filter((r) => r.status === "available").map((r) => `• P.${r.number} (${r.type}) - ${fmtVnd(r.priceDay)}/ngày`).join("\n");
+      if (s.includes("giá")) return "Bảng giá:\n" + rooms.map((r) => `• P.${r.number}: ${fmtVnd(r.priceHour)}/giờ | ${fmtVnd(r.priceOvernight)}/đêm | ${fmtVnd(r.priceDay)}/ngày`).join("\n");
+      if (s.includes("nhận") || s.includes("cọc")) return `Nhận phòng ${STATE.config.checkInTime}, trả phòng ${STATE.config.checkOutTime}. Cọc: ${STATE.config.bankInfo}.`;
+      return `Hotline ${STATE.config.phone} sẵn sàng hỗ trợ. Bạn có thể bấm "Đặt phòng" trên thẻ phòng bất kỳ.`;
+    }
+    function sendQuickChat(txt) { appendChat(txt, "user"); setTimeout(() => appendChat(replyChat(txt), "bot"), 150); }
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("chat-input");
+      const v = inp.value.trim();
+      if (!v) return;
+      inp.value = "";
+      appendChat(v, "user");
+      setTimeout(() => appendChat(replyChat(v), "bot"), 150);
+    });
+
+    (async function init() {
+      document.getElementById("search-checkin").value = todayIso();
+      document.getElementById("search-checkout").value = tomorrowIso();
+      document.getElementById("b-checkInDate").value = todayIso();
+      document.getElementById("b-checkOutDate").value = tomorrowIso();
+      appendChat(DEFAULT_CONFIG.faqNote + " Mình có thể báo phòng trống, bảng giá và hỗ trợ đặt phòng.");
+      await loadAllData();
+      applyConfigToDom();
+      populateSelects();
+      renderRooms();
+      renderServices();
+    })();
+  </script>
+</body>
+</html>

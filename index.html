@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#082C62" />
+  <title>HTCloud Hotel — Hệ thống quản lý khách sạn</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%20-16%20120%20120%22%3E%3Crect%20y%3D%22-16%22%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%23fff%22/%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22hc-sky%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20style%3D%22stop-color%3A%23082C62%22/%3E%3Cstop%20offset%3D%221%22%20style%3D%22stop-color%3A%2308AEEA%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22hc-gold%22%20x1%3D%220%22%20x2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20style%3D%22stop-color%3A%23E58E00%22/%3E%3Cstop%20offset%3D%221%22%20style%3D%22stop-color%3A%23FFC233%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform%3D%22translate%289%206.6%29%20scale%28.85%29%22%3E%3Cpath%20d%3D%22M27%2066C13%2066%205%2057%205%2046c0-11%209-19%2020-19C28%2013%2041%204%2057%204c17%200%2030%2010%2034%2025%2014%200%2024%209%2024%2021%200%2013-11%2022-28%2023%22%20fill%3D%22none%22%20stroke%3D%22url%28%23hc-sky%29%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M32%2066V42l11-7v28zM46%2063V28l14-9v41zM63%2060V19l16%209v33zM82%2061V37l11%207v19z%22%20fill%3D%22url%28%23hc-sky%29%22/%3E%3Cpath%20d%3D%22M66%2032h4v5h-4zm6%202h4v5h-4zm-6%208h4v5h-4zm6%201h4v5h-4z%22%20fill%3D%22%23FFC233%22/%3E%3Cpath%20d%3D%22M8%2080c22%203%2034-11%2058-14%2017-2%2030%200%2046-9-12%2017-29%2014-47%2018-20%205-34%2014-57%205z%22%20fill%3D%22url%28%23hc-gold%29%22/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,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3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/83X37v/P5r3r2/P3/u3eP7/8h8L/w4A6gO2Z7M293sAAAAASUVORK5CYII=" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --brand-ink: #082C62;
+      --brand-ink-2: #104B91;
+      --brand-blue: #087ED6;
+      --brand-cyan: #08AEEA;
+      --brand-gold: #F5A900;
+      --brand-surface: #F2F7FC;
+      --brand-border: #DCE8F3;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--brand-surface);
+      color: var(--brand-ink);
+    }
+    .brand-sidebar {
+      background:
+        radial-gradient(circle at 88% 7%, rgba(8, 174, 234, .22), transparent 34%),
+        radial-gradient(circle at 12% 100%, rgba(245, 169, 0, .08), transparent 30%),
+        linear-gradient(160deg, #061B3B 0%, #082C62 54%, #104B91 100%);
+    }
+    .brand-login-bg {
+      background:
+        radial-gradient(circle at 78% 18%, rgba(8, 174, 234, .25), transparent 40%),
+        radial-gradient(circle at 15% 85%, rgba(245, 169, 0, .12), transparent 30%),
+        linear-gradient(140deg, #061B3B 0%, #082C62 58%, #104B91 100%);
+    }
+    .brand-btn-primary {
+      background: linear-gradient(105deg, #082C62, #087ED6);
+      color: #FFFFFF;
+      border: 1px solid rgba(8, 174, 234, .45);
+      box-shadow: 0 7px 18px rgba(8, 44, 98, .14);
+    }
+    .brand-btn-primary:hover {
+      background: linear-gradient(105deg, #061B3B, #086CB9);
+      transform: translateY(-1px);
+    }
+    .brand-btn-accent {
+      background: linear-gradient(105deg, #087ED6, #08AEEA);
+      color: #FFFFFF;
+      border: 1px solid rgba(8, 126, 214, .15);
+      box-shadow: 0 5px 14px rgba(8, 126, 214, .13);
+    }
+    .brand-btn-accent:hover {
+      background: linear-gradient(105deg, #076CB9, #079BD2);
+      transform: translateY(-1px);
+    }
+    .nav-btn {
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-btn.active,
+    .nav-btn[aria-current="page"] {
+      background: linear-gradient(90deg, rgba(8, 174, 234, .22), rgba(8, 126, 214, .08));
+      color: #FFFFFF;
+      border-left: 3px solid #F5A900;
+    }
+    #login-overlay > div {
+      box-shadow: 0 28px 80px rgba(0, 13, 40, .28);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #08AEEA !important;
+      box-shadow: 0 0 0 3px rgba(8, 174, 234, .13);
+    }
+    button { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area { position: fixed; left: 0; top: 0; width: 80mm; padding: 8px; }
+    }
+    .wordmark { font-weight:800; letter-spacing:-.03em; line-height:1; }
+    .wordmark b { color:#087ED6; font-weight:800; }
+    .brand-sidebar { --sky:url(#hc-sky-l); }
+    .brand-sidebar .wordmark b { color:#5ACBF7; }
+    #sidebar { height:100dvh; }
+    @media (min-width:1024px){ #sidebar { position:sticky; top:0; } }
+    @media (max-height:640px){ .login-story { display:none !important; } }
+    .room-filter-btn { background:#fff !important; color:#082C62 !important; border:1px solid #DCE8F3 !important; --tw-ring-shadow:0 0 #0000; box-shadow:none; }
+    .room-filter-btn.ring-2 { background:#082C62 !important; color:#fff !important; border-color:#082C62 !important; }
+    form label.block { font-size:.875rem; font-weight:600; color:#475569; }
+    #bookings-table-body td { padding-top:.9rem; padding-bottom:.9rem; vertical-align:middle; }
+    #rooms-grid-container > * + * { margin-top:.75rem; }
+    .room-filter-btn[data-filter] { padding:.55rem 1rem; border:0 !important; color:#fff !important; }
+    .room-filter-btn[data-filter="all"] { background:#082C62 !important; }
+    .room-filter-btn[data-filter="available"] { background:#0F9D76 !important; }
+    .room-filter-btn[data-filter="occupied"] { background:#0876C9 !important; }
+    .room-filter-btn[data-filter="dirty"] { background:#D97706 !important; }
+    .room-filter-btn[data-filter="maintenance"] { background:#64748B !important; }
+    .room-filter-btn.ring-2 { box-shadow:0 0 0 2px #fff, 0 0 0 4px #082C62 !important; }
+    /* Đẩy nút icon yêu cầu buồng phòng sang sát phải nếu nằm cùng hàng trạng thái */
+    #rooms-grid-container [data-hk-trigger],
+    #rooms-grid-container .hk-quick-btn { margin-left: auto; }
+    .rep-tabs { display:inline-flex; flex-wrap:wrap; gap:.25rem; padding:.25rem; background:#fff; border:1px solid #DCE8F3; border-radius:.75rem; }
+    .rep-tabs button { padding:.55rem 1rem; border-radius:.5rem; font-size:.8125rem; font-weight:700; color:#475569; }
+    .rep-tabs button[aria-selected="true"] { background:#082C62; color:#fff; box-shadow:inset 0 -3px 0 #F5A300; }
+    #tab-reports[data-view="inv"] #report-catalog-grid, #tab-reports[data-view="cat"] #invoice-report { display:none; }
+    #report-catalog-grid:not(.hidden) { display:block; columns:3 300px; column-gap:1rem; }
+    #report-catalog-grid > div { break-inside:avoid; margin-bottom:1rem; border-radius:.75rem; }
+    .rep-head { background:#082C62; color:#fff; border-left:4px solid #F5A300; }
+    #report-catalog-grid .rep-item-btn i:first-child { color:#0876C9; width:1.1rem; }
+    #invoices-table-body .text-emerald-700 { color:#082C62; }
+    #invoices-table-body .text-blue-600 { color:#0876C9; }
+  </style>
+</head>
+<body class="bg-[#F2F7FC] text-[#082C62] antialiased">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#082C62"/><stop offset="1" stop-color="#08AEEA"/></linearGradient><linearGradient id="hc-sky-l" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7FD8FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="hc-gold" x1="0" x2="1"><stop offset="0" stop-color="#E58E00"/><stop offset="1" stop-color="#FFC233"/></linearGradient></defs><symbol id="hc-mark" viewBox="0 0 120 88"><path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/><path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/><path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/><path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/></symbol></svg>
+
+  <!-- Màn hình đăng nhập -->
+  <div id="login-overlay" class="fixed inset-0 z-50 brand-login-bg flex items-center justify-center p-4">
+    <div class="w-full max-w-md lg:max-w-4xl max-h-full overflow-y-auto bg-white rounded-3xl grid lg:grid-cols-2">
+      <div class="login-story hidden lg:flex brand-sidebar text-white p-10 flex-col justify-between gap-10">
+        <div>
+          <svg class="w-44 h-auto" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+          <p class="wordmark text-4xl mt-5">HT<b>Cloud</b></p>
+          <p class="text-sm font-semibold text-[#FFC233] tracking-[.5em] mt-2">HOTEL</p>
+        </div>
+        <div>
+          <p class="text-2xl font-bold leading-snug">Smart Hotel.<br />Simple Management.</p>
+          <p class="text-sm text-slate-300 mt-3">Phòng, đặt phòng, kho và thu chi trong một nơi.</p>
+        </div>
+      </div>
+      <div class="p-6 sm:p-10 flex flex-col justify-center gap-7">
+        <div class="lg:hidden flex items-center justify-center gap-3">
+          <svg class="w-20 h-auto shrink-0" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+          <div><p class="wordmark text-3xl">HT<b>Cloud</b></p><p class="text-xs font-bold text-[#B87400] tracking-[.45em] mt-1">HOTEL</p></div>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold">Đăng nhập</h1>
+          <p class="text-sm text-slate-500 mt-1">Hệ thống quản lý khách sạn HTCloud</p>
+        </div>
+        <form onsubmit="submitLogin(event)" class="space-y-3.5 text-sm">
+          <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mã khách hàng</label>
+          <input name="tenant" autocomplete="organization" maxlength="20" placeholder="Ví dụ: KH001 (để trống nếu là hệ thống gốc)" onchange="switchTenant(this.value)" class="w-full px-3.5 py-2.5 border border-[#D4E2F0] rounded-xl uppercase" />
+        </div>
+        <div>
+            <label class="block text-slate-600 font-medium mb-1">Tài khoản hoặc Email</label>
+            <input name="username" required autocomplete="username" placeholder="admin" class="w-full px-3.5 py-2.5 border border-[#D4E2F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#079FE3]" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">Mật khẩu</label>
+            <input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-[#D4E2F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#079FE3]" />
+          </div>
+          <button type="submit" class="w-full py-2.5 brand-btn-primary rounded-xl font-bold transition">
+            Đăng nhập
+          </button>
+        </form>
+        <a href="register.html" class="block text-center text-xs font-bold text-[#0876C9]">Đăng ký bản quyền sử dụng</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="min-h-screen flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 brand-sidebar text-white flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="h-20 px-4 shrink-0 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3" role="img" aria-label="HTCloud Hotel">
+          <svg class="w-16 h-auto shrink-0" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+          <div>
+            <p class="wordmark text-[22px]">HT<b>Cloud</b></p>
+            <p class="text-[10px] font-bold text-[#FFC233] tracking-[.48em] mt-1">HOTEL</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" aria-label="Đóng menu" class="lg:hidden text-[#75D7FF] hover:text-white p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav id="main-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+        <p data-group="ops" class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#75D7FF]/80">Vận hành</p>
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-chart-line w-4 text-center text-[#75D7FF]"></i><span>Tổng quan</span>
+        </button>
+        <button data-tab="rooms" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-bed w-4 text-center text-[#75D7FF]"></i><span>Sơ đồ phòng</span>
+        </button>
+        <button data-tab="bookings" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-calendar-check w-4 text-center text-[#75D7FF]"></i><span>Đặt phòng trước</span>
+        </button>
+        <button data-tab="housekeeping" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-broom w-4 text-center text-[#75D7FF]"></i><span>Buồng phòng</span></span>
+          <span id="nav-hk-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">0</span>
+        </button>
+        <button data-tab="guests" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-users w-4 text-center text-[#75D7FF]"></i><span>Khách hàng</span>
+        </button>
+
+        <p data-group="fin" class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#75D7FF]/80">Tài chính & Kho</p>
+        <button data-tab="services" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-martini-glass-citrus w-4 text-center text-[#75D7FF]"></i><span>Dịch vụ & Minibar</span>
+        </button>
+        <button data-tab="inventory" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked w-4 text-center text-[#75D7FF]"></i><span>Quản lý tồn kho</span></span>
+          <span id="nav-inv-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+        </button>
+        <button data-tab="cashflow" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-wallet w-4 text-center text-[#75D7FF]"></i><span>Sổ quỹ Thu - Chi</span>
+        </button>
+        <button data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-[#75D7FF]"></i><span>Hóa đơn & Báo cáo</span>
+        </button>
+        
+
+        <p data-group="sys" class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#75D7FF]/80">Hệ thống</p>
+        <button data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-gear w-4 text-center text-[#75D7FF]"></i><span>Phòng & Cài đặt</span>
+        </button>
+        <button data-tab="staff" onclick="cfgTab('hours')" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-sliders w-4 text-center text-[#75D7FF]"></i><span>Cấu hình</span>
+        </button>
+        <button data-tab="ai-chatbot" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-robot w-4 text-center text-[#75D7FF]"></i><span>Cấu hình Chatbox AI</span>
+        </button>
+      </nav>
+      <p class="shrink-0 px-5 py-3 border-t border-white/10 text-xs text-[#75D7FF] flex items-center gap-2">
+        <span id="sidebar-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="sidebar-status-text" class="truncate">Đang kết nối...</span>
+      </p>
+    </aside>
+
+    <!-- Main content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#DCE8F3] px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-[#D4E2F0] text-[#082C62]">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-base lg:text-lg font-extrabold text-[#082C62] truncate">Tổng quan</h2>
+            <p id="current-clock" class="text-[11px] text-slate-500 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="fb-badge" class="hidden xl:flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F2F7FC] text-[#082C62] border border-[#DCE8F3]">
+            <span class="w-2 h-2 rounded-full bg-[#079FE3]"></span><span>Đang kết nối</span>
+          </div>
+          <button onclick="openCashflowModal('out')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F2F7FC] text-[#082C62] border border-[#D4E2F0] text-xs font-semibold">
+            <i class="fa-solid fa-minus mr-1"></i>Phiếu Chi
+          </button>
+          <button onclick="openCurrentUserMenu()" class="px-3 py-1.5 rounded-xl bg-[#F2F7FC] hover:bg-[#DCE8F3] text-[#082C62] border border-[#D4E2F0] text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-user-circle text-[#0876C9]"></i>
+            <span id="current-user-label" class="max-w-[160px] truncate">Tài khoản</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-6 space-y-6">
+        <!-- 1. DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] shadow-xs">
+              <p class="text-xs text-slate-500">Doanh thu hôm nay</p>
+              <p id="kpi-today-rev" class="text-xl font-extrabold text-[#0876C9] mt-1 tabular-nums">0 đ</p>
+              <p id="kpi-today-inv" class="text-xs text-slate-400 mt-1">0 hóa đơn</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] shadow-xs">
+              <p class="text-xs text-slate-500">Công suất phòng</p>
+              <p id="kpi-occupancy" class="text-xl font-extrabold text-[#082C62] mt-1 tabular-nums">0%</p>
+              <p id="kpi-occupancy-sub" class="text-xs text-slate-400 mt-1">0 / 0 phòng</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] shadow-xs">
+              <p class="text-xs text-slate-500">Tồn quỹ (Thu - Chi)</p>
+              <p id="kpi-cash-balance" class="text-xl font-extrabold text-[#082C62] mt-1 tabular-nums">0 đ</p>
+              <p id="kpi-available-sub" class="text-xs text-slate-400 mt-1">0 trống</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] shadow-xs">
+              <p class="text-xs text-slate-500">Đặt trước chờ nhận</p>
+              <p id="kpi-pending-bookings" class="text-xl font-extrabold text-amber-600 mt-1 tabular-nums">0</p>
+              <p id="kpi-low-stock-sub" class="text-xs text-[#0876C9] mt-1">Tồn kho ổn định</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="xl:col-span-2 bg-white p-4 rounded-2xl border border-[#DCE8F3]">
+              <h3 class="text-sm font-bold text-[#082C62] mb-3">Doanh thu 7 ngày gần nhất</h3>
+              <div class="h-64"><canvas id="revenueChart"></canvas></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]">
+              <h3 class="text-sm font-bold text-[#082C62] mb-3">Trạng thái phòng</h3>
+              <div class="h-64"><canvas id="statusChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#DCE8F3] flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#082C62]">Hóa đơn gần đây</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">Mã HĐ</th>
+                    <th class="px-4 py-2.5">Phòng</th>
+                    <th class="px-4 py-2.5">Khách hàng</th>
+                    <th class="px-4 py-2.5">Thanh toán</th>
+                    <th class="px-4 py-2.5 text-right">Tổng tiền</th>
+                    <th class="px-4 py-2.5">Thời gian</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-invoices-body" class="divide-y divide-[#DCE8F3]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ROOMS -->
+        <section id="tab-rooms" class="tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-filter="all" onclick="filterRooms('all')" class="room-filter-btn px-3 py-1.5 rounded-xl bg-[#082C62] text-white text-xs font-semibold ring-2 ring-offset-1 ring-[#079FE3]">Tất cả <span id="cnt-room-all">(0)</span></button>
+            <button data-filter="available" onclick="filterRooms('available')" class="room-filter-btn px-3 py-1.5 rounded-xl bg-sky-50 text-[#0876C9] border border-sky-200 text-xs font-semibold">Trống sạch <span id="cnt-room-available">(0)</span></button>
+            <button data-filter="occupied" onclick="filterRooms('occupied')" class="room-filter-btn px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">Đang ở <span id="cnt-room-occupied">(0)</span></button>
+            <button data-filter="dirty" onclick="filterRooms('dirty')" class="room-filter-btn px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">Cần dọn <span id="cnt-room-dirty">(0)</span></button>
+            <button data-filter="maintenance" onclick="filterRooms('maintenance')" class="room-filter-btn px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Bảo trì <span id="cnt-room-maintenance">(0)</span></button>
+          </div>
+          <div id="rooms-grid-container" class="space-y-6"></div>
+        </section>
+
+        <!-- 3. BOOKINGS -->
+        <section id="tab-bookings" class="tab-panel hidden space-y-4">
+          <div id="booking-summary" class="grid grid-cols-2 xl:grid-cols-4 gap-3"></div>
+          <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <h3 class="text-sm font-bold text-[#082C62]">Đặt phòng trước</h3>
+              <div class="inline-flex bg-[#F2F7FC] p-1 rounded-xl text-xs font-semibold">
+                <button type="button" data-booking-view="table" onclick="setBookingViewMode('table')" class="booking-view-btn px-3 py-1.5 rounded-lg bg-white text-[#082C62] shadow-2xs">
+                  <i class="fa-solid fa-list mr-1"></i>Danh sách
+                </button>
+                <button type="button" data-booking-view="timeline" onclick="setBookingViewMode('timeline')" class="booking-view-btn px-3 py-1.5 rounded-lg text-slate-600">
+                  <i class="fa-solid fa-calendar-week mr-1"></i>Timeline
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="booking-timeline-controls" class="hidden flex items-center gap-1.5 bg-[#F2F7FC] border border-[#D4E2F0] rounded-xl px-2 py-1 text-xs">
+                <button type="button" onclick="shiftBookingTimeline(-7)" class="px-2 py-1 hover:bg-slate-200 rounded-lg" title="Tuần trước"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" onclick="shiftBookingTimeline(0)" class="px-2.5 py-1 hover:bg-slate-200 rounded-lg font-semibold">Hôm nay</button>
+                <span id="booking-timeline-range" class="px-2 font-semibold text-slate-700 tabular-nums"></span>
+                <button type="button" onclick="shiftBookingTimeline(7)" class="px-2 py-1 hover:bg-slate-200 rounded-lg" title="Tuần sau"><i class="fa-solid fa-chevron-right"></i></button>
+                <select onchange="setBookingTimelineDays(this.value)" class="ml-1 px-2 py-1 border border-[#D4E2F0] rounded-lg bg-white text-xs font-semibold">
+                  <option value="7" selected>7 ngày</option>
+                  <option value="14">14 ngày</option>
+                </select>
+              </div>
+
+              <button type="button" onclick="openBookingModal()" class="px-4 py-2 brand-btn-accent rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-plus mr-1"></i>Thêm booking
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 px-1">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-400 inline-block"></span>Chờ nhận</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#082C62] inline-block"></span>Đã nhận phòng</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-rose-600 inline-block"></span>Trùng lịch</span>
+            <span class="text-slate-400">Nhấp ô trống để đặt trước • Nhấp thanh booking để xem chi tiết / nhận phòng</span>
+          </div>
+
+          <div id="bookings-table-wrap" class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">Khách hàng</th>
+                    <th class="px-4 py-2.5">Liên hệ</th>
+                    <th class="px-4 py-2.5">Phòng</th>
+                    <th class="px-4 py-2.5">Nhận → Trả</th>
+                    <th class="px-4 py-2.5 text-right">Đặt cọc</th>
+                    <th class="px-4 py-2.5">Trạng thái</th>
+                    <th class="px-4 py-2.5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="bookings-table-body" class="divide-y divide-[#DCE8F3]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="bookings-timeline-wrap" class="hidden bg-white rounded-2xl border border-[#DCE8F3] overflow-x-auto">
+            <div id="bookings-timeline-container" class="min-w-[820px]"></div>
+          </div>
+        </section>
+
+        <!-- 3B. HOUSEKEEPING -->
+        <section id="tab-housekeeping" class="tab-panel hidden space-y-4">
+          <div id="housekeeping-summary" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+          <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <button type="button" data-hk-filter="all" onclick="setHousekeepingFilter('all')" class="hk-filter-btn px-3 py-1.5 rounded-xl bg-[#082C62] text-white ring-2 ring-slate-400">Tất cả</button>
+              <button type="button" data-hk-filter="dirty" onclick="setHousekeepingFilter('dirty')" class="hk-filter-btn px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">Chờ dọn</button>
+              <button type="button" data-hk-filter="in_progress" onclick="setHousekeepingFilter('in_progress')" class="hk-filter-btn px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200">Đang dọn</button>
+              <button type="button" data-hk-filter="occupied" onclick="setHousekeepingFilter('occupied')" class="hk-filter-btn px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200">Đang ở</button>
+              <button type="button" data-hk-filter="issue" onclick="setHousekeepingFilter('issue')" class="hk-filter-btn px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">Sự cố / Bảo trì</button>
+              <button type="button" data-hk-filter="ready" onclick="setHousekeepingFilter('ready')" class="hk-filter-btn px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">Sẵn sàng</button>
+            </div>
+            <select id="hk-floor-filter" onchange="setHousekeepingFloor(this.value)" class="px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white text-xs font-semibold">
+              <option value="all">Tất cả tầng</option>
+            </select>
+          </div>
+
+          <div id="housekeeping-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 4. SERVICES -->
+        <section id="tab-services" class="tab-panel hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#082C62]">Dịch vụ & Minibar</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="downloadMinibarTemplate()" class="px-3 py-2 bg-[#F2F7FC] hover:bg-[#DCE8F3] text-[#082C62] rounded-xl text-xs font-semibold">
+                <i class="fa-solid fa-download mr-1"></i>File mẫu Excel
+              </button>
+              <label class="cursor-pointer px-3 py-2 bg-sky-50 hover:bg-sky-100 text-[#0876C9] rounded-xl text-xs font-semibold">
+                <i class="fa-solid fa-file-excel mr-1"></i>Nhập Excel
+                <input type="file" accept=".xlsx,.xls,.csv" onchange="handleMinibarExcelUpload(event)" class="hidden" />
+              </label>
+              <button onclick="openServiceModal()" class="px-4 py-2 brand-btn-accent rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-plus mr-1"></i>Thêm dịch vụ
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">Tên dịch vụ</th>
+                    <th class="px-4 py-2.5">Danh mục</th>
+                    <th class="px-4 py-2.5">Đơn vị</th>
+                    <th class="px-4 py-2.5 text-right">Đơn giá</th>
+                    <th class="px-4 py-2.5 text-right">Tồn kho</th>
+                    <th class="px-4 py-2.5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="services-table-body" class="divide-y divide-[#DCE8F3]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. GUESTS -->
+        <section id="tab-guests" class="tab-panel hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#082C62]">Danh sách khách hàng</h3>
+            <input id="guest-search" oninput="renderGuests()" placeholder="Tìm tên, SĐT, CCCD..." class="px-3 py-2 border border-[#D4E2F0] rounded-xl text-sm w-64" />
+          </div>
+          <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">Họ tên</th>
+                    <th class="px-4 py-2.5">Số điện thoại</th>
+                    <th class="px-4 py-2.5">CCCD / Passport</th>
+                    <th class="px-4 py-2.5 text-center">Số lần lưu trú</th>
+                    <th class="px-4 py-2.5 text-right">Tổng chi tiêu</th>
+                  </tr>
+                </thead>
+                <tbody id="guests-table-body" class="divide-y divide-[#DCE8F3]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. REPORTS -->
+        <section id="tab-reports" class="tab-panel hidden space-y-4" data-view="inv">
+          <div class="rep-tabs" role="tablist">
+            <button type="button" role="tab" data-v="inv" aria-selected="true" onclick="setReportView('inv')"><i class="fa-solid fa-chart-pie mr-2"></i>Doanh thu &amp; hóa đơn</button>
+            <button type="button" role="tab" data-v="cat" aria-selected="false" onclick="setReportView('cat')"><i class="fa-solid fa-folder-open mr-2"></i>Danh mục báo cáo</button>
+          </div>
+                   
+          <!-- Danh mục 8 nhóm báo cáo con theo ảnh -->
+          <div id="report-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-xs">
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo đặt phòng</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="arrivals_due" onclick="openReportDetail('arrivals_due')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-plane-arrival w-4 mr-2 text-slate-400"></i>Khách sẽ đến</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="arrived" onclick="openReportDetail('arrived')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-right-to-bracket w-4 mr-2 text-slate-400"></i>Khách đã đến</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="departures_due" onclick="openReportDetail('departures_due')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-plane-departure w-4 mr-2 text-slate-400"></i>Khách sẽ đi</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="departed" onclick="openReportDetail('departed')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-right-from-bracket w-4 mr-2 text-slate-400"></i>Khách đã đi</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="in_house" onclick="openReportDetail('in_house')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-users w-4 mr-2 text-slate-400"></i>Khách đang ở</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo Lễ tân</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="paid_room_rev" onclick="openReportDetail('paid_room_rev')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-list-check w-4 mr-2 text-slate-400"></i>Doanh thu phòng đã trả</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="daily_payments" onclick="openReportDetail('daily_payments')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-receipt w-4 mr-2 text-slate-400"></i>Thanh toán hàng ngày</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="breakfast_guests" onclick="openReportDetail('breakfast_guests')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-mug-saucer w-4 mr-2 text-slate-400"></i>Khách ăn sáng</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="ar_detail" onclick="openReportDetail('ar_detail')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-gear w-4 mr-2 text-slate-400"></i>Công nợ chi tiết</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="ar_summary" onclick="openReportDetail('ar_summary')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-gears w-4 mr-2 text-slate-400"></i>Công nợ tổng hợp</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="police_declare" onclick="openReportDetail('police_declare')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-id-card w-4 mr-2 text-slate-400"></i>Khai báo CA/Hải quan</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="discounts" onclick="openReportDetail('discounts')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-tag w-4 mr-2 text-slate-400"></i>Giảm giá</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="shift_handover" onclick="openReportDetail('shift_handover')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-clipboard-user w-4 mr-2 text-slate-400"></i>Biên bản bàn giao ca</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo kiểm soát</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="keycard_logs" onclick="openReportDetail('keycard_logs')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-credit-card w-4 mr-2 text-slate-400"></i>Lịch sử tạo thẻ</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="void_logs" onclick="openReportDetail('void_logs')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-trash-can w-4 mr-2 text-slate-400"></i>Xóa hóa đơn/dịch vụ</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="user_actions" onclick="openReportDetail('user_actions')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-clock-rotate-left w-4 mr-2 text-slate-400"></i>Thao tác người dùng</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo quản lý</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="room_locks" onclick="openReportDetail('room_locks')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-lock w-4 mr-2 text-slate-400"></i>Sửa / khóa phòng</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="room_transfers" onclick="openReportDetail('room_transfers')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-right-left w-4 mr-2 text-slate-400"></i>Chuyển phòng</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo tổng hợp</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="occupancy_rep" onclick="openReportDetail('occupancy_rep')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-chart-pie w-4 mr-2 text-slate-400"></i>Công suất phòng</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="vacant_by_type" onclick="openReportDetail('vacant_by_type')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-door-open w-4 mr-2 text-slate-400"></i>Phòng trống theo loại</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="rev_detail" onclick="openReportDetail('rev_detail')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-calendar-days w-4 mr-2 text-slate-400"></i>Phân tích DT chi tiết</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="rev_summary" onclick="openReportDetail('rev_summary')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-chart-column w-4 mr-2 text-slate-400"></i>Phân tích DT tổng hợp</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo buồng phòng</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="hk_service_use" onclick="openReportDetail('hk_service_use')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-sliders w-4 mr-2 text-slate-400"></i>Sử dụng dịch vụ</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+      <button type="button" data-rep-key="hk_service_sum" onclick="openReportDetail('hk_service_sum')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-square-plus w-4 mr-2 text-slate-400"></i>Tổng hợp sử dụng DV</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo thu chi</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="cashflow_status" onclick="openReportDetail('cashflow_status')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-file-lines w-4 mr-2 text-slate-400"></i>Tình hình thu chi</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+    <div class="px-4 py-2.5 rep-head font-bold">Báo cáo kho</div>
+    <div class="divide-y divide-[#F2F7FC]">
+      <button type="button" data-rep-key="stock_io" onclick="openReportDetail('stock_io')" class="rep-item-btn w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#F2F7FC]"><span><i class="fa-solid fa-arrows-up-down w-4 mr-2 text-slate-400"></i>Nhập - Xuất - Tồn</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- View chi tiết full-width (mặc định ẩn, mở khi bấm báo cáo) -->
+          <div id="report-detail-view" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="closeReportDetail()" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#DCE8F3] text-[#082C62] text-xs font-bold shrink-0">
+                  <i class="fa-solid fa-arrow-left mr-1.5"></i>Quay lại
+                </button>
+                <div class="min-w-0">
+                  <h3 id="report-detail-title" class="text-base font-extrabold text-[#082C62] truncate">Chi tiết báo cáo</h3>
+                  <p id="report-detail-meta" class="text-xs text-slate-500">0 bản ghi</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="report-detail-search" oninput="filterReportDetailRows()" placeholder="Lọc nhanh..." class="px-3 py-2 border border-[#D4E2F0] rounded-xl text-xs w-48" />
+                <button type="button" onclick="exportReportDetailCSV()" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#DCE8F3] text-[#082C62] text-xs font-bold">
+                  <i class="fa-solid fa-file-csv mr-1"></i>Xuất CSV
+                </button>
+                <button type="button" onclick="window.print()" class="px-3.5 py-2 brand-btn-accent rounded-xl text-xs font-bold">
+                  <i class="fa-solid fa-print mr-1"></i>In
+                </button>
+              </div>
+            </div>
+
+            <div id="report-detail-panel" class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+              <div id="report-selected-output" class="overflow-x-auto"></div>
+            </div>
+          </div>
+          <div id="invoice-report">
+            <p id="report-summary" class="text-xs font-semibold text-slate-600 mb-3"></p>
+            <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
+              <div class="xl:col-span-3 bg-white rounded-xl border border-[#DCE8F3] overflow-hidden min-w-0">
+                <div class="px-4 py-3 border-b border-[#DCE8F3]"><h3 class="text-sm font-bold">Danh sách hóa đơn</h3></div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm text-left">
+                    <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-3 whitespace-nowrap">Mã HĐ</th><th class="px-4 py-3 whitespace-nowrap">Phòng</th><th class="px-4 py-3 whitespace-nowrap">Khách hàng</th><th class="px-4 py-3 whitespace-nowrap">Thanh toán</th><th class="px-4 py-3 whitespace-nowrap text-right">Tiền phòng</th><th class="px-4 py-3 whitespace-nowrap text-right">Dịch vụ</th><th class="px-4 py-3 whitespace-nowrap text-right">Thực thu</th><th class="px-4 py-3 whitespace-nowrap">Ngày trả</th><th class="px-4 py-3 whitespace-nowrap text-right">Thao tác</th></tr></thead>
+                    <tbody id="invoices-table-body" class="divide-y divide-[#DCE8F3]"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl border border-[#DCE8F3] p-4">
+                <h3 class="text-sm font-bold mb-3">Theo hình thức thanh toán</h3>
+                <div class="h-56"><canvas id="reportMethodChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. CASHFLOW -->
+        <section id="tab-cashflow" class="tab-panel hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]">
+              <p class="text-xs text-slate-500">Tổng Thu</p>
+              <p id="cf-total-in" class="text-xl font-extrabold text-[#0876C9] mt-1 tabular-nums">0 đ</p>
+              <p id="cf-count-in" class="text-xs text-slate-400 mt-1">0 phiếu thu</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]">
+              <p class="text-xs text-slate-500">Tổng Chi</p>
+              <p id="cf-total-out" class="text-xl font-extrabold text-rose-600 mt-1 tabular-nums">0 đ</p>
+              <p id="cf-count-out" class="text-xs text-slate-400 mt-1">0 phiếu chi</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]">
+              <p class="text-xs text-slate-500">Tồn quỹ</p>
+              <p id="cf-balance" class="text-xl font-extrabold text-[#082C62] mt-1 tabular-nums">0 đ</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="cf-filter-type" onchange="renderCashflow()" class="px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white">
+                <option value="all">Tất cả phiếu</option>
+                <option value="in">Phiếu Thu</option>
+                <option value="out">Phiếu Chi</option>
+              </select>
+              <select id="cf-filter-method" onchange="renderCashflow()" class="px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white">
+                <option value="all">Mọi hình thức</option>
+                <option value="cash">Tiền mặt</option>
+                <option value="transfer">Chuyển khoản</option>
+              </select>
+              <input id="cf-filter-from" type="date" onchange="renderCashflow()" class="px-3 py-2 border border-[#D4E2F0] rounded-xl" />
+              <input id="cf-filter-to" type="date" onchange="renderCashflow()" class="px-3 py-2 border border-[#D4E2F0] rounded-xl" />
+              <button onclick="setCashflowPreset('today')" class="px-3 py-2 bg-[#F2F7FC] rounded-xl font-semibold">Hôm nay</button>
+              <button onclick="setCashflowPreset('month')" class="px-3 py-2 bg-[#F2F7FC] rounded-xl font-semibold">Tháng này</button>
+              <button onclick="resetCashflowFilter()" class="px-3 py-2 text-slate-500 hover:underline">Xóa lọc</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportCashflowCSV()" class="px-3 py-2 bg-[#F2F7FC] hover:bg-[#DCE8F3] text-[#082C62] rounded-xl text-xs font-semibold">Xuất CSV</button>
+              <button onclick="openCashflowModal('in')" class="px-3.5 py-2 brand-btn-accent rounded-xl text-xs font-bold">+ Phiếu Thu</button>
+              <button onclick="openCashflowModal('out')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold">+ Phiếu Chi</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">Mã</th>
+                    <th class="px-4 py-2.5">Loại</th>
+                    <th class="px-4 py-2.5">Hạng mục / Ghi chú</th>
+                    <th class="px-4 py-2.5">Đối tượng</th>
+                    <th class="px-4 py-2.5">Hình thức</th>
+                    <th class="px-4 py-2.5 text-right">Số tiền</th>
+                    <th class="px-4 py-2.5">Thời gian</th>
+                    <th class="px-4 py-2.5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="cashflow-table-body" class="divide-y divide-[#DCE8F3]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. INVENTORY -->
+        <section id="tab-inventory" class="tab-panel hidden space-y-4">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Tổng mặt hàng</p><p id="inv-total-items" class="text-xl font-extrabold text-[#082C62] mt-1 tabular-nums">0</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Sắp hết / Hết</p><p id="inv-low-items" class="text-xl font-extrabold text-rose-600 mt-1 tabular-nums">0</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Giá trị tồn kho</p><p id="inv-total-value" class="text-xl font-extrabold text-[#0876C9] mt-1 tabular-nums">0 đ</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Công nợ NCC</p><p id="inv-total-debt" class="text-xl font-extrabold text-amber-600 mt-1 tabular-nums">0 đ</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Nhà cung cấp</p><p id="inv-supplier-count" class="text-sm font-bold text-[#082C62] mt-2">0 nhà cung cấp</p></div>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <button data-inv-tab="stock" onclick="switchInvSubTab('stock')" class="inv-subtab-btn px-3.5 py-2 rounded-xl brand-btn-accent font-bold">Tồn kho</button>
+              <button data-inv-tab="logs" onclick="switchInvSubTab('logs')" class="inv-subtab-btn px-3.5 py-2 rounded-xl bg-[#F2F7FC] text-[#082C62]">Lịch sử phiếu kho</button>
+              <button data-inv-tab="suppliers" onclick="switchInvSubTab('suppliers')" class="inv-subtab-btn px-3.5 py-2 rounded-xl bg-[#F2F7FC] text-[#082C62]">NCC & Công nợ</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openInventoryModal('in')" class="px-3.5 py-2 brand-btn-accent rounded-xl text-xs font-bold">+ Nhập kho</button>
+              <button onclick="openInventoryModal('out')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold">Xuất hủy</button>
+              <button onclick="openInventoryModal('adjust')" class="px-3.5 py-2 bg-[#082C62] hover:bg-[#104B91] text-white rounded-xl text-xs font-semibold">Kiểm kê</button>
+            </div>
+          </div>
+          <div id="inv-panel-stock" class="inv-subpanel space-y-3">
+            <div class="bg-white p-3 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center gap-3 text-xs">
+              <select id="inv-filter-cat" onchange="renderInventory()" class="px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white">
+                <option value="all">Tất cả danh mục</option><option value="Minibar">Minibar</option><option value="Giặt ủi">Giặt ủi</option><option value="Đưa đón">Đưa đón</option><option value="Khác">Khác</option>
+              </select>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="inv-filter-low" type="checkbox" onchange="renderInventory()" class="rounded border-slate-300" />Chỉ hiện mặt hàng sắp hết / hết</label>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+              <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Mặt hàng</th><th class="px-4 py-2.5">Danh mục</th><th class="px-4 py-2.5">Đơn vị</th><th class="px-4 py-2.5 text-right">Đơn giá</th><th class="px-4 py-2.5 text-right">Tồn kho</th><th class="px-4 py-2.5 text-center">Trạng thái</th><th class="px-4 py-2.5 text-right">Thao tác</th></tr></thead><tbody id="inventory-table-body" class="divide-y divide-[#DCE8F3]"></tbody></table></div>
+            </div>
+          </div>
+          <div id="inv-panel-logs" class="inv-subpanel hidden bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Thời gian</th><th class="px-4 py-2.5">Loại</th><th class="px-4 py-2.5">Mặt hàng</th><th class="px-4 py-2.5">NCC</th><th class="px-4 py-2.5 text-right">Biến động</th><th class="px-4 py-2.5 text-right">Tồn sau</th><th class="px-4 py-2.5">Ghi chú</th><th class="px-4 py-2.5 text-right">Thao tác</th></tr></thead><tbody id="inventory-logs-body" class="divide-y divide-[#DCE8F3]"></tbody></table></div>
+          </div>
+          <div id="inv-panel-suppliers" class="inv-subpanel hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="supplier-search" oninput="renderSuppliers()" placeholder="Tìm NCC, SĐT..." class="px-3 py-2 border border-[#D4E2F0] rounded-xl w-56" />
+                <label class="flex items-center gap-1.5 cursor-pointer"><input id="supplier-filter-debt" type="checkbox" onchange="renderSuppliers()" class="rounded border-slate-300" />Chỉ hiện NCC còn nợ</label>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="exportSuppliersCSV()" class="px-3 py-2 bg-[#F2F7FC] rounded-xl text-xs font-semibold">Xuất CSV</button>
+                <button onclick="openSupplierModal()" class="px-3.5 py-2 brand-btn-accent rounded-xl text-xs font-bold">+ Thêm NCC</button>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Nhà cung cấp</th><th class="px-4 py-2.5">SĐT</th><th class="px-4 py-2.5">Địa chỉ / Ghi chú</th><th class="px-4 py-2.5 text-right">Công nợ</th><th class="px-4 py-2.5 text-right">Thao tác</th></tr></thead><tbody id="suppliers-table-body" class="divide-y divide-[#DCE8F3]"></tbody></table></div></div>
+            <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden"><div class="px-4 py-2.5 border-b border-[#DCE8F3] text-xs font-bold text-[#082C62] uppercase">Lịch sử trả nợ NCC</div><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Thời gian</th><th class="px-4 py-2.5">NCC</th><th class="px-4 py-2.5">Hình thức</th><th class="px-4 py-2.5 text-right">Số tiền trả</th><th class="px-4 py-2.5 text-right">Nợ còn lại</th><th class="px-4 py-2.5">Ghi chú</th><th class="px-4 py-2.5">Người lập</th></tr></thead><tbody id="supplier-payments-body" class="divide-y divide-[#DCE8F3]"></tbody></table></div></div>
+          </div>
+        </section>
+
+        <!-- 9. SETTINGS -->
+        <section id="tab-settings" class="tab-panel hidden space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-[#DCE8F3] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[#082C62]">Thông tin & Giờ chuẩn khách sạn</h3>
+              <button onclick="seedSampleData()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold">Khởi tạo dữ liệu mẫu</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+              <div><label class="block text-xs text-slate-600 mb-1">Tên khách sạn</label><input id="set-hotel-name" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+              <div><label class="block text-xs text-slate-600 mb-1">Địa chỉ</label><input id="set-hotel-address" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+              <div><label class="block text-xs text-slate-600 mb-1">Hotline</label><input id="set-hotel-phone" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div><label class="block text-xs text-slate-600 mb-1">Giờ nhận phòng mặc định (Check-in)</label><input id="set-check-in-time" type="time" value="14:00" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+              <div><label class="block text-xs text-slate-600 mb-1">Giờ trả phòng mặc định (Check-out)</label><input id="set-check-out-time" type="time" value="12:00" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="saveHotelSettingsWithTimes()" class="px-5 py-2 brand-btn-primary rounded-xl text-xs font-bold">Lưu cài đặt</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="p-4 border-b border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[#082C62]">Danh sách phòng</h3>
+              <div class="flex items-center gap-2">
+                <button onclick="openBulkRoomModal()" class="px-3.5 py-2 bg-[#082C62] hover:bg-[#104B91] text-white rounded-xl text-xs font-semibold">Tạo nhanh nhiều phòng</button>
+                <button onclick="openRoomEditModal()" class="px-3.5 py-2 brand-btn-accent rounded-xl text-xs font-bold">+ Thêm phòng</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Số phòng</th><th class="px-4 py-2.5">Tầng</th><th class="px-4 py-2.5">Hạng phòng</th><th class="px-4 py-2.5 text-right">Giá giờ</th><th class="px-4 py-2.5 text-right">Qua đêm</th><th class="px-4 py-2.5 text-right">Giá ngày</th><th class="px-4 py-2.5 text-right">Thao tác</th></tr></thead><tbody id="settings-rooms-body" class="divide-y divide-[#DCE8F3]"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- 10. STAFF -->
+        <section id="tab-staff" class="tab-panel hidden space-y-4">
+          <div class="rep-tabs" role="tablist"><button type="button" role="tab" data-cfg="hours" aria-selected="true" onclick="cfgTab('hours')">Giờ lưu trú</button><button type="button" role="tab" data-cfg="tax" aria-selected="false" onclick="cfgTab('tax')">Thuế &amp; phí</button><button type="button" role="tab" data-cfg="promo" aria-selected="false" onclick="cfgTab('promo')">Khuyến mãi</button><button type="button" role="tab" data-cfg="tenants" aria-selected="false" onclick="cfgTab('tenants')">Khách hàng (Mã KH)</button><button type="button" role="tab" data-cfg="license" aria-selected="false" onclick="cfgTab('license')">Bản quyền</button><button type="button" role="tab" data-cfg="staff" aria-selected="false" onclick="cfgTab('staff')">Nhân viên &amp; phân quyền</button></div>
+          <div data-cfg-panel="hours" class="bg-white rounded-xl border border-[#DCE8F3] p-5 max-w-2xl">
+            <h3 class="font-extrabold mb-3">Giờ nhận / trả phòng</h3>
+            <div class="grid md:grid-cols-2 gap-3">
+              <label class="text-xs font-semibold text-slate-600">Giờ nhận phòng<input data-key="checkInTime" type="time"  required class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label>
+              <label class="text-xs font-semibold text-slate-600">Giờ trả phòng<input data-key="checkOutTime" type="time"  required class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label>
+              <label class="text-xs font-semibold text-slate-600">Qua đêm: nhận từ<input data-key="overnightStart" type="time"  required class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label>
+              <label class="text-xs font-semibold text-slate-600">Qua đêm: trả trước<input data-key="overnightEnd" type="time"  required class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label>
+              <label class="text-xs font-semibold text-slate-600">Số phút lẻ làm tròn thành 1 giờ<input data-key="roundMinutes" type="number" min="1" max="60" required class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label>
+              <label class="flex items-start gap-2 text-sm md:col-span-2"><input data-key="billByClock" type="checkbox" class="mt-1" /><span>Tính tiền theo giờ trả phòng đã cấu hình (trả muộn phụ thu theo giờ). Nếu tắt, mỗi 24 giờ tính 1 ngày.</span></label>
+            </div>
+            <button type="button" onclick="saveConfig('hours')" class="mt-4 px-5 py-2 rounded-lg bg-[#0876C9] text-white text-sm font-bold">Lưu cấu hình</button>
+          </div>
+          <div data-cfg-panel="tax" class="hidden bg-white rounded-xl border border-[#DCE8F3] p-5 max-w-2xl">
+            <h3 class="font-extrabold mb-3">Thuế và phí</h3>
+            <div class="grid md:grid-cols-2 gap-3">
+              <label class="text-xs font-semibold text-slate-600">Phí phục vụ (%)<input data-key="serviceRate" type="number" min="0" max="100" step="0.1" required class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label>
+              <label class="text-xs font-semibold text-slate-600">Thuế VAT (%)<input data-key="taxRate" type="number" min="0" max="100" step="0.1" required class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label>
+              <label class="flex items-start gap-2 text-sm md:col-span-2"><input data-key="taxIncluded" type="checkbox" class="mt-1" /><span>Giá phòng và dịch vụ đã bao gồm thuế, phí</span></label>
+            </div>
+            <button type="button" onclick="saveConfig('tax')" class="mt-4 px-5 py-2 rounded-lg bg-[#0876C9] text-white text-sm font-bold">Lưu cấu hình</button>
+          </div>
+          <div data-cfg-panel="promo" class="hidden bg-white rounded-xl border border-[#DCE8F3] p-5 max-w-3xl text-xs font-semibold text-slate-600">
+            <h3 class="font-extrabold text-base text-[#082C62] mb-3">Voucher khuyến mãi</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3"><label>Mã voucher<input id="vc-code" type="text" placeholder="TET2027" class="w-full mt-1 px-2 py-2 border border-[#D4E2F0] rounded-lg" /></label><label>Kiểu giảm<select id="vc-type" class="w-full mt-1 px-2 py-2 border border-[#D4E2F0] rounded-lg"><option value="percent">Theo %</option><option value="money">Số tiền (đ)</option></select></label><label>Mức giảm<input id="vc-value" type="number" min="0" class="w-full mt-1 px-2 py-2 border border-[#D4E2F0] rounded-lg" /></label><label>Đơn tối thiểu (đ)<input id="vc-min" type="number" min="0" class="w-full mt-1 px-2 py-2 border border-[#D4E2F0] rounded-lg" /></label><label>Hạn dùng<input id="vc-expiry" type="date"  class="w-full mt-1 px-2 py-2 border border-[#D4E2F0] rounded-lg" /></label><label>Số lượt (0 = không giới hạn)<input id="vc-limit" type="number" min="0" class="w-full mt-1 px-2 py-2 border border-[#D4E2F0] rounded-lg" /></label></div>
+            <button type="button" onclick="addVoucher()" class="mt-3 px-4 py-2 rounded-lg bg-[#0876C9] text-white font-bold">+ Thêm voucher</button>
+            <div class="overflow-x-auto mt-4"><table class="w-full text-left text-sm"><thead class="text-xs text-slate-500"><tr><th>Mã</th><th>Giảm</th><th>Đơn tối thiểu</th><th>Hạn</th><th>Lượt</th><th></th></tr></thead><tbody id="voucher-rows"></tbody></table></div>
+          </div>
+          <form data-cfg-panel="tenants" onsubmit="createTenant(event)" class="hidden bg-white rounded-xl border border-[#DCE8F3] p-5 max-w-2xl text-xs font-semibold text-slate-600 space-y-3">
+            <h3 class="font-extrabold text-base text-[#082C62]">Tạo khách hàng mới</h3>
+            <label>Mã KH (chữ, số, dấu gạch ngang)<input name="code" type="text" required minlength="2" maxlength="20" placeholder="KH001" class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label><label>Tên khách sạn<input name="hotelName" type="text" required  class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label><label>Mật khẩu cho tài khoản admin<input name="password" type="password" required minlength="8" autocomplete="new-password" class="w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" /></label><button type="submit" class="px-5 py-2 rounded-lg bg-[#0876C9] text-white text-sm font-bold">Tạo khách hàng</button>
+          </form>
+          <form data-cfg-panel="license" onsubmit="redeemKey(event)" class="hidden bg-white rounded-xl border border-[#DCE8F3] p-5 max-w-md space-y-3 text-sm"><h3 class="font-extrabold">Bản quyền phần mềm</h3><p id="license-info" class="text-slate-500"></p><input name="key" required placeholder="HT-XXXX-XXXX-XXXX-XXXX" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-lg uppercase" /><button class="px-5 py-2 rounded-lg bg-[#0876C9] text-white font-bold">Gia hạn bằng key</button></form>
+          <div data-cfg-panel="staff" class="hidden space-y-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Tổng nhân viên</p><p id="staff-total-cnt" class="text-xl font-extrabold mt-1">0</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Đang hoạt động</p><p id="staff-active-cnt" class="text-xl font-extrabold text-[#0876C9] mt-1">0</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Quản trị / Quản lý</p><p id="staff-mgr-cnt" class="text-xl font-extrabold text-[#082C62] mt-1">0</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3]"><p class="text-xs text-slate-500">Lễ tân / Buồng phòng</p><p id="staff-ops-cnt" class="text-xl font-extrabold text-amber-600 mt-1">0</p></div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-[#DCE8F3] flex flex-wrap items-center justify-between gap-2">
+            <select id="staff-filter-role" onchange="renderStaff()" class="px-3 py-2 border border-[#D4E2F0] rounded-xl text-xs bg-white"><option value="all">Tất cả vai trò</option><option value="admin">Admin</option><option value="manager">Quản lý</option><option value="receptionist">Lễ tân</option><option value="housekeeping">Buồng phòng</option></select>
+            <button onclick="openStaffModal()" class="px-4 py-2 brand-btn-accent rounded-xl text-xs font-bold">+ Thêm nhân viên</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Họ tên</th><th class="px-4 py-2.5">Tài khoản</th><th class="px-4 py-2.5">SĐT</th><th class="px-4 py-2.5">Vai trò</th><th class="px-4 py-2.5">Quyền</th><th class="px-4 py-2.5 text-center">Trạng thái</th><th class="px-4 py-2.5 text-right">Thao tác</th></tr></thead><tbody id="staff-table-body" class="divide-y divide-[#DCE8F3]"></tbody></table></div></div>
+        </div>
+        </section>
+
+        <!-- 11. AI CHATBOT -->
+        <section id="tab-ai-chatbot" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <form id="ai-config-form" onsubmit="saveAiConfig(event)" class="xl:col-span-2 bg-white p-5 rounded-2xl border border-[#DCE8F3] space-y-4 text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DCE8F3]">
+                <div><h3 class="text-sm font-bold text-[#082C62]">Cấu hình Chatbox AI Lễ tân</h3><p class="text-xs text-slate-500">Tư vấn phòng trống, gửi ảnh phòng, chốt phòng & xuất VietQR cọc</p></div>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0876C9] cursor-pointer"><input type="checkbox" name="enabled" checked class="rounded border-slate-300 text-[#079FE3]" />Bật Chatbox AI</label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label class="block text-xs text-slate-600 mb-1">Nhà cung cấp AI</label><select name="provider" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></div>
+                <div><label class="block text-xs text-slate-600 mb-1">Model</label><input name="model" placeholder="gemini-2.5-flash" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+                <div><label class="block text-xs text-slate-600 mb-1">Tỷ lệ cọc mặc định (%)</label><input name="depositPercent" type="number" min="0" max="100" value="30" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+              </div>
+              <div><label class="block text-xs text-slate-600 mb-1">API Key</label><input name="apiKey" type="password" placeholder="AIza... hoặc sk-..." class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label class="block text-xs text-slate-600 mb-1">Ngân hàng (VietQR)</label><input name="bankId" placeholder="MB, VCB, TCB..." class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl uppercase" /></div>
+                <div><label class="block text-xs text-slate-600 mb-1">Số tài khoản</label><input name="accountNo" placeholder="0972023222" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+                <div><label class="block text-xs text-slate-600 mb-1">Chủ tài khoản</label><input name="accountName" placeholder="TRAN VAN BAO" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl uppercase" /></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs text-slate-600 mb-1">Telegram Bot Token</label><input name="telegramToken" type="password" placeholder="123456:ABC..." class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+                <div><label class="block text-xs text-slate-600 mb-1">Telegram Chat ID</label><input name="telegramChatId" placeholder="-100..." class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl" /></div>
+              </div>
+              <div><label class="block text-xs text-slate-600 mb-1">System Prompt</label><textarea name="systemPrompt" rows="3" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl text-xs"></textarea></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#DCE8F3]">
+                <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer"><input type="checkbox" name="autoSendPhotos" checked class="rounded border-slate-300" />Tự động đính kèm thẻ ảnh phòng trống khi tư vấn</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="testAiTelegramAlert()" class="px-3.5 py-2 bg-[#F2F7FC] hover:bg-[#DCE8F3] text-[#082C62] rounded-xl text-xs font-semibold"><i class="fa-brands fa-telegram mr-1"></i>Test Telegram</button>
+                  <button type="submit" class="px-5 py-2 brand-btn-primary rounded-xl text-xs font-bold">Lưu cấu hình AI</button>
+                </div>
+              </div>
+            </form>
+            <div class="bg-white rounded-2xl border border-[#DCE8F3] flex flex-col overflow-hidden h-[520px]">
+              <div class="px-4 py-3 border-b border-[#DCE8F3] flex items-center justify-between"><h3 class="text-sm font-bold text-[#082C62]">Chat thử nghiệm</h3><button type="button" onclick="openAiQuickLockModal()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-[#0876C9] rounded-lg text-xs font-semibold">+ Chốt phòng QR</button></div>
+              <div id="ai-preview-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
+              <form onsubmit="sendAiTestMessage(event)" class="p-3 border-t border-[#DCE8F3] flex gap-2"><input id="ai-test-input" placeholder="Nhập câu hỏi của khách..." class="flex-1 px-3 py-2 border border-[#D4E2F0] rounded-xl text-xs" /><button type="submit" class="px-4 py-2 brand-btn-accent rounded-xl text-xs font-bold"><i class="fa-solid fa-paper-plane"></i></button></form>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#DCE8F3] overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#DCE8F3]"><h3 class="text-sm font-bold text-[#082C62]">Phiên hội thoại AI gần đây</h3></div>
+            <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Khách hàng</th><th class="px-4 py-2.5">Phòng</th><th class="px-4 py-2.5">Trạng thái</th><th class="px-4 py-2.5">Cập nhật</th><th class="px-4 py-2.5 text-right">Thao tác</th></tr></thead><tbody id="ai-sessions-body" class="divide-y divide-[#DCE8F3]"></tbody></table></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Template block hình thức cọc dùng chung cho modal Đặt phòng -->
+  <template id="deposit-method-field-tpl">
+    <div id="pms-deposit-method-wrap" class="mt-3">
+      <label class="block text-xs font-semibold text-slate-600 mb-1">Hình thức cọc</label>
+      <select name="depositMethod" id="pms-deposit-method" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl text-sm bg-white">
+        <option value="cash">Tiền mặt</option>
+        <option value="transfer">Chuyển khoản</option>
+      </select>
+      <p class="text-[11px] text-slate-400 mt-1">Khi nhập tiền cọc &gt; 0, hệ thống tự tạo phiếu thu cọc (PTC-...); lúc nhận phòng sẽ chuyển về phòng và tự trừ khi thanh toán.</p>
+    </div>
+  </template>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-[#061B3B]/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-white rounded-2xl border border-[#DCE8F3] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-[#DCE8F3] flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-bold text-[#082C62]"></h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-[#082C62] p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Print area -->
+  <div id="print-area" class="hidden print:block text-[#082C62]"></div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] space-y-2"></div>
+
+  <script type="module">
+    import "./admin.js?v=22";
+    import { getDatabase, ref as dbRef, get, push, set, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+// ---- Đa khách hàng: mỗi Mã KH có nhánh dữ liệu riêng tenants/{MÃ}/pms ----
+const cleanTenant = (v) => String(v || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
+const TENANT = cleanTenant(new URLSearchParams(location.search).get("kh") ?? localStorage.getItem("pms_tenant"));
+// Để trống Mã KH thì dùng dữ liệu hiện tại (pms/...)
+const ref = (database, path = "") => path.startsWith(".info") ? dbRef(database, path)
+  : TENANT ? dbRef(database, `tenants/${TENANT}/${path}`) : path ? dbRef(database, path) : dbRef(database);
+
+    const db = getDatabase();
+
+    window.saveHotelSettingsWithTimes = async () => {
+      const checkInTime = document.getElementById("set-check-in-time")?.value || "14:00";
+      const checkOutTime = document.getElementById("set-check-out-time")?.value || "12:00";
+      await update(ref(db, "pms/settings"), { checkInTime, checkOutTime });
+      await window.saveHotelSettings();
+    };
+
+    const modalBody = document.getElementById("modal-body");
+    const tpl = document.getElementById("deposit-method-field-tpl");
+    const observer = new MutationObserver(() => {
+      const form = modalBody?.querySelector("form");
+      const depositInput = form?.querySelector('input[name*="deposit" i], #depositAmount');
+      if (form && depositInput && !form.querySelector("#pms-deposit-method-wrap")) {
+        const clone = tpl.content.cloneNode(true);
+        depositInput.closest("div")?.after(clone);
+      }
+    });
+    if (modalBody) observer.observe(modalBody, { childList: true, subtree: true });
+
+    window.pmsCreateDepositReceipt = async ({ bookingId, roomId, roomNumber, guestName, amount, method }) => {
+      const amt = Math.max(0, Number(amount || 0));
+      if (amt <= 0) return null;
+      const normalizedMethod = method === "transfer" ? "transfer" : "cash";
+      const code = `PTC-${Date.now().toString().slice(-6)}`;
+      const receiptRef = push(ref(db, "pms/receipts"));
+      const cashflowRef = push(ref(db, "pms/cashflow"));
+
+      const payload = {
+        code,
+        type: "deposit",
+        direction: "in",
+        bookingId: bookingId || null,
+        roomId: roomId || null,
+        roomNumber: roomNumber || "",
+        party: guestName || "Khách đặt phòng",
+        method: normalizedMethod,
+        amount: amt,
+        status: "collected_booking",
+        note: `Phiếu thu cọc đặt phòng ${roomNumber || roomId || ""} (${normalizedMethod === "transfer" ? "Chuyển khoản" : "Tiền mặt"})`,
+        createdAt: serverTimestamp(),
+      };
+
+      await Promise.all([
+        set(receiptRef, payload),
+        set(cashflowRef, {
+          code,
+          type: "in",
+          source: "deposit",
+          receiptId: receiptRef.key,
+          bookingId: bookingId || null,
+          roomId: roomId || null,
+          category: "Tiền cọc đặt phòng",
+          party: guestName || "Khách đặt phòng",
+          method: normalizedMethod,
+          amount: amt,
+          note: payload.note,
+          createdAt: serverTimestamp(),
+        }),
+      ]);
+
+      return { receiptId: receiptRef.key, code, method: normalizedMethod, amount: amt };
+    };
+
+    window.pmsCheckInBooking = async (bookingId) => {
+      const snap = await get(ref(db, `pms/bookings/${bookingId}`));
+      if (!snap.exists()) throw new Error("Không tìm thấy đặt phòng");
+      const b = snap.val();
+      const depositAmount = Number(b.depositAmount || 0);
+      const updates = {
+        [`pms/bookings/${bookingId}/status`]: "checked_in",
+        [`pms/bookings/${bookingId}/checkedInAt`]: serverTimestamp(),
+        [`pms/rooms/${b.roomId}/status`]: "occupied",
+        [`pms/rooms/${b.roomId}/activeBookingId`]: bookingId,
+      };
+      if (depositAmount > 0 && !b.depositTransferredToRoom) {
+        updates[`pms/bookings/${bookingId}/depositTransferredToRoom`] = true;
+        updates[`pms/rooms/${b.roomId}/depositAmount`] = depositAmount;
+        updates[`pms/rooms/${b.roomId}/depositMethod`] = b.depositMethod || "cash";
+        updates[`pms/rooms/${b.roomId}/depositReceiptId`] = b.depositReceiptId || null;
+        updates[`pms/rooms/${b.roomId}/depositDeducted`] = false;
+        if (b.depositReceiptId) {
+          updates[`pms/receipts/${b.depositReceiptId}/status`] = "transferred_to_room";
+          updates[`pms/receipts/${b.depositReceiptId}/transferredAt`] = serverTimestamp();
+        }
+      }
+      await update(ref(db), updates);
+    };
+
+    window.pmsComputeSettlement = (room, booking, roomCharge = 0, serviceCharge = 0) => {
+      const subtotal = Math.max(0, Number(roomCharge || 0)) + Math.max(0, Number(serviceCharge || 0));
+      const alreadyDeducted = Boolean(room?.depositDeducted || booking?.depositDeducted);
+      const rawDeposit = alreadyDeducted ? 0 : Math.max(0, Number(room?.depositAmount ?? booking?.depositAmount ?? 0));
+      const depositDeducted = Math.min(subtotal, rawDeposit);
+      const finalPayable = Math.max(0, subtotal - depositDeducted);
+      const refundDeposit = Math.max(0, rawDeposit - depositDeducted);
+      return { subtotal, rawDeposit, depositDeducted, finalPayable, refundDeposit };
+    };
+
+    // Yêu cầu buồng phòng + ghi chú dọn phòng cho khách đang ở (giữ nguyên status = occupied)
+    window.openRoomCleaningRequestModal = async (roomId) => {
+      const snap = await get(ref(db, `pms/rooms/${roomId}`));
+      const room = snap.exists() ? snap.val() : {};
+      const roomNumber = room.number || room.roomNumber || roomId;
+
+      const overlay = document.getElementById("modal-overlay");
+      const titleEl = document.getElementById("modal-title");
+      const bodyEl = document.getElementById("modal-body");
+      if (!overlay || !titleEl || !bodyEl) return;
+
+      titleEl.textContent = `Yêu cầu buồng phòng — Phòng ${roomNumber}`;
+      bodyEl.innerHTML = `
+        <form id="hk-request-form" class="space-y-4 text-sm">
+          <div class="p-3 rounded-xl bg-[#F2F7FC] border border-[#DCE8F3] text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+            <span>Trạng thái: <strong class="text-[#082C62]">Đang ở (giữ nguyên)</strong></span>
+            <span>Khách: <strong class="text-[#082C62]">${room.guestName || "Khách lưu trú"}</strong></span>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mức độ ưu tiên</label>
+            <select name="priority" class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl bg-white">
+              <option value="normal">Bình thường</option>
+              <option value="urgent">Gấp (khách đang chờ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú dọn phòng</label>
+            <textarea name="note" rows="3" required placeholder="VD: Thay ga gối, bổ sung nước suối, dọn WC, khách báo 15:00 mới về..." class="w-full px-3 py-2 border border-[#D4E2F0] rounded-xl">${room.housekeepingNote || ""}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#D4E2F0] text-xs font-semibold text-slate-600">Hủy</button>
+            <button type="submit" class="px-4 py-2 brand-btn-accent rounded-xl text-xs font-bold">
+              <i class="fa-solid fa-broom mr-1"></i>Gửi yêu cầu buồng phòng
+            </button>
+          </div>
+        </form>
+      `;
+
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+
+      document.getElementById("hk-request-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        const priority = String(fd.get("priority") || "normal");
+        const note = String(fd.get("note") || "").trim();
+        const actor = document.getElementById("current-user-label")?.textContent?.trim() || "Lễ tân";
+
+        const reqRef = push(ref(db, "pms/housekeepingRequests"));
+        const requestId = reqRef.key;
+
+        await Promise.all([
+          set(reqRef, {
+            roomId,
+            roomNumber,
+            guestName: room.guestName || "",
+            status: "pending",
+            priority,
+            note,
+            requestedBy: actor,
+            createdAt: serverTimestamp(),
+          }),
+          update(ref(db, `pms/rooms/${roomId}`), {
+            cleaningRequested: true,
+            housekeepingStatus: "dirty",
+            housekeepingNote: note,
+            housekeepingPriority: priority,
+            housekeepingRequestId: requestId,
+            housekeepingUpdatedAt: serverTimestamp(),
+          }),
+        ]);
+
+        if (typeof window.closeModal === "function") window.closeModal();
+        if (typeof window.showToast === "function") {
+          window.showToast(`Đã gửi yêu cầu dọn phòng ${roomNumber}`, "success");
+        }
+        if (typeof window.renderRooms === "function") window.renderRooms();
+        if (typeof window.renderHousekeeping === "function") window.renderHousekeeping();
+      });
+    };
+    const REPORT_SCHEMAS = {
+      in_house: { title: "Khách đang ở", cols: ["Phòng", "Khách hàng", "SĐT", "CCCD"] },
+      arrivals_due: { title: "Khách sẽ đến", cols: ["Phòng", "Khách hàng", "SĐT", "Ngày nhận"] },
+      arrived: { title: "Khách đã đến", cols: ["Phòng", "Khách hàng", "SĐT", "Ngày nhận"] },
+      departures_due: { title: "Khách sẽ đi", cols: ["Phòng", "Khách hàng", "SĐT", "Ngày trả"] },
+      departed: { title: "Khách đã đi", cols: ["Phòng", "Khách hàng", "SĐT", "Ngày trả"] },
+      paid_room_rev: { title: "Doanh thu phòng đã trả", cols: ["Mã HĐ", "Phòng", "Khách hàng", "Tiền phòng"] },
+      daily_payments: { title: "Thanh toán hàng ngày", cols: ["Mã HĐ", "Hình thức", "Phòng", "Tổng tiền"] },
+      breakfast_guests: { title: "Khách ăn sáng", cols: ["Phòng", "Khách hàng", "Số khách", "Ghi chú"] },
+      ar_detail: { title: "Công nợ chi tiết", cols: ["Mã", "Khách hàng", "Phòng", "Còn nợ"] },
+      ar_summary: { title: "Công nợ tổng hợp", cols: ["Nhóm", "Số hồ sơ", "Tổng nợ", "Trạng thái"] },
+      police_declare: { title: "Khai báo CA/Hải quan", cols: ["Khách hàng", "CCCD/Passport", "Phòng", "Ngày nhận"] },
+      discounts: { title: "Giảm giá", cols: ["Mã HĐ", "Phòng", "Khách hàng", "Giảm giá"] },
+      shift_handover: { title: "Biên bản bàn giao ca", cols: ["Ca", "Nhân viên", "Tiền mặt", "Chuyển khoản"] },
+      keycard_logs: { title: "Lịch sử tạo thẻ", cols: ["Thời gian", "Phòng", "Loại thẻ", "Người tạo"] },
+      void_logs: { title: "Xóa hóa đơn/dịch vụ", cols: ["Thời gian", "Mã/Mục", "Giá trị", "Người xóa"] },
+      user_actions: { title: "Thao tác người dùng", cols: ["Thời gian", "Người dùng", "Hành động", "Chi tiết"] },
+      room_locks: { title: "Sửa / khóa phòng", cols: ["Phòng", "Hạng phòng", "Trạng thái", "Giá ngày"] },
+      room_transfers: { title: "Chuyển phòng", cols: ["Từ phòng", "Sang phòng", "Khách hàng", "Thời gian"] },
+      occupancy_rep: { title: "Công suất phòng", cols: ["Chỉ tiêu", "Giá trị", "Trạng thái", "Tỷ lệ"] },
+      vacant_by_type: { title: "Phòng trống theo loại", cols: ["Hạng phòng", "Số phòng trống", "Ghi chú", "Tình trạng"] },
+      rev_detail: { title: "Phân tích DT chi tiết", cols: ["Mã HĐ", "Phòng", "Ngày trả", "Tổng cộng"] },
+      rev_summary: { title: "Phân tích DT tổng hợp", cols: ["Hình thức", "Số HĐ", "Tỷ trọng", "Doanh thu"] },
+      hk_service_use: { title: "Sử dụng dịch vụ", cols: ["Phòng", "Dịch vụ", "SL", "Thành tiền"] },
+      hk_service_sum: { title: "Tổng hợp sử dụng DV", cols: ["Dịch vụ", "Danh mục", "SL dùng", "Doanh thu"] },
+      cashflow_status: { title: "Tình hình thu chi", cols: ["Mã phiếu", "Loại", "Hạng mục", "Số tiền"] },
+      stock_io: { title: "Nhập - Xuất - Tồn", cols: ["Mặt hàng", "Danh mục", "Tồn kho", "Số phiếu"] }
+    };
+
+    let currentReportState = { key: null, title: "", cols: [], rows: [] };
+
+    function renderReportTable(cols, rows) {
+      const outEl = document.getElementById("report-selected-output");
+      const metaEl = document.getElementById("report-detail-meta");
+      if (metaEl) metaEl.textContent = `${rows.length} bản ghi`;
+      if (!outEl) return;
+
+      outEl.innerHTML = `
+        <table class="w-full text-sm text-left">
+          <thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase sticky top-0">
+            <tr>${cols.map((c) => `<th class="px-4 py-3 whitespace-nowrap">${c}</th>`).join("")}</tr>
+          </thead>
+          <tbody class="divide-y divide-[#DCE8F3]">
+            ${rows.length
+              ? rows.map((r) => `<tr class="hover:bg-[#F8FBFF]">${r.map((c) => `<td class="px-4 py-3 whitespace-nowrap">${String(c ?? "-").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch])}</td>`).join("")}</tr>`).join("")
+              : `<tr><td colspan="${cols.length}" class="px-4 py-10 text-center text-slate-400">${currentReportState.supported === false ? "Báo cáo này chưa có dữ liệu nguồn trong hệ thống" : "Chưa có bản ghi cho báo cáo này"}</td></tr>`}
+          </tbody>
+        </table>
+      `;
+    }
+
+    window.setReportView = (v) => {
+      closeReportDetail();
+      document.getElementById("tab-reports").dataset.view = v;
+      document.querySelectorAll(".rep-tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+    };
+
+    window.closeReportDetail = () => {
+      document.getElementById("invoice-report")?.classList.remove("hidden");
+      document.getElementById("report-detail-view")?.classList.add("hidden");
+      document.getElementById("report-catalog-grid")?.classList.remove("hidden");
+      const searchEl = document.getElementById("report-detail-search");
+      if (searchEl) searchEl.value = "";
+    };
+
+    window.filterReportDetailRows = () => {
+      const q = (document.getElementById("report-detail-search")?.value || "").trim().toLowerCase();
+      if (!q) return renderReportTable(currentReportState.cols, currentReportState.rows);
+      const filtered = currentReportState.rows.filter((r) => r.some((cell) => String(cell ?? "").toLowerCase().includes(q)));
+      renderReportTable(currentReportState.cols, filtered);
+    };
+
+    window.exportReportDetailCSV = () => {
+      const { title, cols, rows } = currentReportState;
+      if (!cols.length) return;
+      const escapeCsv = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+      const csv = "\uFEFF" + [cols, ...rows].map((r) => r.map(escapeCsv).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title || "bao-cao"}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.openReportDetail = (key) => {
+      const schema = REPORT_SCHEMAS[key] || { title: key, cols: ["Cột 1", "Cột 2", "Cột 3", "Cột 4"] };
+      const st = window.state || {};
+      const rooms = Object.values(st.rooms || {});
+      const bookings = Object.values(st.bookings || {});
+      const invoices = Object.values(st.invoices || {});
+      const cashflow = Object.values(st.cashflow || {});
+      const services = Object.values(st.services || {});
+      const logs = Object.values(st.inventoryLogs || {});
+      const today = new Date().toLocaleDateString("sv-SE");
+      const fmt = (n) => `${Number(n || 0).toLocaleString("vi-VN")} đ`;
+
+      const rowsMap = {
+        in_house: rooms.filter((r) => r.status === "occupied" && r.currentStay).map((r) => [r.number, r.currentStay.guestName, r.currentStay.phone || "-", r.currentStay.cccd || "-"]),
+        arrivals_due: bookings.filter((b) => b.status === "pending" && b.checkInDate === today).map((b) => [b.roomNumber, b.guestName, b.phone || "-", b.checkInDate]),
+        departures_due: bookings.filter((b) => b.status === "checked_in" && b.checkOutDate === today).map((b) => [b.roomNumber, b.guestName, b.phone || "-", b.checkOutDate]),
+        police_declare: rooms.filter((r) => r.status === "occupied" && r.currentStay).map((r) => [r.currentStay.guestName, r.currentStay.cccd || "Thiếu CCCD", `P.${r.number}`, r.currentStay.checkInAt ? new Date(r.currentStay.checkInAt).toLocaleDateString("vi-VN") : "-"]),
+        paid_room_rev: invoices.map((i) => [i.code, `P.${i.roomNumber}`, i.guestName, fmt(i.roomTotal)]),
+        daily_payments: invoices.filter((i) => new Date(i.checkoutAt || 0).toLocaleDateString("sv-SE") === today).map((i) => [i.code, i.payMethod || "Tiền mặt", `P.${i.roomNumber}`, fmt(i.total)]),
+        occupancy_rep: [["Tổng phòng", rooms.length, "Đang ở", `${rooms.length ? Math.round((rooms.filter((r) => r.status === "occupied").length / rooms.length) * 100) : 0}%`]],
+        vacant_by_type: Object.entries(rooms.filter((r) => r.status === "available").reduce((a, r) => ((a[r.type || "Standard"] = (a[r.type || "Standard"] || 0) + 1), a), {})).map(([t, c]) => [t, c, "Sẵn sàng", "Trống"]),
+        room_locks: rooms.filter((r) => r.status === "maintenance").map((r) => [`P.${r.number}`, r.type || "-", "Bảo trì", fmt(r.priceDay)]),
+        cashflow_status: cashflow.map((c) => [c.code || "-", c.type === "in" ? "Thu" : "Chi", c.category || "-", fmt(c.amount)]),
+        stock_io: services.map((s) => [s.name, s.category || "Minibar", Number(s.stock ?? 0), `${logs.filter((l) => l.serviceId === s.name || l.serviceName === s.name).length} phiếu`])
+      };
+
+      const stayRow = (b, d) => [b.roomNumber, b.guestName, b.phone || "-", d || "-"];
+      const day = (t) => t ? new Date(t).toLocaleDateString("vi-VN") : "-";
+      const byMethod = {};
+      invoices.forEach((i) => { const m = i.payMethod || "Tiền mặt"; byMethod[m] ||= [0, 0]; byMethod[m][0]++; byMethod[m][1] += Number(i.total || 0); });
+      const sum = Object.values(byMethod).reduce((t, x) => t + x[1], 0);
+      const used = {};
+      invoices.flatMap((i) => i.services || []).forEach((x) => { const u = used[x.name] ||= [0, 0]; u[0] += Number(x.qty || 1); u[1] += Number(x.price || 0) * Number(x.qty || 1); });
+      Object.assign(rowsMap, {
+        arrived: bookings.filter((b) => b.status === "checked_in").map((b) => stayRow(b, b.checkInDate)),
+        departed: invoices.map((i) => stayRow(i, day(i.checkoutAt))),
+        rev_detail: invoices.map((i) => [i.code, `P.${i.roomNumber}`, day(i.checkoutAt), fmt(i.total)]),
+        rev_summary: Object.entries(byMethod).map(([m, [n, v]]) => [m, n, `${sum ? Math.round((v / sum) * 100) : 0}%`, fmt(v)]),
+        hk_service_use: rooms.flatMap((r) => (r.currentStay?.services || []).map((x) => [`P.${r.number}`, x.name, Number(x.qty || 1), fmt(Number(x.price || 0) * Number(x.qty || 1))])),
+        breakfast_guests: rooms.filter((r) => r.currentStay?.breakfast && r.currentStay.breakfast.mode !== "none").map((r) => [`P.${r.number}`, r.currentStay.guestName, r.currentStay.breakfast.people, r.currentStay.breakfast.mode === "included" ? "Đã gồm trong giá" : "Tính thêm"]),
+        discounts: invoices.filter((i) => i.discountAmount || i.voucherAmount).map((i) => [i.code, `P.${i.roomNumber}`, i.guestName, fmt(Number(i.discountAmount || 0) + Number(i.voucherAmount || 0))]),
+        hk_service_sum: Object.entries(used).map(([n, [q, v]]) => [n, services.find((s) => s.name === n)?.category || "-", q, fmt(v)])
+      });
+
+      currentReportState = { key, title: schema.title, cols: schema.cols, rows: rowsMap[key] || [], supported: key in rowsMap };
+      document.getElementById("invoice-report")?.classList.add("hidden");
+
+      document.getElementById("report-catalog-grid")?.classList.add("hidden");
+      document.getElementById("report-detail-view")?.classList.remove("hidden");
+
+      const titleEl = document.getElementById("report-detail-title");
+      if (titleEl) titleEl.textContent = schema.title;
+
+      const searchEl = document.getElementById("report-detail-search");
+      if (searchEl) searchEl.value = "";
+
+      renderReportTable(currentReportState.cols, currentReportState.rows);
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script type="module">
+// Khai báo tạm trú: nhập thông tin khách và xuất theo mẫu Bộ Công an
+(() => {
+  const TEMPLATE = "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";
+  const STYLES = {"A": 4, "B": 5, "C": 5, "D": 5, "E": 5, "F": 5, "G": 5, "H": 5, "I": 5, "J": 5, "K": 5, "L": 5, "M": 5, "N": 5, "O": 5, "P": 5, "Q": 5};
+  const HEAD = ["STT","Họ và tên (*)","Ngày, tháng, năm sinh (*)","Giới tính (*)","Loại giấy tờ (*)","Tên giấy tờ (*)","Số giấy tờ (*)","Số điện thoại","Loại cư trú (*)","Tỉnh/TP (*)","Quận/Huyện (*)","Phường/Xã (*)","Địa chỉ chi tiết (*)","Thời gian lưu trú (từ ngày) (*)","Thời gian lưu trú (đến ngày)","Lý do lưu trú (*)","Tên phòng / Khoa (*)"];
+  const FIELDS = [
+    ["name","Họ và tên *"], ["dob","Ngày sinh *","date"], ["gender","Giới tính *",["","Nam","Nữ"]],
+    ["idType","Loại giấy tờ *",["","CCCD","CMND","Hộ chiếu","Giấy tờ khác"]], ["idName","Tên giấy tờ (nếu là giấy tờ khác)"], ["idNo","Số giấy tờ *"],
+    ["phone","Số điện thoại"], ["resType","Loại cư trú *",["","Thường trú","Tạm trú","Địa chỉ khác"]],
+    ["province","Tỉnh/TP *"], ["district","Quận/Huyện"], ["ward","Phường/Xã *"], ["address","Địa chỉ chi tiết *"],
+    ["to","Lưu trú đến","datetime-local"], ["reason","Lý do lưu trú *"]
+  ];
+  const REQUIRED = ["name","dob","gender","idType","idNo","resType","province","ward","address","reason"];
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
+  const p2 = (n) => String(n).padStart(2, "0");
+  const dmy = (d) => d ? d.split("-").reverse().join("/") : "";
+  const stamp = (t) => { if (!t) return ""; const d = new Date(t); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
+  const today = () => new Date().toLocaleDateString("sv-SE");
+  let range = { from: today(), to: today() };
+
+  // Mỗi lượt ở (đang ở hoặc đã trả) giữ một danh sách khách trong trường "declaration"
+  function stays() {
+    const st = window.state || {};
+    const start = new Date(range.from + "T00:00:00").getTime();
+    const end = new Date(range.to + "T23:59:59").getTime();
+    const live = Object.entries(st.rooms || {}).filter(([, r]) => r.status === "occupied" && r.currentStay)
+      .map(([id, r]) => ({ path: `pms/rooms/${id}/currentStay`, room: r.number, s: r.currentStay, out: 0 }));
+    const done = Object.entries(st.invoices || {}).map(([id, i]) => ({ path: `pms/invoices/${id}`, room: i.roomNumber, s: i, out: i.checkoutAt }));
+    return [...live, ...done].filter((x) => x.s.checkInAt <= end && (!x.out || x.out >= start))
+      .sort((a, b) => String(a.room).localeCompare(String(b.room)));
+  }
+  function people(x) {
+    if (x.s.declaration?.length) return x.s.declaration;
+    const idNo = x.s.cccd || "";
+    return [{ name: x.s.guestName || "", phone: x.s.phone || "", idNo, idType: /^\d{12}$/.test(idNo) ? "CCCD" : "" }];
+  }
+  const missing = (p) => REQUIRED.filter((k) => !String(p[k] || "").trim()).concat(p.idType === "Giấy tờ khác" && !p.idName ? ["idName"] : []);
+  const records = () => stays().flatMap((x) => people(x).map((p) => ({ x, p })));
+  const values = ({ x, p }, i) => [i + 1, p.name, dmy(p.dob), p.gender, p.idType, p.idName, p.idNo, p.phone, p.resType, p.province, p.district, p.ward, p.address,
+    stamp(x.s.checkInAt), stamp(x.out || p.to), p.reason, x.room].map((v) => String(v ?? ""));
+
+  function render() {
+    const box = document.getElementById("report-selected-output");
+    const list = records();
+    const bad = list.filter((r) => missing(r.p).length).length;
+    document.getElementById("report-detail-meta").textContent = `${list.length} khách • ${bad} khách còn thiếu thông tin`;
+    const btn = "px-3 py-2 rounded-lg text-xs font-bold";
+    let n = 0;
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center gap-2 p-3 border-b border-[#DCE8F3] text-xs">
+        <span class="font-semibold">Lưu trú từ</span><input type="date" id="pol-from" value="${range.from}" class="px-2 py-1.5 border rounded-lg" />
+        <span>đến</span><input type="date" id="pol-to" value="${range.to}" class="px-2 py-1.5 border rounded-lg" />
+        <span class="flex-1"></span>
+        <button type="button" onclick="exportGuestList()" class="${btn} bg-[#F2F7FC] text-[#082C62]"><i class="fa-solid fa-file-excel mr-1"></i>Excel danh sách</button>
+        <button type="button" onclick="exportPoliceTemplate()" class="${btn} bg-[#082C62] text-white"><i class="fa-solid fa-shield-halved mr-1"></i>Xuất mẫu Bộ Công an</button>
+      </div>
+      <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-[#F2F7FC] text-xs text-slate-500 uppercase"><tr>${["Phòng","Khách","Số giấy tờ","Nhận phòng","Tình trạng hồ sơ",""].map((h) => `<th class="px-4 py-3">${h}</th>`).join("")}</tr></thead>
+      <tbody class="divide-y divide-[#DCE8F3]">${stays().map((x, i) => people(x).map((p) => { n++; const m = missing(p).length; return `<tr>
+        <td class="px-4 py-3 font-bold">${esc(x.room)}</td><td class="px-4 py-3">${esc(p.name)}</td><td class="px-4 py-3">${esc(p.idNo || "-")}</td>
+        <td class="px-4 py-3 whitespace-nowrap">${stamp(x.s.checkInAt)}</td>
+        <td class="px-4 py-3 text-xs font-semibold ${m ? "text-amber-700" : "text-emerald-700"}">${m ? `Thiếu ${m} mục` : "Đủ thông tin"}</td>
+        <td class="px-4 py-3 text-right"><button type="button" onclick="editDeclaration(${i})" class="text-[#0876C9] text-xs font-bold">Bổ sung</button></td></tr>`; }).join("")).join("") || `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">Không có khách lưu trú trong khoảng này</td></tr>`}</tbody></table></div>`;
+    for (const k of ["from", "to"]) document.getElementById(`pol-${k}`).onchange = (e) => { range[k] = e.target.value || today(); render(); };
+  }
+
+  const form = (p) => `<fieldset class="pol-person border border-[#DCE8F3] rounded-xl p-3 grid grid-cols-2 gap-2">${FIELDS.map(([k, label, type]) => `<label class="text-xs font-semibold text-slate-600">${label}${Array.isArray(type)
+    ? `<select data-k="${k}" class="w-full mt-1 px-2 py-2 border rounded-lg">${type.map((o) => `<option ${o === (p[k] || "") ? "selected" : ""}>${o}</option>`).join("")}</select>`
+    : `<input data-k="${k}" type="${type || "text"}" value="${esc(p[k])}" class="w-full mt-1 px-2 py-2 border rounded-lg" />`}</label>`).join("")}</fieldset>`;
+
+  window.editDeclaration = (i) => {
+    const x = stays()[i];
+    window.openModal(`Khai báo tạm trú • P.${esc(x.room)}`, `
+      <form id="pol-form" class="space-y-3">
+        <div id="pol-people" class="space-y-3">${people(x).map(form).join("")}</div>
+        <div class="flex justify-between gap-2">
+          <button type="button" id="pol-add" class="px-3 py-2 rounded-lg bg-[#F2F7FC] text-xs font-bold">+ Khách cùng phòng</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-[#0876C9] text-white text-xs font-bold">Lưu</button>
+        </div>
+      </form>`);
+    document.getElementById("pol-add").onclick = () => document.getElementById("pol-people").insertAdjacentHTML("beforeend", form({}));
+    document.getElementById("pol-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const list = [...document.querySelectorAll(".pol-person")]
+        .map((f) => Object.fromEntries([...f.querySelectorAll("[data-k]")].map((el) => [el.dataset.k, el.value.trim()])))
+        .filter((p) => p.name);
+      try {
+        await window.saveDeclaration(x.path, list);
+        x.s.declaration = list;
+        window.closeModal(); render();
+      } catch (err) { alert("Không lưu được: " + err.message); }
+    };
+  };
+
+  const ready = () => {
+    const list = records();
+    if (!list.length) { alert("Không có khách để xuất"); return null; }
+    const bad = list.filter((r) => missing(r.p).length).length;
+    return !bad || confirm(`${bad} khách còn thiếu thông tin bắt buộc. Vẫn xuất file?`) ? list : null;
+  };
+
+  window.exportGuestList = () => {
+    const list = records();
+    if (!list.length) return alert("Không có khách để xuất");
+    const ws = XLSX.utils.aoa_to_sheet([HEAD, ...list.map(values)]);
+    ws["!cols"] = HEAD.map((h, i) => ({ wch: i ? 22 : 6 }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Khach tam tru");
+    XLSX.writeFile(wb, `danh-sach-tam-tru_${range.from}_${range.to}.xlsx`);
+  };
+
+  async function buildTemplate(rows) {
+    const zip = await JSZip.loadAsync(TEMPLATE, { base64: true });
+    const path = "xl/worksheets/sheet1.xml";
+    const xmlText = (v) => esc(v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ""));
+    const body = rows.map((vals, i) => `<row r="${i + 3}">${vals.map((v, c) => { const col = String.fromCharCode(65 + c); return `<c r="${col}${i + 3}" s="${STYLES[col] || 0}" t="inlineStr"><is><t>${xmlText(v)}</t></is></c>`; }).join("")}</row>`).join("");
+    const sheet = (await zip.file(path).async("string"))
+      .replace("</sheetData>", () => body + "</sheetData>")
+      .replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:Q${rows.length + 2}"/>`);
+    zip.file(path, sheet);
+    return zip;
+  }
+  window.exportPoliceTemplate = async () => {
+    const list = ready();
+    if (!list) return;
+    const zip = await buildTemplate(list.map(values));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    a.download = `Mau_dang_ky_tam_tru_${range.from}_${range.to}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  if (typeof module !== "undefined") { module.exports = buildTemplate; return; }
+  const open = window.openReportDetail;
+  window.openReportDetail = (key) => {
+    open(key);
+    const police = key === "police_declare";
+    // Báo cáo này có nút xuất riêng nên ẩn ô lọc, CSV và nút In chung
+    document.querySelectorAll('#report-detail-search, #report-detail-view button[onclick="exportReportDetailCSV()"], #report-detail-view button[onclick="window.print()"]')
+      .forEach((el) => el.classList.toggle("hidden", police));
+    if (police) render();
+  };
+})();
+
+  </script>
+</body>
+</html>
