@@ -5,45 +5,539 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Quản lý bản quyền • HTCloud Hotel</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#082C62;font-family:system-ui,sans-serif;color:#082C62}
-  main{width:100%;max-width:900px;background:#fff;border-radius:20px;padding:28px;border-top:5px solid #F5A300}
-  h1{font-size:20px;margin:8px 0 4px} p{font-size:13px;color:#475569;margin:0 0 14px}
-  label{display:block;font-size:12px;font-weight:700;margin-bottom:10px}
-  input{width:100%;margin-top:4px;padding:10px 12px;border:1px solid #D4E2F0;border-radius:10px;font-size:14px}
-  button{width:100%;padding:11px;border:0;border-radius:10px;background:#0876C9;color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
-  button:disabled{opacity:.6} button.link{background:none;color:#0876C9;padding:6px}
-  #msg{font-size:13px;font-weight:700;margin:12px 0 0;white-space:pre-line}
-  select{width:100%;margin-top:4px;padding:10px;border:1px solid #D4E2F0;border-radius:10px}
-  table{width:100%;border-collapse:collapse;font-size:13px} td,th{padding:8px 4px;border-top:1px solid #DCE8F3;text-align:left;vertical-align:top}
-  td button{width:auto;padding:5px 9px;margin:0 4px 4px 0;font-size:12px} .scroll{overflow-x:auto} h2{font-size:15px;margin:20px 0 8px}
+  :root {
+    --navy: #082C62;
+    --navy-dark: #051D42;
+    --blue: #0876C9;
+    --blue-hover: #0661A6;
+    --gold: #F5A300;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --ok: #047857;
+    --ok-bg: #ECFDF5;
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --err: #BE123C;
+    --err-bg: #FFF1F2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--navy);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+  }
+  /* Login View */
+  #loginWrap {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: radial-gradient(circle at top right, #0E4B94 0%, #082C62 55%, #051D42 100%);
+  }
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px 28px;
+    border-top: 5px solid var(--gold);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.28);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .brand-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* App Shell */
+  #panel {
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 20px;
+    border-bottom: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header .brand-title { color: #fff; font-size: 17px; }
+  header .brand-sub { color: #CBD5E1; }
+  .container {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+    flex: 1;
+  }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    width: auto;
+    margin: 0;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  /* Card & Forms */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .inline-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 10px;
+  }
+  .inline-form label { margin-bottom: 0; flex: 1; min-width: 150px; }
+  input, select {
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(8, 118, 201, 0.14);
+  }
+  button {
+    border: 0;
+    border-radius: 10px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background .15s, opacity .15s;
+  }
+  button:hover { background: var(--blue-hover); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-full { width: 100%; padding: 12px; margin-top: 4px; }
+  .btn-outline {
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid #CBD5E1;
+  }
+  .btn-outline:hover { background: #F8FAFC; }
+  .btn-ok { background: var(--ok); }
+  .btn-ok:hover { background: #065F46; }
+  .btn-warn { background: var(--warn); }
+  .btn-warn:hover { background: #92400E; }
+  .btn-danger { background: var(--err); }
+  .btn-danger:hover { background: #9F1239; }
+  .btn-ghost {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.22); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* Table */
+  .scroll { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 680px;
+  }
+  th {
+    text-align: left;
+    padding: 11px 10px;
+    background: #F8FAFC;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: #F8FAFC; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--navy); }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-err { background: var(--err-bg); color: var(--err); }
+  .badge-info { background: #EFF6FF; color: var(--blue); }
+
+  /* Toast / Message */
+  #msg {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 12px 0 0;
+    white-space: pre-line;
+  }
+  #toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    max-width: 360px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    z-index: 100;
+    display: none;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 44, 98, 0.55);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    z-index: 90;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px;
+    border-top: 4px solid var(--gold);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 17px; color: var(--navy); }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#082C62"/><stop offset="1" stop-color="#08AEEA"/></linearGradient><linearGradient id="hc-sky-l" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7FD8FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="hc-gold" x1="0" x2="1"><stop offset="0" stop-color="#E58E00"/><stop offset="1" stop-color="#FFC233"/></linearGradient></defs><symbol id="hc-mark" viewBox="0 0 120 88"><path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/><path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/><path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/><path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/></symbol></svg>
-<main>
-  <h1>Quản lý key bản quyền</h1>
-  <form id="login">
-    <label>Email quản trị<input name="email" type="email" required autocomplete="username" /></label>
-    <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" /></label>
-    <button type="submit">Đăng nhập</button>
-  </form>
-  <div id="panel" hidden>
-    <h2>Tạo key gia hạn</h2>
-    <form id="create">
-      <label>Thời hạn<select name="days"><option value="30">1 tháng</option><option value="180">6 tháng</option><option value="365" selected>1 năm</option></select></label>
-      <button type="submit">Tạo key</button>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#082C62"/>
+      <stop offset="1" stop-color="#08AEEA"/>
+    </linearGradient>
+    <linearGradient id="hc-sky-l" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#7FD8FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="hc-gold" x1="0" x2="1">
+      <stop offset="0" stop-color="#E58E00"/>
+      <stop offset="1" stop-color="#FFC233"/>
+    </linearGradient>
+  </defs>
+  <symbol id="hc-mark" viewBox="0 0 120 88">
+    <path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/>
+    <path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/>
+    <path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/>
+    <path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/>
+  </symbol>
+</svg>
+
+<!-- ĐĂNG NHẬP -->
+<div id="loginWrap">
+  <div class="login-card">
+    <div class="brand-row">
+      <svg width="64" height="47" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+      <div>
+        <div class="brand-title">HTCloud Hotel</div>
+        <div class="brand-sub">Quản trị bản quyền • HOMESTECH JSC</div>
+      </div>
+    </div>
+    <form id="login">
+      <label>Email quản trị<input name="email" type="email" required autocomplete="username" placeholder="admin@homestechjsc.vn" /></label>
+      <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" /></label>
+      <button type="submit" class="btn-full">Đăng nhập hệ thống</button>
     </form>
-    <div class="scroll"><table><thead><tr><th>Key</th><th>Thời hạn</th><th>Tình trạng</th><th></th></tr></thead><tbody id="keys"></tbody></table></div>
-    <h2>Khách hàng</h2>
-    <input id="search" type="search" placeholder="Tìm mã, khách sạn, email..." />
-    <div class="scroll"><table><thead><tr><th>Khách hàng</th><th>Hạn dùng</th><th>Thao tác</th></tr></thead><tbody id="customers"></tbody></table></div>
+    <p id="msg" role="status"></p>
   </div>
-  <p id="msg" role="status"></p>
-</main>
+</div>
+
+<!-- BẢNG ĐIỀU KHIỂN -->
+<div id="panel" hidden>
+  <header>
+    <div class="brand-row" style="margin:0;--sky:url(#hc-sky-l)">
+      <svg width="50" height="37" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+      <div>
+        <div class="brand-title">HTCloud Hotel • Quản trị bản quyền</div>
+        <div class="brand-sub" id="adminEmail">HOMESTECH JSC</div>
+      </div>
+    </div>
+    <button id="logoutBtn" class="btn-ghost btn-sm" type="button">Đăng xuất</button>
+  </header>
+
+  <main class="container">
+    <!-- Thống kê -->
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Tổng khách hàng</div>
+        <div class="stat-value" id="stTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Đang hoạt động</div>
+        <div class="stat-value" id="stActive" style="color:var(--ok)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Hết hạn / Đã khóa</div>
+        <div class="stat-value" id="stIssue" style="color:var(--err)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Key chưa sử dụng</div>
+        <div class="stat-value" id="stUnused" style="color:var(--blue)">0</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="customers">Khách hàng</button>
+      <button type="button" class="tab-btn" data-tab="keys">Key gia hạn</button>
+    </div>
+
+    <!-- Tab Khách hàng -->
+    <section class="card" id="tab-customers">
+      <div class="toolbar">
+        <label style="margin:0;flex:1;min-width:240px">
+          Tìm kiếm khách hàng
+          <input id="search" type="search" placeholder="Nhập mã KH, tên khách sạn, email..." />
+        </label>
+        <label style="margin:0;min-width:180px">
+          Lọc trạng thái
+          <select id="custFilter">
+            <option value="all">Tất cả</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="expired">Hết hạn</option>
+            <option value="locked">Đã khóa</option>
+          </select>
+        </label>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã &amp; Khách hàng</th>
+              <th>Gói</th>
+              <th>Hạn sử dụng</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="customers"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab Key gia hạn -->
+    <section class="card" id="tab-keys" hidden>
+      <form id="create" class="inline-form" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+        <label>
+          Thời hạn mẫu
+          <select name="preset" id="keyPreset">
+            <option value="30">1 tháng (30 ngày)</option>
+            <option value="90">3 tháng (90 ngày)</option>
+            <option value="180">6 tháng (180 ngày)</option>
+            <option value="365" selected>1 năm (365 ngày)</option>
+            <option value="custom">Tự nhập số ngày...</option>
+          </select>
+        </label>
+        <label id="customDaysWrap" hidden>
+          Số ngày
+          <input name="customDays" type="number" min="1" max="3650" value="30" />
+        </label>
+        <label>
+          Ghi chú (tùy chọn)
+          <input name="note" type="text" maxlength="100" placeholder="VD: Khách sạn Đà Lạt..." />
+        </label>
+        <button type="submit">+ Tạo key mới</button>
+      </form>
+
+      <div class="toolbar">
+        <label style="margin:0;min-width:180px">
+          Lọc key
+          <select id="keyFilter">
+            <option value="all">Tất cả</option>
+            <option value="unused">Chưa sử dụng</option>
+            <option value="used">Đã sử dụng</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã Key</th>
+              <th>Thời hạn</th>
+              <th>Ghi chú</th>
+              <th>Tình trạng</th>
+              <th>Ngày tạo</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="keys"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>HTCloud Hotel • Hệ thống quản lý bản quyền thuộc sở hữu của HOMESTECH JSC (Mr Bảo)</footer>
+</div>
+
+<!-- Modal Sửa Key -->
+<div class="modal-backdrop" id="editKeyModal" hidden>
+  <div class="modal">
+    <h3>Sửa key bản quyền</h3>
+    <form id="editKeyForm">
+      <input type="hidden" name="keyId" />
+      <label>Mã Key<input name="keyDisplay" disabled class="mono" /></label>
+      <label>Số ngày thời hạn<input name="days" type="number" min="1" max="3650" required /></label>
+      <label>Ghi chú<input name="note" type="text" maxlength="100" placeholder="Ghi chú khách hàng / mục đích" /></label>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close="editKeyModal">Hủy</button>
+        <button type="submit">Lưu thay đổi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Sửa Khách hàng -->
+<div class="modal-backdrop" id="editCustModal" hidden>
+  <div class="modal">
+    <h3>Sửa thông tin khách hàng</h3>
+    <form id="editCustForm">
+      <input type="hidden" name="code" />
+      <label>Mã khách hàng<input name="codeDisplay" disabled class="mono" /></label>
+      <label>Tên khách sạn<input name="hotelName" type="text" maxlength="80" required /></label>
+      <label>Email<input name="email" type="email" required /></label>
+      <label>Gói dịch vụ
+        <select name="plan">
+          <option value="trial">Dùng thử (trial)</option>
+          <option value="paid">Trả phí (paid)</option>
+        </select>
+      </label>
+      <label>Ngày hết hạn<input name="expiresDate" type="date" required /></label>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close="editCustModal">Hủy</button>
+        <button type="submit">Lưu thay đổi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyCJS9GJk5xUNI8QotNncgC-q0-LZ380CqI",
   authDomain: "db-hotel-1b513.firebaseapp.com",
@@ -54,54 +548,300 @@ const firebaseConfig = {
   appId: "1:253451130456:web:1746b08d86b2ab1e6edc2d",
   measurementId: "G-LL0SSHTHP0"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 auth.languageCode = "vi";
 const db = getDatabase(app);
+
 const $ = (id) => document.getElementById(id);
-const say = (text, ok = true) => { $("msg").textContent = text; $("msg").style.color = ok ? "#047857" : "#be123c"; };
-const onSubmit = (id, task) => { $(id).onsubmit = async (e) => {
-  e.preventDefault();
-  const button = e.submitter; if (button) button.disabled = true;
-  try { await task(Object.fromEntries(new FormData(e.target))); } catch (err) { say(err.message, false); }
-  finally { if (button) button.disabled = false; }
-}; };
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const fmtDate = (ts) => ts ? new Date(Number(ts)).toLocaleDateString("vi-VN") : "—";
+const toInputDate = (ts) => {
+  const d = new Date(Number(ts) || Date.now());
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+
+let toastTimer;
+const say = (text, ok = true) => {
+  if ($("loginWrap") && !$("loginWrap").hidden) {
+    $("msg").textContent = text;
+    $("msg").style.color = ok ? "#047857" : "#be123c";
+    return;
+  }
+  const t = $("toast");
+  t.textContent = text;
+  t.style.background = ok ? "#047857" : "#be123c";
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
+};
+
+const onSubmit = (id, task) => {
+  $(id).onsubmit = async (e) => {
+    e.preventDefault();
+    const button = e.submitter;
+    if (button) button.disabled = true;
+    try { await task(Object.fromEntries(new FormData(e.target)), e.target); }
+    catch (err) { say(err.message, false); }
+    finally { if (button) button.disabled = false; }
+  };
+};
+
 let licenses = {};
 let keys = {};
 
 function render() {
-  $("keys").innerHTML = Object.entries(keys).sort((a, b) => b[1].createdAt - a[1].createdAt).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${Number(v.days)} ngày</td><td>${v.usedBy ? `Đã dùng: ${esc(v.usedBy)}` : "Chưa dùng"}</td><td><button data-act="copy" data-id="${esc(k)}">Sao chép</button>${v.usedBy ? "" : `<button data-act="del" data-id="${esc(k)}">Xóa</button>`}</td></tr>`).join("");
-  const q = $("search").value.toLowerCase();
-  $("customers").innerHTML = Object.entries(licenses).filter(([c, l]) => `${c} ${l.hotelName} ${l.email}`.toLowerCase().includes(q)).map(([c, l]) => `<tr><td><b>${esc(c)}</b> ${esc(l.hotelName)}<br>${esc(l.email)}</td><td style="color:${l.locked || l.expiresAt < Date.now() ? "#be123c" : "#047857"}">${new Date(l.expiresAt).toLocaleDateString("vi-VN")}${l.locked ? " (đã khóa)" : ""}</td><td><button data-act="30" data-id="${esc(c)}">+30 ngày</button><button data-act="365" data-id="${esc(c)}">+1 năm</button><button data-act="lock" data-id="${esc(c)}">${l.locked ? "Mở khóa" : "Khóa"}</button></td></tr>`).join("");
+  const now = Date.now();
+  const custEntries = Object.entries(licenses);
+  const keyEntries = Object.entries(keys);
+
+  // Stats
+  let activeCount = 0;
+  let issueCount = 0;
+  for (const [, l] of custEntries) {
+    if (l.locked || (l.expiresAt || 0) < now) issueCount++;
+    else activeCount++;
+  }
+  const unusedKeys = keyEntries.filter(([, v]) => !v.usedBy).length;
+  $("stTotal").textContent = custEntries.length;
+  $("stActive").textContent = activeCount;
+  $("stIssue").textContent = issueCount;
+  $("stUnused").textContent = unusedKeys;
+
+  // Render Keys
+  const kf = $("keyFilter").value;
+  const filteredKeys = keyEntries
+    .filter(([, v]) => kf === "all" || (kf === "used" ? !!v.usedBy : !v.usedBy))
+    .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+  $("keys").innerHTML = filteredKeys.length
+    ? filteredKeys.map(([k, v]) => `
+      <tr>
+        <td class="mono">${esc(k)}</td>
+        <td>${Number(v.days)} ngày</td>
+        <td>${esc(v.note || "—")}</td>
+        <td>${v.usedBy
+          ? `<span class="badge badge-info">Đã dùng: ${esc(v.usedBy)}</span>`
+          : `<span class="badge badge-ok">Chưa dùng</span>`}
+        </td>
+        <td>${fmtDate(v.createdAt)}</td>
+        <td>
+          <div class="actions">
+            <button type="button" class="btn-outline btn-sm" data-act="copy" data-id="${esc(k)}">Sao chép</button>
+            ${v.usedBy ? "" : `
+              <button type="button" class="btn-sm" data-act="edit-key" data-id="${esc(k)}">Sửa</button>
+              <button type="button" class="btn-danger btn-sm" data-act="del-key" data-id="${esc(k)}">Xóa</button>
+            `}
+          </div>
+        </td>
+      </tr>`).join("")
+    : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Chưa có key nào phù hợp.</td></tr>`;
+
+  // Render Customers
+  const q = $("search").value.trim().toLowerCase();
+  const cf = $("custFilter").value;
+  const filteredCust = custEntries
+    .filter(([c, l]) => `${c} ${l.hotelName || ""} ${l.email || ""}`.toLowerCase().includes(q))
+    .filter(([, l]) => {
+      const expired = (l.expiresAt || 0) < now;
+      if (cf === "active") return !l.locked && !expired;
+      if (cf === "expired") return !l.locked && expired;
+      if (cf === "locked") return !!l.locked;
+      return true;
+    })
+    .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+  $("customers").innerHTML = filteredCust.length
+    ? filteredCust.map(([c, l]) => {
+      const expired = (l.expiresAt || 0) < now;
+      let statusBadge = `<span class="badge badge-ok">Hoạt động</span>`;
+      if (l.locked) statusBadge = `<span class="badge badge-err">Đã khóa</span>`;
+      else if (expired) statusBadge = `<span class="badge badge-warn">Hết hạn</span>`;
+
+      const planBadge = l.plan === "paid"
+        ? `<span class="badge badge-info">Trả phí</span>`
+        : `<span class="badge badge-warn">Dùng thử</span>`;
+
+      return `
+      <tr>
+        <td>
+          <div class="mono">${esc(c)}</div>
+          <div style="font-weight:700">${esc(l.hotelName || "—")}</div>
+          <div class="sub">${esc(l.email || "—")}</div>
+        </td>
+        <td>${planBadge}</td>
+        <td style="font-weight:700;color:${expired || l.locked ? "var(--err)" : "var(--ok)"}">${fmtDate(l.expiresAt)}</td>
+        <td>${statusBadge}</td>
+        <td>
+          <div class="actions">
+            <button type="button" class="btn-ok btn-sm" data-act="30" data-id="${esc(c)}">+30 ngày</button>
+            <button type="button" class="btn-ok btn-sm" data-act="365" data-id="${esc(c)}">+1 năm</button>
+            <button type="button" class="btn-sm" data-act="edit-cust" data-id="${esc(c)}">Sửa</button>
+            <button type="button" class="btn-warn btn-sm" data-act="lock" data-id="${esc(c)}">${l.locked ? "Mở khóa" : "Khóa"}</button>
+            <button type="button" class="btn-danger btn-sm" data-act="del-cust" data-id="${esc(c)}">Xóa</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join("")
+    : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Không tìm thấy khách hàng nào.</td></tr>`;
 }
 
+// Tabs
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-customers").hidden = btn.dataset.tab !== "customers";
+    $("tab-keys").hidden = btn.dataset.tab !== "keys";
+  };
+});
+
+// Close Modals
+document.querySelectorAll("[data-close]").forEach((btn) => {
+  btn.onclick = () => { $(btn.dataset.close).hidden = true; };
+});
+
+// Preset days toggle
+$("keyPreset").onchange = () => {
+  $("customDaysWrap").hidden = $("keyPreset").value !== "custom";
+};
+
+// Login
 onSubmit("login", async ({ email, password }) => {
-  const { user } = await signInWithEmailAndPassword(auth, email, password);
-  if ((await get(ref(db, `admins/${user.uid}`))).val() !== true) return say(`Tài khoản chưa có quyền quản trị.\nUID: ${user.uid}`, false);
-  $("login").hidden = true;
+  const { user } = await signInWithEmailAndPassword(auth, email.trim(), password);
+  if ((await get(ref(db, `admins/${user.uid}`))).val() !== true) {
+    return say(`Tài khoản chưa có quyền quản trị.\nUID: ${user.uid}`, false);
+  }
+  $("loginWrap").hidden = true;
   $("panel").hidden = false;
-  say("");
+  $("adminEmail").textContent = `${user.email} • HOMESTECH JSC`;
   onValue(ref(db, "licenses"), (s) => { licenses = s.val() || {}; render(); }, (e) => say(e.message, false));
   onValue(ref(db, "licenseKeys"), (s) => { keys = s.val() || {}; render(); }, (e) => say(e.message, false));
 });
 
-onSubmit("create", async ({ days }) => {
+// Logout
+$("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  $("panel").hidden = true;
+  $("loginWrap").hidden = false;
+  $("msg").textContent = "";
+};
+
+// Create key
+onSubmit("create", async ({ preset, customDays, note }, form) => {
+  const days = preset === "custom" ? Number(customDays) : Number(preset);
+  if (!days || days < 1) return say("Số ngày không hợp lệ.", false);
   const chars = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
   const key = `HT-${chars.match(/.{4}/g).join("-")}`;
-  await set(ref(db, `licenseKeys/${key}`), { days: Number(days), createdAt: Date.now() });
-  say(`Đã tạo key: ${key}`);
+  await set(ref(db, `licenseKeys/${key}`), {
+    days,
+    note: (note || "").trim(),
+    createdAt: Date.now()
+  });
+  form.elements.note.value = "";
+  say(`Đã tạo key: ${key} (${days} ngày)`);
 });
 
+// Save Edit Key
+onSubmit("editKeyForm", async ({ keyId, days, note }) => {
+  const d = Number(days);
+  if (!d || d < 1) return say("Số ngày không hợp lệ.", false);
+  await update(ref(db, `licenseKeys/${keyId}`), {
+    days: d,
+    note: (note || "").trim()
+  });
+  $("editKeyModal").hidden = true;
+  say(`Đã cập nhật key ${keyId}`);
+});
+
+// Save Edit Customer
+onSubmit("editCustForm", async ({ code, hotelName, email, plan, expiresDate }) => {
+  const expTs = new Date(`${expiresDate}T23:59:59`).getTime();
+  if (!expTs) return say("Ngày hết hạn không hợp lệ.", false);
+  await update(ref(db, `licenses/${code}`), {
+    hotelName: hotelName.trim(),
+    email: email.trim().toLowerCase(),
+    plan,
+    expiresAt: expTs
+  });
+  $("editCustModal").hidden = true;
+  say(`Đã cập nhật khách hàng ${code}`);
+});
+
+// Filters
 $("search").oninput = render;
+$("custFilter").onchange = render;
+$("keyFilter").onchange = render;
+
+// Row Actions
 $("panel").addEventListener("click", async (e) => {
-  const { act, id } = e.target.dataset;
-  if (!act) return;
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const { act, id } = btn.dataset;
   try {
-    if (act === "copy") { await navigator.clipboard.writeText(id); return say("Đã sao chép key"); }
-    if (act === "del") { if (confirm(`Xóa key ${id}?`)) await remove(ref(db, `licenseKeys/${id}`)); return; }
-    if (act === "lock") { if (confirm(`Đổi trạng thái khóa của ${id}?`)) await update(ref(db, `licenses/${id}`), { locked: !licenses[id].locked }); return; }
-    if (confirm(`Gia hạn ${id} thêm ${act} ngày?`)) await update(ref(db, `licenses/${id}`), { expiresAt: Math.max(Date.now(), licenses[id].expiresAt || 0) + Number(act) * 86400000, plan: "paid" });
+    if (act === "copy") {
+      await navigator.clipboard.writeText(id);
+      return say(`Đã sao chép: ${id}`);
+    }
+    if (act === "edit-key") {
+      const k = keys[id];
+      if (!k) return;
+      const f = $("editKeyForm").elements;
+      f.keyId.value = id;
+      f.keyDisplay.value = id;
+      f.days.value = Number(k.days) || 30;
+      f.note.value = k.note || "";
+      $("editKeyModal").hidden = false;
+      return;
+    }
+    if (act === "del-key") {
+      if (confirm(`Xóa vĩnh viễn key ${id}?`)) {
+        await remove(ref(db, `licenseKeys/${id}`));
+        say(`Đã xóa key ${id}`);
+      }
+      return;
+    }
+    if (act === "edit-cust") {
+      const l = licenses[id];
+      if (!l) return;
+      const f = $("editCustForm").elements;
+      f.code.value = id;
+      f.codeDisplay.value = id;
+      f.hotelName.value = l.hotelName || "";
+      f.email.value = l.email || "";
+      f.plan.value = l.plan === "paid" ? "paid" : "trial";
+      f.expiresDate.value = toInputDate(l.expiresAt);
+      $("editCustModal").hidden = false;
+      return;
+    }
+    if (act === "del-cust") {
+      const l = licenses[id];
+      if (confirm(`Xóa khách hàng ${id} (${l?.hotelName || ""}) khỏi danh sách bản quyền?`)) {
+        const updates = { [`licenses/${id}`]: null };
+        if (l?.uid) updates[`licenseOwners/${l.uid}`] = null;
+        await update(ref(db), updates);
+        say(`Đã xóa khách hàng ${id}`);
+      }
+      return;
+    }
+    if (act === "lock") {
+      const next = !licenses[id]?.locked;
+      if (confirm(`${next ? "Khóa" : "Mở khóa"} khách hàng ${id}?`)) {
+        await update(ref(db, `licenses/${id}`), { locked: next });
+        say(`Đã ${next ? "khóa" : "mở khóa"} ${id}`);
+      }
+      return;
+    }
+    if (act === "30" || act === "365") {
+      if (confirm(`Gia hạn ${id} thêm ${act} ngày?`)) {
+        await update(ref(db, `licenses/${id}`), {
+          expiresAt: Math.max(Date.now(), licenses[id]?.expiresAt || 0) + Number(act) * 86400000,
+          plan: "paid"
+        });
+        say(`Đã gia hạn ${id} thêm ${act} ngày`);
+      }
+    }
   } catch (err) {
     say(err.message, false);
   }
