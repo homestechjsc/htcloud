@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hỗ trợ khách hàng • HTCloud Hotel</title>
+<style>
+  :root {
+    --navy: #082C62;
+    --navy-dark: #051D42;
+    --blue: #0876C9;
+    --blue-hover: #0661A6;
+    --gold: #F5A300;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --ok: #047857;
+    --err: #BE123C;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background: var(--navy);
+  }
+
+  /* Login */
+  #loginWrap {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: radial-gradient(circle at top right, #0E4B94 0%, #082C62 55%, #051D42 100%);
+  }
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 30px 26px;
+    border-top: 5px solid var(--gold);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.28);
+  }
+  .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .brand-title { font-size: 18px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 10px; }
+  input {
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 118, 201, 0.14); }
+  button {
+    border: 0;
+    border-radius: 10px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background .15s, opacity .15s;
+  }
+  button:hover { background: var(--blue-hover); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-full { width: 100%; padding: 12px; margin-top: 4px; }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+  #msg { font-size: 13px; font-weight: 700; margin: 12px 0 0; white-space: pre-line; }
+
+  /* App Shell */
+  #panel {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 18px;
+    border-bottom: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  header .brand-title { color: #fff; font-size: 16px; }
+  header .brand-sub { color: #CBD5E1; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .pill-unread {
+    background: var(--gold);
+    color: var(--navy-dark);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Chat Grid */
+  .chat-shell {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 14px;
+  }
+  .sidebar, .room {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .sidebar-head {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .filter-row { display: flex; gap: 6px; }
+  .filter-btn {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 12px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    color: var(--navy);
+  }
+  .filter-btn.on { background: var(--navy); color: #fff; }
+  #list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .thread-btn {
+    width: 100%;
+    text-align: left;
+    background: #F8FAFC;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .thread-btn:hover { background: #EFF6FF; border-color: #BFDBFE; }
+  .thread-btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .thread-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
+  .thread-preview {
+    font-size: 12px;
+    opacity: 0.78;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #EF4444;
+    flex-shrink: 0;
+  }
+  .empty-state {
+    margin: auto;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 24px;
+  }
+
+  /* Room */
+  .room-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .back-btn { display: none; padding: 7px 11px; font-size: 12px; background: #F1F5F9; color: var(--navy); }
+  .room-title { font-size: 15px; font-weight: 800; color: var(--navy); margin: 0; }
+  .room-sub { font-size: 11px; color: var(--muted); }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: #F4F7FB;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .m {
+    max-width: min(76%, 640px);
+    width: fit-content;
+    padding: 9px 13px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #DCE8F3;
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .m.me {
+    margin-left: auto;
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .m small { display: block; opacity: 0.72; font-size: 10px; margin-top: 4px; }
+
+  .quick-replies {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px 0;
+    overflow-x: auto;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .chip {
+    background: #EFF6FF;
+    color: var(--navy);
+    border: 1px solid #BFDBFE;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chip:hover { background: #DBEAFE; }
+
+  #reply {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: #fff;
+    flex-shrink: 0;
+  }
+  #reply input { margin: 0; flex: 1; }
+  #reply button { width: 88px; flex-shrink: 0; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    max-width: 340px;
+    padding: 11px 15px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 90;
+    display: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .chat-shell { grid-template-columns: 1fr; padding: 0; gap: 0; }
+    .sidebar, .room { border-radius: 0; border: 0; }
+    .back-btn { display: inline-flex; align-items: center; }
+    body.chat-open .sidebar { display: none; }
+    body:not(.chat-open) .room { display: none; }
+    .m { max-width: 88%; }
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#082C62"/>
+      <stop offset="1" stop-color="#08AEEA"/>
+    </linearGradient>
+    <linearGradient id="hc-sky-l" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#7FD8FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="hc-gold" x1="0" x2="1">
+      <stop offset="0" stop-color="#E58E00"/>
+      <stop offset="1" stop-color="#FFC233"/>
+    </linearGradient>
+  </defs>
+  <symbol id="hc-mark" viewBox="0 0 120 88">
+    <path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/>
+    <path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/>
+    <path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/>
+    <path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/>
+  </symbol>
+</svg>
+
+<!-- ĐĂNG NHẬP -->
+<div id="loginWrap">
+  <div class="login-card">
+    <div class="brand-row">
+      <svg width="62" height="45" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+      <div>
+        <div class="brand-title">HTCloud Hotel</div>
+        <div class="brand-sub">Hỗ trợ khách hàng • HOMESTECH JSC</div>
+      </div>
+    </div>
+    <form id="login">
+      <label>Email quản trị<input name="email" type="email" required autocomplete="username" placeholder="admin@homestechjsc.vn" /></label>
+      <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" /></label>
+      <button type="submit" class="btn-full">Đăng nhập</button>
+    </form>
+    <p id="msg" role="status"></p>
+  </div>
+</div>
+
+<!-- GIAO DIỆN HỖ TRỢ -->
+<div id="panel" hidden>
+  <header>
+    <div class="brand-row" style="margin:0;--sky:url(#hc-sky-l)">
+      <svg width="46" height="34" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+      <div>
+        <div class="brand-title">Hỗ trợ khách hàng</div>
+        <div class="brand-sub" id="adminSub">HOMESTECH JSC</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="pill-unread" id="unreadBadge">0 chưa đọc</span>
+      <button type="button" class="btn-ghost" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="chat-shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <input id="search" type="search" placeholder="Tìm mã KH, tên khách sạn..." autocomplete="off" />
+        <div class="filter-row">
+          <button type="button" class="filter-btn on" data-filter="all">Tất cả</button>
+          <button type="button" class="filter-btn" data-filter="unread">Chưa đọc</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </aside>
+
+    <section class="room">
+      <div class="room-head">
+        <button type="button" class="back-btn" id="backBtn">← Danh sách</button>
+        <div>
+          <h2 class="room-title" id="title">Chọn một khách hàng</h2>
+          <div class="room-sub" id="roomSub">Tin nhắn realtime từ hệ thống PMS</div>
+        </div>
+      </div>
+
+      <div id="messages">
+        <div class="empty-state">Chọn một khách hàng bên trái để bắt đầu hỗ trợ.</div>
+      </div>
+
+      <div class="quick-replies" id="quickReplies">
+        <button type="button" class="chip" data-text="Dạ HTCloud đã tiếp nhận, kỹ thuật đang kiểm tra cho anh/chị ạ.">Đang kiểm tra</button>
+        <button type="button" class="chip" data-text="Dạ hệ thống đã gia hạn bản quyền thành công, anh/chị tải lại trang giúp em nhé.">Đã gia hạn</button>
+        <button type="button" class="chip" data-text="Anh/chị vui lòng gửi giúp em ảnh chụp màn hình lỗi để hỗ trợ nhanh hơn ạ.">Xin ảnh lỗi</button>
+      </div>
+
+      <form id="reply">
+        <input name="text" maxlength="1000" autocomplete="off" required placeholder="Nhập câu trả lời..." />
+        <button type="submit">Gửi</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, push, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCJS9GJk5xUNI8QotNncgC-q0-LZ380CqI",
+  authDomain: "db-hotel-1b513.firebaseapp.com",
+  databaseURL: "https://db-hotel-1b513-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "db-hotel-1b513",
+  storageBucket: "db-hotel-1b513.firebasestorage.app",
+  messagingSenderId: "253451130456",
+  appId: "1:253451130456:web:1746b08d86b2ab1e6edc2d",
+  measurementId: "G-LL0SSHTHP0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = "vi";
+const db = getDatabase(app);
+
+const $ = (id) => document.getElementById(id);
+let toastTimer;
+const say = (text, ok = true) => {
+  if (!$("loginWrap").hidden) {
+    $("msg").textContent = text;
+    $("msg").style.color = ok ? "var(--ok)" : "var(--err)";
+    return;
+  }
+  const t = $("toast");
+  t.textContent = text;
+  t.style.background = ok ? "var(--ok)" : "var(--err)";
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
+};
+
+const onSubmit = (id, task) => {
+  $(id).onsubmit = async (e) => {
+    e.preventDefault();
+    const button = e.submitter;
+    if (button) button.disabled = true;
+    try { await task(Object.fromEntries(new FormData(e.target))); }
+    catch (err) { say(err.message, false); }
+    finally { if (button) button.disabled = false; }
+  };
+};
+
+let threads = {};
+let active = "";
+let filterMode = "all";
+let stopThread = null;
+let threadSeq = 0;
+
+const node = (tag, text, cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+function renderList() {
+  const q = $("search").value.trim().toLowerCase();
+  const rows = Object.entries(threads)
+    .filter(([, t]) => t && t.meta)
+    .filter(([code, t]) => {
+      if (filterMode === "unread" && !t.meta.unreadAdmin) return false;
+      if (!q) return true;
+      return `${code} ${t.meta.hotelName || ""} ${t.meta.lastText || ""}`.toLowerCase().includes(q);
+    })
+    .sort((a, b) => (b[1].meta.lastAt || 0) - (a[1].meta.lastAt || 0));
+
+  const unreadTotal = Object.values(threads).filter((t) => t?.meta?.unreadAdmin).length;
+  $("unreadBadge").textContent = `${unreadTotal} chưa đọc`;
+  document.title = `${unreadTotal ? `(${unreadTotal}) ` : ""}Hỗ trợ khách hàng • HTCloud Hotel`;
+
+  if (!rows.length) {
+    $("list").replaceChildren(node("div", "Không có cuộc trò chuyện phù hợp.", "empty-state"));
+    return;
+  }
+
+  $("list").replaceChildren(...rows.map(([code, t]) => {
+    const btn = node("button", "", `thread-btn${code === active ? " on" : ""}`);
+    btn.type = "button";
+    const top = node("div", "", "thread-top");
+    top.append(node("span", `${code} • ${t.meta.hotelName || "Khách sạn"}`));
+    if (t.meta.unreadAdmin) top.append(node("span", "", "dot"));
+    const preview = node("div", t.meta.lastText || "Chưa có nội dung", "thread-preview");
+    btn.append(top, preview);
+    btn.onclick = () => openThread(code);
+    return btn;
+  }));
+}
+
+function openThread(code) {
+  active = code;
+  const seq = ++threadSeq;
+  stopThread?.();
+  document.body.classList.add("chat-open");
+
+  const meta = threads[code]?.meta || {};
+  $("title").textContent = `${code} • ${meta.hotelName || "Khách sạn"}`;
+  $("roomSub").textContent = meta.lastAt ? `Hoạt động lúc ${new Date(meta.lastAt).toLocaleString("vi-VN")}` : "Đang tải...";
+  $("messages").replaceChildren(node("div", "Đang tải tin nhắn...", "empty-state"));
+
+  stopThread = onValue(ref(db, `support/${code}/messages`), (snap) => {
+    if (seq !== threadSeq) return;
+    const list = Object.values(snap.val() || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+    if (!list.length) {
+      $("messages").replaceChildren(node("div", "Chưa có tin nhắn nào.", "empty-state"));
+    } else {
+      $("messages").replaceChildren(...list.map((m) => {
+        const el = node("div", m.text || "", m.from === "admin" ? "m me" : "m");
+        const timeStr = m.at ? new Date(m.at).toLocaleString("vi-VN") : "";
+        el.append(node("small", `${m.from === "admin" ? "Bạn" : m.name || "Khách"}${timeStr ? ` • ${timeStr}` : ""}`));
+        return el;
+      }));
+      $("messages").scrollTop = $("messages").scrollHeight;
+    }
+    if (threads[code]?.meta?.unreadAdmin) {
+      update(ref(db, `support/${code}/meta`), { unreadAdmin: false }).catch(() => {});
+    }
+  });
+
+  renderList();
+}
+
+$("search").oninput = renderList;
+document.querySelectorAll(".filter-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("on"));
+    btn.classList.add("on");
+    filterMode = btn.dataset.filter;
+    renderList();
+  };
+});
+
+$("backBtn").onclick = () => {
+  document.body.classList.remove("chat-open");
+};
+
+$("quickReplies").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip[data-text]");
+  if (!chip) return;
+  const input = $("reply").elements.text;
+  input.value = chip.dataset.text;
+  input.focus();
+});
+
+onSubmit("login", async ({ email, password }) => {
+  const { user } = await signInWithEmailAndPassword(auth, email.trim(), password);
+  if ((await get(ref(db, `admins/${user.uid}`))).val() !== true) {
+    return say(`Tài khoản chưa có quyền quản trị.\nUID: ${user.uid}`, false);
+  }
+  $("loginWrap").hidden = true;
+  $("panel").hidden = false;
+  $("adminSub").textContent = `${user.email} • HOMESTECH JSC`;
+  onValue(ref(db, "support"), (s) => {
+    threads = s.val() || {};
+    renderList();
+  }, (e) => say(e.message, false));
+});
+
+$("logoutBtn").onclick = async () => {
+  stopThread?.();
+  stopThread = null;
+  active = "";
+  document.body.classList.remove("chat-open");
+  await signOut(auth);
+  $("panel").hidden = true;
+  $("loginWrap").hidden = false;
+  $("msg").textContent = "";
+};
+
+onSubmit("reply", async ({ text }) => {
+  const value = text.trim();
+  if (!active) return say("Chọn khách hàng trước khi gửi.", false);
+  if (!value) return;
+  const at = Date.now();
+  await push(ref(db, `support/${active}/messages`), { from: "admin", text: value, at });
+  await update(ref(db, `support/${active}/meta`), {
+    lastText: value.slice(0, 120),
+    lastAt: at,
+    unreadCustomer: true,
+    unreadAdmin: false
+  });
+  $("reply").reset();
+  $("reply").elements.text.focus();
+});
+</script>
+</body>
+</html>
