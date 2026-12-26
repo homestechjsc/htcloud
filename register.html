@@ -5,39 +5,309 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Đăng ký bản quyền • HTCloud Hotel</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#082C62;font-family:system-ui,sans-serif;color:#082C62}
-  main{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:28px;border-top:5px solid #F5A300}
-  h1{font-size:20px;margin:8px 0 4px} p{font-size:13px;color:#475569;margin:0 0 14px}
-  label{display:block;font-size:12px;font-weight:700;margin-bottom:10px}
-  input{width:100%;margin-top:4px;padding:10px 12px;border:1px solid #D4E2F0;border-radius:10px;font-size:14px}
-  button{width:100%;padding:11px;border:0;border-radius:10px;background:#0876C9;color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
-  button:disabled{opacity:.6} button.link{background:none;color:#0876C9;padding:6px}
-  #msg{font-size:13px;font-weight:700;margin:12px 0 0;white-space:pre-line}
+  :root {
+    --navy: #082C62;
+    --navy-dark: #051D42;
+    --blue: #0876C9;
+    --blue-hover: #0661A6;
+    --gold: #F5A300;
+    --border: #D4E2F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --ok: #047857;
+    --ok-bg: #ECFDF5;
+    --err: #BE123C;
+    --err-bg: #FFF1F2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: radial-gradient(circle at top right, #0E4B94 0%, var(--navy) 55%, var(--navy-dark) 100%);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--navy);
+  }
+  main {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border-radius: 22px;
+    padding: 28px 26px 24px;
+    border-top: 5px solid var(--gold);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #92400E;
+    background: #FEF3C7;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  h1 { font-size: 20px; margin: 0; line-height: 1.2; }
+  .lead { font-size: 13px; color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+
+  /* Steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .step {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    padding: 7px 6px;
+    border-radius: 10px;
+    background: #F1F5F9;
+    color: var(--muted);
+    border: 1px solid #E2E8F0;
+  }
+  .step.active {
+    background: #EFF6FF;
+    color: var(--blue);
+    border-color: #93C5FD;
+  }
+  .step.done {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: #A7F3D0;
+  }
+
+  .perks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .perk {
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+  .input-wrap { position: relative; margin-top: 5px; }
+  input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-size: 14px;
+    color: var(--text);
+    background: #fff;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(8, 118, 201, 0.14);
+  }
+  .toggle-pw {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    margin: 0;
+    padding: 4px 8px;
+    font-size: 11px;
+    background: #F1F5F9;
+    color: var(--navy);
+    border-radius: 7px;
+  }
+  button {
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background .15s, opacity .15s;
+  }
+  button:hover { background: var(--blue-hover); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-secondary {
+    background: #F1F5F9;
+    color: var(--navy);
+    border: 1px solid #CBD5E1;
+    margin-top: 8px;
+  }
+  .btn-secondary:hover { background: #E2E8F0; }
+
+  .box {
+    margin-top: 14px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: pre-line;
+    border: 1px solid transparent;
+  }
+  .box.ok { background: var(--ok-bg); color: var(--ok); border-color: #A7F3D0; }
+  .box.err { background: var(--err-bg); color: var(--err); border-color: #FECDD3; }
+
+  .result-card {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+  }
+  .code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 10px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px dashed var(--blue);
+    border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .copy-btn { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; }
+  .open-link {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .open-link:hover { background: var(--navy-dark); }
+
+  footer {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid #E2E8F0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#082C62"/><stop offset="1" stop-color="#08AEEA"/></linearGradient><linearGradient id="hc-sky-l" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7FD8FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="hc-gold" x1="0" x2="1"><stop offset="0" stop-color="#E58E00"/><stop offset="1" stop-color="#FFC233"/></linearGradient></defs><symbol id="hc-mark" viewBox="0 0 120 88"><path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/><path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/><path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/><path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#082C62"/>
+      <stop offset="1" stop-color="#08AEEA"/>
+    </linearGradient>
+    <linearGradient id="hc-gold" x1="0" x2="1">
+      <stop offset="0" stop-color="#E58E00"/>
+      <stop offset="1" stop-color="#FFC233"/>
+    </linearGradient>
+  </defs>
+  <symbol id="hc-mark" viewBox="0 0 120 88">
+    <path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/>
+    <path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/>
+    <path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/>
+    <path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/>
+  </symbol>
+</svg>
+
 <main>
-  <svg width="90" height="66" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
-  <h1>Đăng ký HTCloud Hotel</h1>
-  <p id="intro">Dùng thử 14 ngày. Liên kết kích hoạt sẽ được gửi vào email của bạn.</p>
+  <div class="brand">
+    <svg width="72" height="53" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+    <div>
+      <span class="brand-tag">Dùng thử 14 ngày</span>
+      <h1>Đăng ký HTCloud Hotel</h1>
+    </div>
+  </div>
+  <p class="lead" id="intro">Khởi tạo nhanh tài khoản quản trị và mã khách hàng. Liên kết kích hoạt sẽ được gửi qua email.</p>
+
+  <div class="steps" aria-label="Tiến trình đăng ký">
+    <div class="step active" id="st1">1. Đăng ký</div>
+    <div class="step" id="st2">2. Xác nhận mail</div>
+    <div class="step" id="st3">3. Kích hoạt</div>
+  </div>
+
   <form id="signup">
-    <label>Tên khách sạn<input name="hotelName" required maxlength="80" /></label>
-    <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+    <div class="perks">
+      <div class="perk">✓ Đầy đủ phân hệ PMS</div>
+      <div class="perk">✓ Dữ liệu Realtime Cloud</div>
+    </div>
+    <label>Tên khách sạn
+      <div class="input-wrap"><input name="hotelName" required maxlength="80" placeholder="VD: Khách sạn Đà Lạt Xanh" /></div>
+    </label>
+    <label>Email quản trị
+      <div class="input-wrap"><input name="email" type="email" required autocomplete="email" placeholder="quanly@khachsan.vn" /></div>
+    </label>
     <button type="submit">Gửi email kích hoạt</button>
   </form>
+
   <form id="activate" hidden>
-    <label>Email đã đăng ký<input name="email" type="email" required autocomplete="username" /></label>
-    <label>Tạo mật khẩu (từ 8 ký tự)<input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
-    <label>Nhập lại mật khẩu<input name="confirm" type="password" required minlength="8" autocomplete="new-password" /></label>
+    <label>Email đã đăng ký
+      <div class="input-wrap"><input name="email" type="email" required autocomplete="username" /></div>
+    </label>
+    <label>Tạo mật khẩu (từ 8 ký tự)
+      <div class="input-wrap">
+        <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+        <button type="button" class="toggle-pw" data-target="password">Hiện</button>
+      </div>
+    </label>
+    <label>Nhập lại mật khẩu
+      <div class="input-wrap">
+        <input name="confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+        <button type="button" class="toggle-pw" data-target="confirm">Hiện</button>
+      </div>
+    </label>
     <button type="submit">Kích hoạt tài khoản</button>
   </form>
-  <p id="msg" role="status"></p>
+
+  <div id="msg" class="box" role="status" hidden></div>
+
+  <div id="resultBox" class="result-card" hidden>
+    <div style="font-size:12px;font-weight:700;color:var(--muted)">Mã khách hàng của bạn</div>
+    <div class="code-row">
+      <span id="khCode">KH------</span>
+      <button type="button" class="copy-btn" id="copyCodeBtn">Sao chép</button>
+    </div>
+    <a id="openAppLink" class="open-link" href="index.html">Mở phần mềm HTCloud Hotel →</a>
+  </div>
+
+  <footer>HOMESTECH JSC (Mr Bảo) • Hỗ trợ: 0906.255.788</footer>
 </main>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyCJS9GJk5xUNI8QotNncgC-q0-LZ380CqI",
   authDomain: "db-hotel-1b513.firebaseapp.com",
@@ -48,59 +318,142 @@ const firebaseConfig = {
   appId: "1:253451130456:web:1746b08d86b2ab1e6edc2d",
   measurementId: "G-LL0SSHTHP0"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 auth.languageCode = "vi";
 const db = getDatabase(app);
+
 const $ = (id) => document.getElementById(id);
-const say = (text, ok = true) => { $("msg").textContent = text; $("msg").style.color = ok ? "#047857" : "#be123c"; };
-const onSubmit = (id, task) => { $(id).onsubmit = async (e) => {
-  e.preventDefault();
-  const button = e.submitter; if (button) button.disabled = true;
-  try { await task(Object.fromEntries(new FormData(e.target))); } catch (err) { say(err.message, false); }
-  finally { if (button) button.disabled = false; }
-}; };
+const setStep = (activeNum) => {
+  [1, 2, 3].forEach((n) => {
+    const el = $(`st${n}`);
+    el.classList.remove("active", "done");
+    if (n < activeNum) el.classList.add("done");
+    else if (n === activeNum) el.classList.add("active");
+  });
+};
+
+const friendlyError = (err) => {
+  const map = {
+    "auth/invalid-email": "Địa chỉ email không hợp lệ.",
+    "auth/too-many-requests": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
+    "auth/expired-action-code": "Liên kết kích hoạt đã hết hạn. Vui lòng gửi lại email mới.",
+    "auth/invalid-action-code": "Liên kết kích hoạt không hợp lệ hoặc đã được sử dụng.",
+    "auth/weak-password": "Mật khẩu quá yếu, vui lòng dùng tối thiểu 8 ký tự.",
+    "auth/network-request-failed": "Lỗi kết nối mạng, vui lòng kiểm tra internet."
+  };
+  return map[err?.code] || err?.message || "Đã xảy ra lỗi.";
+};
+
+const say = (text, ok = true) => {
+  const el = $("msg");
+  el.hidden = false;
+  el.textContent = text;
+  el.className = `box ${ok ? "ok" : "err"}`;
+};
+
+const onSubmit = (id, task) => {
+  $(id).onsubmit = async (e) => {
+    e.preventDefault();
+    const button = e.submitter;
+    if (button) button.disabled = true;
+    try { await task(Object.fromEntries(new FormData(e.target))); }
+    catch (err) { say(friendlyError(err), false); }
+    finally { if (button) button.disabled = false; }
+  };
+};
+
+document.querySelectorAll(".toggle-pw").forEach((btn) => {
+  btn.onclick = () => {
+    const input = $("activate").elements[btn.dataset.target];
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "Ẩn" : "Hiện";
+  };
+});
+
+const getContinueBaseUrl = () => {
+  if (location.hostname === "homestechjsc.github.io") {
+    return "https://homestechjsc.github.io/htcloud/register.html";
+  }
+  return location.href.split("?")[0];
+};
+
 const params = new URLSearchParams(location.search);
+const savedEmail = (localStorage.getItem("pms_register_email") || "").toLowerCase();
+const savedHotels = JSON.parse(localStorage.getItem("pms_register_hotels") || "{}");
+
 if (isSignInWithEmailLink(auth, location.href)) {
   $("signup").hidden = true;
   $("activate").hidden = false;
-  $("intro").textContent = `Kích hoạt tài khoản cho ${params.get("hotel") || "khách sạn của bạn"}.`;
-  $("activate").elements.email.value = localStorage.getItem("pms_register_email") || "";
+  setStep(3);
+  const hotelLabel = params.get("hotel") || savedHotels[savedEmail] || "khách sạn của bạn";
+  $("intro").textContent = `Tạo mật khẩu để kích hoạt tài khoản cho ${hotelLabel}.`;
+  $("activate").elements.email.value = savedEmail;
 }
 
 onSubmit("signup", async ({ hotelName, email }) => {
-  const url = new URL("register.html", location.href);
-  url.searchParams.set("hotel", hotelName.trim());
-  await sendSignInLinkToEmail(auth, email, { url: url.href, handleCodeInApp: true });
-  localStorage.setItem("pms_register_email", email);
-  say(`Đã gửi liên kết đến ${email}. Mở email (xem cả mục Spam) và bấm liên kết để tạo mật khẩu.`);
+  const cleanHotel = hotelName.trim();
+  const cleanEmail = email.trim().toLowerCase();
+  const url = new URL(getContinueBaseUrl());
+  url.searchParams.set("hotel", cleanHotel);
+
+  await sendSignInLinkToEmail(auth, cleanEmail, { url: url.href, handleCodeInApp: true });
+  localStorage.setItem("pms_register_email", cleanEmail);
+  savedHotels[cleanEmail] = cleanHotel;
+  localStorage.setItem("pms_register_hotels", JSON.stringify(savedHotels));
+
+  setStep(2);
+  say(`Đã gửi liên kết kích hoạt đến ${cleanEmail}.\nMở hộp thư (kiểm tra cả mục Spam/Quảng cáo) và bấm liên kết để tạo mật khẩu.`, true);
 });
 
 let user = null;
 onSubmit("activate", async ({ email, password, confirm }) => {
   if (password !== confirm) return say("Hai mật khẩu không khớp.", false);
-  // Liên kết chỉ dùng được một lần nên giữ lại phiên nếu bước sau bị lỗi
-  user ||= (await signInWithEmailLink(auth, email, location.href)).user;
+  const cleanEmail = email.trim().toLowerCase();
+
+  user ||= (await signInWithEmailLink(auth, cleanEmail, location.href)).user;
   await updatePassword(user, password);
   await user.getIdToken(true);
+
   let code = (await get(ref(db, `licenseOwners/${user.uid}`))).val();
   if (!code) {
     const pick = () => "KH" + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
     do { code = pick(); } while ((await get(ref(db, `licenses/${code}`))).exists());
-    const hotelName = (params.get("hotel") || "Khách sạn").slice(0, 80);
+    const hotelName = (params.get("hotel") || savedHotels[cleanEmail] || "Khách sạn").slice(0, 80);
     const now = Date.now();
     await update(ref(db), {
-      [`licenses/${code}`]: { uid: user.uid, email, hotelName, plan: "trial", createdAt: now, expiresAt: now + 14 * 86400000 },
+      [`licenses/${code}`]: { uid: user.uid, email: cleanEmail, hotelName, plan: "trial", createdAt: now, expiresAt: now + 14 * 86400000 },
       [`licenseOwners/${user.uid}`]: code,
       [`tenants/${code}/pms/settings/hotelName`]: hotelName,
-      [`tenants/${code}/pms/staff/${user.uid}`]: { uid: user.uid, name: "Quản trị viên", username: email.toLowerCase(), role: "admin", active: true, permissions: ["dashboard", "rooms", "bookings", "housekeeping", "guests", "services", "inventory", "cashflow", "reports", "settings", "staff", "ai-chatbot"], createdAt: now }
+      [`tenants/${code}/pms/staff/${user.uid}`]: {
+        uid: user.uid,
+        name: "Quản trị viên",
+        username: cleanEmail,
+        role: "admin",
+        active: true,
+        permissions: ["dashboard", "rooms", "bookings", "housekeeping", "guests", "services", "inventory", "cashflow", "reports", "settings", "staff", "ai-chatbot"],
+        createdAt: now
+      }
     });
   }
+
   await signOut(auth);
   $("activate").hidden = true;
-  say(`Kích hoạt thành công!\nMã khách hàng: ${code}\nĐăng nhập bằng email và mật khẩu vừa tạo.`);
-  $("msg").append("\n", Object.assign(document.createElement("a"), { href: `index.html?kh=${code}`, textContent: "Mở phần mềm →" }));
+  setStep(4);
+  say("Kích hoạt bản quyền dùng thử 14 ngày thành công! Đăng nhập bằng email và mật khẩu vừa tạo.", true);
+  $("khCode").textContent = code;
+  $("openAppLink").href = `index.html?kh=${encodeURIComponent(code)}`;
+  $("resultBox").hidden = false;
 });
+
+$("copyCodeBtn").onclick = async () => {
+  const code = $("khCode").textContent;
+  await navigator.clipboard.writeText(code);
+  $("copyCodeBtn").textContent = "Đã chép";
+  setTimeout(() => { $("copyCodeBtn").textContent = "Sao chép"; }, 1800);
+};
 </script>
 </body>
 </html>
