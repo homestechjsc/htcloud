@@ -1075,6 +1075,7 @@ function calcStayBill(room) {
 const CONFIG_DEFAULTS = { checkInTime: "14:00", checkOutTime: "12:00", roundMinutes: 1, overnightStart: "22:00", overnightEnd: "12:00", billByClock: false, serviceRate: 0, taxRate: 0, taxIncluded: false };
 
 window.cfgTab = (name) => {
+  if (name === "lock") renderLockConfig();
   if (name === "promo") renderVouchers();
   document.querySelectorAll("[data-cfg-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.cfgPanel !== name));
   document.querySelectorAll("[data-cfg]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.cfg === name)));
@@ -1239,7 +1240,7 @@ function openQuickBooking(roomId) {
       if (checkInNow) {
         const clash = findBookingConflicts({ roomNumber: target.number, checkInDate: toISODate(new Date()), checkOutDate });
         if (clash.length && !confirm(`P.${target.number} đã có lịch đặt: ${clash.map((c) => c.guestName).join(", ")}. Vẫn nhận phòng?`)) return;
-        await performCheckInRoom({ roomId: v.roomId, guestName: name, phone: v.phone, cccd: idNo, rentType: v.rentType, deposit: paid, depositMethod: v.method });
+        await performCheckInRoom({ roomId: v.roomId, guestName: name, phone: v.phone, cccd: idNo, rentType: v.rentType, checkOutAt: v.end, deposit: paid, depositMethod: v.method });
         await update(ref(db, `pms/rooms/${v.roomId}/currentStay`), { ...extra, services: withBreakfast([], bf) });
         showToast("Nhận phòng thành công!");
       } else {
@@ -1344,6 +1345,7 @@ function stayInfoHtml(roomId, stay) {
       <span><b>Khách:</b> ${booked ? `${Number(stay.adults || 0)} người lớn, ${Number(stay.children || 0)} trẻ em` : `${people.length} người`} • <b>Nguồn:</b> ${escapeHtml(stay.source || "-")}</span>
       <span><b>Nhận:</b> ${fmtTime(stay.checkInAt)}</span>
     </div>
+    ${lockCardHtml(roomId, stay)}
     <div class="border border-[#DCE8F3] rounded-xl divide-y divide-[#DCE8F3]">${cards}</div>
     ${booked > people.length ? `<p class="text-xs font-semibold text-amber-700">Còn ${booked - people.length} khách chưa khai thông tin.</p>` : ""}
     <button type="button" onclick="openStayEditor('${escapeHtml(roomId)}')" class="text-[#0876C9] text-xs font-bold"><i class="fa-solid fa-user-pen mr-1"></i>Sửa thông tin / thêm người đi cùng</button>
@@ -1602,6 +1604,158 @@ window.addVoucher = async () => {
 window.deleteVoucher = (i) => {
   const list = voucherList();
   if (confirm(`Xóa voucher ${list[i].code}?`)) storeVouchers(list.filter((_, n) => n !== i));
+};
+
+// ============================================================
+// KHÓA CỬA: mỗi khách sạn (Mã KH) chọn một kiểu kết nối
+// ============================================================
+// Thêm hãng khóa mới: khai báo thêm một mục ở đây, gồm issue() và revoke()
+const LOCK_PROVIDERS = {
+  none: { label: "Không dùng khóa điện tử" },
+  manual: {
+    label: "Khóa mã số, cài tay",
+    issue: async (cfg) => ({ passcode: Array.from(crypto.getRandomValues(new Uint8Array(cfg.pinLength)), (n) => n % 10).join(""), status: "manual" }),
+    revoke: async () => {}
+  },
+  ttlock: {
+    label: "TTLock (tạo mã qua proxy)", needsUrl: true, needsLockId: true,
+    issue: async (cfg, map, info) => {
+      const d = await lockCall(cfg, "passcode/create", { ...info, lockId: map.lockId, pinLength: cfg.pinLength, addType: map.hasGateway ? 2 : 1 });
+      return { passcode: d.passcode || d.keyboardPwd || "", keyId: d.keyboardPwdId || "", status: map.hasGateway ? "active" : "pending_sync" };
+    },
+    revoke: (cfg, map, pass) => lockCall(cfg, "passcode/delete", { lockId: map.lockId, keyboardPwdId: pass.keyId, deleteType: map.hasGateway ? 2 : 1 })
+  },
+  card: {
+    label: "Khóa thẻ từ (đầu đọc thẻ)", needsUrl: true,
+    issue: async (cfg, map, info) => {
+      const d = await lockCall(cfg, "card/issue", { ...info, lockId: map.lockId || info.roomNumber });
+      return { cardNo: d.cardNo || "", keyId: d.cardNo || "", status: "active" };
+    },
+    revoke: (cfg, map, pass, info) => lockCall(cfg, "card/cancel", { ...info, lockId: map.lockId || info.roomNumber, cardNo: pass.cardNo })
+  }
+};
+
+function lockConfig() {
+  const s = state.settings;
+  // Dùng lại cấu hình TTLock cũ (pms/settings/ttlock) nếu chưa lưu cấu hình mới
+  const old = s.ttlock?.enabled ? { provider: "ttlock", url: s.ttlock.proxyUrl, token: s.ttlock.proxyToken, pinLength: s.ttlock.defaultPinLength, mappings: s.ttlock.lockMappings } : {};
+  return { provider: "none", url: "", token: "", pinLength: 6, autoIssue: true, autoRevoke: true, mappings: {}, ...old, ...(s.lock || {}) };
+}
+
+async function lockCall(cfg, action, payload) {
+  if (!cfg.url) throw new Error("Chưa cấu hình địa chỉ kết nối khóa");
+  const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}) },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) throw new Error(data.message || `Kết nối khóa lỗi (${res.status})`);
+  return data;
+}
+
+const logLock = (entry) => push(ref(db, "pms/lockLogs"), { ...entry, at: Date.now(), by: state.currentUser?.name || "" }).catch((err) => console.error(err));
+
+async function issueLockAccess(roomId, checkOutAt) {
+  const cfg = lockConfig();
+  const provider = LOCK_PROVIDERS[cfg.provider];
+  if (!provider?.issue) return;
+  const room = state.rooms[roomId];
+  const map = cfg.mappings?.[roomId] || {};
+  try {
+    if (provider.needsLockId && !map.lockId) throw new Error(`P.${room.number} chưa gán Lock ID`);
+    const stay = (await get(ref(db, `pms/rooms/${roomId}/currentStay`))).val();
+    if (!stay) return;
+    let end = new Date(checkOutAt || stay.lockAccess?.endDate || 0).getTime();
+    // Không có giờ trả dự kiến hoặc đã qua thì cấp đến giờ trả phòng ngày mai
+    if (!(end > Date.now())) end = atClock(Date.now(), state.settings.checkOutTime || "12:00", 1);
+    const result = await provider.issue(cfg, map, { roomId, roomNumber: room.number, guestName: stay.guestName, startDate: Date.now(), endDate: end });
+    await update(ref(db, `pms/rooms/${roomId}/currentStay`), { lockAccess: { ...result, provider: cfg.provider, endDate: end, issuedAt: Date.now() } });
+    logLock({ action: "issue", roomId, keyId: result.keyId || "" });
+    showToast(result.passcode ? `Mã mở cửa P.${room.number}: ${result.passcode}` : `Đã cấp thẻ P.${room.number}`);
+  } catch (err) {
+    logLock({ action: "issue_failed", roomId, message: err.message });
+    showToast(`Chưa cấp được khóa P.${room.number}: ${err.message}`, "error");
+  }
+}
+
+async function revokeLockAccess(roomId, stay) {
+  const pass = stay?.lockAccess;
+  if (!pass) return true;
+  const cfg = lockConfig();
+  try {
+    await LOCK_PROVIDERS[pass.provider]?.revoke(cfg, cfg.mappings?.[roomId] || {}, pass, { roomId, roomNumber: state.rooms[roomId]?.number });
+    logLock({ action: "revoke", roomId, keyId: pass.keyId || "" });
+    return true;
+  } catch (err) {
+    logLock({ action: "revoke_failed", roomId, keyId: pass.keyId || "", message: err.message });
+    alert(`CHƯA thu hồi được mã/thẻ phòng ${state.rooms[roomId]?.number}: ${err.message}\nHãy xóa thủ công trên khóa.`);
+    return false;
+  }
+}
+
+function lockCardHtml(roomId, stay) {
+  if (lockConfig().provider === "none" && !stay.lockAccess) return "";
+  const p = stay.lockAccess;
+  const id = escapeHtml(roomId);
+  const status = { active: "Đang hiệu lực", pending_sync: "Chờ đồng bộ qua điện thoại", manual: "Cần cài vào khóa" };
+  return `<div class="border border-[#DCE8F3] rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+    <div><p class="font-semibold uppercase text-slate-700">Khóa cửa</p>${p
+      ? `<p class="text-lg font-extrabold tracking-widest text-[#082C62]">${escapeHtml(p.passcode || p.cardNo || "Đã cấp thẻ")}</p><p class="text-slate-500">${status[p.status] || ""} • đến ${fmtTime(p.endDate)}</p>`
+      : `<p class="text-amber-700 font-semibold">Chưa cấp mã/thẻ</p>`}</div>
+    <div class="flex gap-3">${p ? `<button type="button" onclick="lockAction('${id}','revoke')" class="text-rose-600 font-bold">Thu hồi</button>` : ""}<button type="button" onclick="lockAction('${id}','issue')" class="text-[#0876C9] font-bold">${p ? "Cấp lại" : "Cấp mã/thẻ"}</button></div>
+  </div>`;
+}
+
+window.lockAction = async (roomId, action) => {
+  const stay = state.rooms[roomId]?.currentStay;
+  if (!stay) return;
+  // Cấp lại thì thu hồi mã cũ trước để không còn hai mã cùng mở được
+  if (!(await revokeLockAccess(roomId, stay))) return;
+  if (stay.lockAccess) await update(ref(db, `pms/rooms/${roomId}/currentStay`), { lockAccess: null });
+  if (action === "issue") await issueLockAccess(roomId, stay.lockAccess?.endDate);
+  window.openRoomAction(roomId);
+};
+
+function renderLockConfig() {
+  const cfg = lockConfig();
+  const el = (id) => document.getElementById(id);
+  el("lock-provider").innerHTML = Object.entries(LOCK_PROVIDERS).map(([k, p]) => `<option value="${k}" ${k === cfg.provider ? "selected" : ""}>${p.label}</option>`).join("");
+  for (const k of ["url", "token", "pinLength"]) el(`lock-${k}`).value = cfg[k] || "";
+  el("lock-autoIssue").checked = cfg.autoIssue;
+  el("lock-autoRevoke").checked = cfg.autoRevoke;
+  el("lock-rooms").innerHTML = Object.entries(state.rooms).sort((a, b) => String(a[1].number).localeCompare(String(b[1].number))).map(([id, r]) => {
+    const m = cfg.mappings?.[id] || {};
+    return `<tr data-room="${escapeHtml(id)}" class="border-t border-[#DCE8F3]"><td class="py-1 font-bold">${escapeHtml(r.number)}</td><td><input value="${escapeHtml(m.lockId || "")}" class="w-full px-2 py-1 border rounded" /></td><td class="text-center"><input type="checkbox" ${m.hasGateway ? "checked" : ""} /></td></tr>`;
+  }).join("");
+  window.lockProviderChanged();
+}
+
+window.lockProviderChanged = () => {
+  const key = document.getElementById("lock-provider").value;
+  document.querySelectorAll("[data-lock-show]").forEach((e) => e.classList.toggle("hidden", !e.dataset.lockShow.split(" ").includes(key)));
+};
+
+window.saveLockConfig = async (test) => {
+  const val = (k) => document.getElementById(`lock-${k}`);
+  const mappings = {};
+  document.querySelectorAll("#lock-rooms tr").forEach((tr) => {
+    const [id, gateway] = tr.querySelectorAll("input");
+    if (id.value.trim()) mappings[tr.dataset.room] = { lockId: id.value.trim(), hasGateway: gateway.checked };
+  });
+  const lock = { provider: val("provider").value, url: val("url").value.trim(), token: val("token").value.trim(), pinLength: Math.min(9, Math.max(4, Number(val("pinLength").value) || 6)), autoIssue: val("autoIssue").checked, autoRevoke: val("autoRevoke").checked, mappings };
+  try {
+    if (test) {
+      await lockCall(lock, "health", {});
+      return showToast("Kết nối khóa thành công");
+    }
+    await update(ref(db, "pms/settings"), { lock });
+    state.settings.lock = lock;
+    showToast("Đã lưu cấu hình khóa");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
 };
 
 window.openRoomAction = (roomId) => {
@@ -1869,6 +2023,7 @@ window.submitCheckOut = async (roomId) => {
 
   try {
     await push(ref(db, "pms/invoices"), invData);
+    if (lockConfig().autoRevoke) await revokeLockAccess(roomId, stay);
     delete checkoutDrafts[roomId];
     if (finalCollect > 0) {
       await push(ref(db, "pms/cashflow"), {
@@ -2035,7 +2190,7 @@ async function createBookingRecord({ guestName, phone, cccd = "", roomNumber, ch
   return { id: newRef.key, roomNumber: cleanRoom, checkInDate: startISO, checkOutDate: endISO, deposit: amt, cashflowId };
 }
 
-async function performCheckInRoom({ roomId, bookingId = null, guestName, phone = "", cccd = "", rentType = "day", deposit = 0, depositMethod = "Tiền mặt", shiftCheckInToToday = false }) {
+async function performCheckInRoom({ roomId, bookingId = null, guestName, phone = "", cccd = "", rentType = "day", deposit = 0, checkOutAt = "", depositMethod = "Tiền mặt", shiftCheckInToToday = false }) {
   const room = state.rooms[roomId];
   if (!room) throw new Error("Không tìm thấy phòng đã chọn");
   if (room.status !== "available") throw new Error(`Phòng P.${room.number} hiện không trống (${room.status})`);
@@ -2110,6 +2265,9 @@ async function performCheckInRoom({ roomId, bookingId = null, guestName, phone =
     });
   }
 
+  const lockEnd = checkOutAt || (b?.checkOutDate ? `${b.checkOutDate}T${state.settings.checkOutTime || "12:00"}` : "");
+  // Không chặn việc nhận phòng nếu khóa phản hồi chậm
+  if (lockConfig().autoIssue) issueLockAccess(roomId, lockEnd);
   return room;
 }
 
@@ -6379,7 +6537,7 @@ if (TENANT) {
     const info = document.getElementById("license-info");
     if (info) info.textContent = lic ? `Mã ${TENANT} • Hạn dùng đến ${new Date(lic.expiresAt).toLocaleDateString("vi-VN")}` : `Mã ${TENANT}`;
     if (!lic || (!lic.locked && lic.expiresAt > Date.now())) return;
-    document.body.insertAdjacentHTML("beforeend", `<div id="license-lock" class="fixed inset-0 z-[90] bg-[#082C62] flex items-center justify-center p-6"><form onsubmit="redeemKey(event)" class="bg-white rounded-2xl p-6 w-full max-w-sm text-center space-y-3"><p class="text-xl font-extrabold text-[#082C62]">${lic.locked ? "Tài khoản đã bị khóa" : "Bản quyền đã hết hạn"}</p><p class="text-sm text-slate-500">Mã khách hàng ${TENANT}. Liên hệ nhà cung cấp${lic.locked ? "." : " hoặc nhập key gia hạn."}</p>${lic.locked ? "" : `<input name="key" required placeholder="HT-XXXX-XXXX-XXXX-XXXX" class="w-full px-3 py-2 border rounded-lg uppercase text-center" /><button class="w-full py-2 rounded-lg bg-[#0876C9] text-white font-bold">Gia hạn</button>`}</form></div>`);
+    document.body.insertAdjacentHTML("beforeend", `<div id="license-lock" class="fixed inset-0 z-[90] bg-[#082C62] flex items-center justify-center p-6"><form onsubmit="redeemKey(event)" class="bg-white rounded-2xl p-6 w-full max-w-sm text-center space-y-3"><p class="text-xl font-extrabold text-[#082C62]">${lic.locked ? "Tài khoản đã bị khóa" : "Bản quyền đã hết hạn"}</p><p class="text-sm text-slate-500">Mã khách hàng ${TENANT}. Liên hệ nhà cung cấp${lic.locked ? "." : " hoặc nhập key gia hạn."}</p>${lic.locked ? "" : `<input name="key" required placeholder="HT-XXXX-XXXX-XXXX-XXXX" class="w-full px-3 py-2 border rounded-lg uppercase text-center" /><button class="w-full py-2 rounded-lg bg-[#0876C9] text-white font-bold">Gia hạn</button>`}<button type="button" onclick="toggleSupport()" class="text-[#0876C9] text-sm font-bold">Chat với quản trị</button></form></div>`);
   }, (err) => console.error(err));
 }
 
@@ -6407,6 +6565,72 @@ window.redeemKey = async (e) => {
   }
 };
 
+// ---- Chat hỗ trợ với quản trị: support/{MÃ KH} ----
+function initSupportChat() {
+  if (!TENANT) return;
+  const bar = document.getElementById("tenant-bar");
+  bar?.classList.remove("hidden");
+  document.getElementById("tenant-code").textContent = TENANT;
+  document.body.insertAdjacentHTML("beforeend", `
+    <div id="support-panel" class="hidden fixed bottom-4 right-4 z-[95] w-[min(360px,calc(100vw-2rem))] h-[min(480px,calc(100vh-2rem))] bg-white rounded-2xl shadow-2xl border border-[#D4E2F0] flex-col overflow-hidden text-[#082C62]">
+      <div class="px-4 py-3 bg-[#082C62] text-white flex items-center justify-between border-b-4 border-[#F5A300]">
+        <b><i class="fa-solid fa-headset mr-2"></i>Hỗ trợ trực tuyến</b>
+        <button type="button" onclick="toggleSupport(false)" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="support-messages" class="flex-1 overflow-y-auto p-3 space-y-2 bg-[#F2F7FC] text-sm"></div>
+      <form onsubmit="sendSupport(event)" class="p-2 flex gap-2 border-t border-[#DCE8F3]">
+        <input name="text" autocomplete="off" maxlength="1000" required placeholder="Nhập nội dung cần hỗ trợ..." class="flex-1 min-w-0 px-3 py-2 border border-[#D4E2F0] rounded-lg text-sm" />
+        <button class="px-4 rounded-lg bg-[#0876C9] text-white" aria-label="Gửi"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </div>`);
+
+  onValue(dbRef(db, `support/${TENANT}/messages`), (snap) => {
+    const box = document.getElementById("support-messages");
+    const list = Object.values(snap.val() || {}).sort((a, b) => a.at - b.at);
+    box.innerHTML = list.map((m) => {
+      const mine = m.from === "customer";
+      return `<div class="flex ${mine ? "justify-end" : "justify-start"}"><div class="max-w-[80%] px-3 py-2 rounded-xl whitespace-pre-wrap break-words ${mine ? "bg-[#0876C9] text-white" : "bg-white border border-[#DCE8F3]"}">${escapeHtml(m.text)}<span class="block text-[10px] opacity-70 mt-1">${escapeHtml(mine ? m.name || "" : "Quản trị viên")} • ${fmtTime(m.at)}</span></div></div>`;
+    }).join("") || `<p class="text-center text-slate-500 mt-6">Hãy gửi nội dung cần hỗ trợ, quản trị viên sẽ trả lời tại đây.</p>`;
+    box.scrollTop = box.scrollHeight;
+  }, (err) => console.error(err));
+
+  onValue(dbRef(db, `support/${TENANT}/meta/unreadCustomer`), (snap) => {
+    const open = !document.getElementById("support-panel").classList.contains("hidden");
+    if (snap.val() && open) return update(dbRef(db, `support/${TENANT}/meta`), { unreadCustomer: false });
+    document.getElementById("support-dot").classList.toggle("hidden", !snap.val());
+  }, (err) => console.error(err));
+}
+
+window.toggleSupport = (show = true) => {
+  const panel = document.getElementById("support-panel");
+  if (!panel) return;
+  panel.classList.toggle("hidden", !show);
+  panel.classList.toggle("flex", show);
+  if (!show) return;
+  document.getElementById("support-dot").classList.add("hidden");
+  update(dbRef(db, `support/${TENANT}/meta`), { unreadCustomer: false }).catch((err) => console.error(err));
+  const box = document.getElementById("support-messages");
+  box.scrollTop = box.scrollHeight;
+  panel.querySelector("input").focus();
+};
+
+window.sendSupport = async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const text = form.elements.text.value.trim();
+  if (!text) return;
+  const at = Date.now();
+  form.reset();
+  try {
+    await push(dbRef(db, `support/${TENANT}/messages`), { from: "customer", name: state.currentUser?.name || "Khách hàng", text, at });
+    await update(dbRef(db, `support/${TENANT}/meta`), { hotelName: state.settings.hotelName || "", lastText: text.slice(0, 120), lastAt: at, unreadAdmin: true });
+  } catch (err) {
+    form.elements.text.value = text;
+    showToast("Chưa gửi được: " + err.message, "error");
+  }
+};
+
+initSupportChat();
 ensureIssueAlertBannerDom();
 const tenantInput = document.querySelector('input[name="tenant"]');
 if (tenantInput) tenantInput.value = TENANT;
