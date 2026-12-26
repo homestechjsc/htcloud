@@ -7,11 +7,14 @@
 <style>
   :root {
     --navy: #082C62;
-    --navy-dark: #051D42;
+    --navy-deep: #051B3E;
     --blue: #0876C9;
-    --blue-hover: #0661A6;
+    --blue-hover: #055EA3;
+    --sky: #38BDF8;
     --gold: #F5A300;
-    --border: #D4E2F0;
+    --surface: #FFFFFF;
+    --surface-soft: #F8FAFC;
+    --border: #DCE6F2;
     --text: #0F172A;
     --muted: #64748B;
     --ok: #047857;
@@ -25,90 +28,140 @@
     min-height: 100dvh;
     display: grid;
     place-items: center;
-    padding: 18px;
-    background: radial-gradient(circle at top right, #0E4B94 0%, var(--navy) 55%, var(--navy-dark) 100%);
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    color: var(--navy);
+    padding: 20px;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(56, 189, 248, 0.22), transparent 60%),
+      radial-gradient(700px 500px at 100% 100%, rgba(245, 163, 0, 0.16), transparent 60%),
+      linear-gradient(155deg, var(--navy) 0%, var(--navy-deep) 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
   }
-  main {
+  .shell {
     width: 100%;
-    max-width: 460px;
-    background: #fff;
-    border-radius: 22px;
-    padding: 28px 26px 24px;
-    border-top: 5px solid var(--gold);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1.06fr 0.94fr;
+    background: var(--surface);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 28px 70px rgba(2, 12, 32, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .brand {
+
+  /* Left Showcase */
+  .aside {
+    background: linear-gradient(170deg, #073168 0%, #05224B 62%, #031531 100%);
+    color: #fff;
+    padding: 34px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .aside::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), #FFC84D, var(--sky));
+  }
+  .brand-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .brand-mark {
+    display: block;
+    width: 158px;
+    height: auto;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+  }
+  .brand-wordmark {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+  .brand-wordmark span {
+    color: #38BDF8;
+    font-weight: 700;
+  }
+  .brand-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    color: #FBBF24;
+  }
+  .aside h2 { font-size: 22px; line-height: 1.28; margin: 24px 0 10px; font-weight: 800; }
+  .aside p { margin: 0; font-size: 14px; line-height: 1.6; color: #CBD5E1; }
+  .features { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+  .features li {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: 10px;
+    font-size: 13px;
+    color: #E2E8F0;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 10px 12px;
+    border-radius: 12px;
   }
-  .brand-tag {
-    display: inline-block;
+  .features b { color: #FCD34D; font-size: 14px; }
+  .aside-foot {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12px;
+    color: #94A3B8;
+  }
+
+  /* Right Form */
+  .panel {
+    padding: 34px 32px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
     font-size: 11px;
     font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: #92400E;
     background: #FEF3C7;
-    padding: 2px 8px;
+    padding: 4px 10px;
     border-radius: 999px;
-    margin-bottom: 4px;
   }
-  h1 { font-size: 20px; margin: 0; line-height: 1.2; }
-  .lead { font-size: 13px; color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+  h1 { font-size: 21px; margin: 10px 0 4px; color: var(--navy); font-weight: 800; }
+  .intro { font-size: 13px; color: var(--muted); margin: 0 0 18px; line-height: 1.5; }
 
-  /* Steps */
   .steps {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
   .step {
     font-size: 11px;
     font-weight: 700;
     text-align: center;
-    padding: 7px 6px;
+    padding: 8px 6px;
     border-radius: 10px;
-    background: #F1F5F9;
+    background: var(--surface-soft);
     color: var(--muted);
-    border: 1px solid #E2E8F0;
+    border: 1px solid var(--border);
   }
-  .step.active {
-    background: #EFF6FF;
-    color: var(--blue);
-    border-color: #93C5FD;
-  }
-  .step.done {
-    background: var(--ok-bg);
-    color: var(--ok);
-    border-color: #A7F3D0;
-  }
+  .step.active { background: #EFF6FF; color: var(--blue); border-color: #93C5FD; }
+  .step.done { background: var(--ok-bg); color: var(--ok); border-color: #A7F3D0; }
 
-  .perks {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .perk {
-    font-size: 12px;
-    font-weight: 600;
-    color: #334155;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 8px 10px;
-  }
-
-  label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: #334155;
-    margin-bottom: 12px;
-  }
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 13px; }
   .input-wrap { position: relative; margin-top: 5px; }
   input {
     width: 100%;
@@ -118,6 +171,7 @@
     font-size: 14px;
     color: var(--text);
     background: #fff;
+    transition: border-color .15s, box-shadow .15s;
   }
   input:focus {
     outline: none;
@@ -129,17 +183,28 @@
     right: 8px;
     top: 50%;
     transform: translateY(-50%);
-    width: auto;
-    margin: 0;
-    padding: 4px 8px;
-    font-size: 11px;
+    border: 0;
     background: #F1F5F9;
     color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
     border-radius: 7px;
+    cursor: pointer;
   }
-  button {
+  .mail-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .submit-btn {
     width: 100%;
-    padding: 12px 14px;
+    padding: 12px 16px;
     border: 0;
     border-radius: 11px;
     background: var(--blue);
@@ -150,19 +215,12 @@
     margin-top: 4px;
     transition: background .15s, opacity .15s;
   }
-  button:hover { background: var(--blue-hover); }
-  button:disabled { opacity: .6; cursor: not-allowed; }
-  .btn-secondary {
-    background: #F1F5F9;
-    color: var(--navy);
-    border: 1px solid #CBD5E1;
-    margin-top: 8px;
-  }
-  .btn-secondary:hover { background: #E2E8F0; }
+  .submit-btn:hover { background: var(--blue-hover); }
+  .submit-btn:disabled { opacity: .6; cursor: not-allowed; }
 
   .box {
     margin-top: 14px;
-    padding: 13px 14px;
+    padding: 12px 14px;
     border-radius: 12px;
     font-size: 13px;
     font-weight: 600;
@@ -177,7 +235,7 @@
     margin-top: 12px;
     padding: 14px;
     border-radius: 14px;
-    background: #F8FAFC;
+    background: var(--surface-soft);
     border: 1px solid var(--border);
   }
   .code-row {
@@ -185,7 +243,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin: 6px 0 10px;
+    margin: 6px 0 12px;
     padding: 10px 12px;
     background: #fff;
     border: 1px dashed var(--blue);
@@ -195,7 +253,16 @@
     font-weight: 800;
     color: var(--navy);
   }
-  .copy-btn { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; }
+  .copy-btn {
+    border: 0;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
   .open-link {
     display: block;
     text-align: center;
@@ -207,101 +274,148 @@
     font-weight: 700;
     font-size: 14px;
   }
-  .open-link:hover { background: var(--navy-dark); }
-
-  footer {
+  .open-link:hover { background: var(--navy-deep); }
+  .panel-foot {
     margin-top: 18px;
-    padding-top: 12px;
-    border-top: 1px solid #E2E8F0;
-    text-align: center;
     font-size: 11px;
     color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 820px) {
+    body { padding: 12px; }
+    .shell { grid-template-columns: 1fr; border-radius: 20px; }
+    .aside { padding: 26px 22px; }
+    .brand-mark { width: 132px; }
+    .brand-wordmark { font-size: 32px; }
+    .aside h2 { font-size: 20px; margin-top: 18px; }
+    .features { grid-template-columns: 1fr; }
+    .panel { padding: 24px 22px; }
   }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="hc-sky" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#082C62"/>
-      <stop offset="1" stop-color="#08AEEA"/>
-    </linearGradient>
-    <linearGradient id="hc-gold" x1="0" x2="1">
-      <stop offset="0" stop-color="#E58E00"/>
-      <stop offset="1" stop-color="#FFC233"/>
-    </linearGradient>
-  </defs>
-  <symbol id="hc-mark" viewBox="0 0 120 88">
-    <path d="M27 66C13 66 5 57 5 46c0-11 9-19 20-19C28 13 41 4 57 4c17 0 30 10 34 25 14 0 24 9 24 21 0 13-11 22-28 23" fill="none" style="stroke:var(--sky,url(#hc-sky))" stroke-width="8" stroke-linecap="round"/>
-    <path d="M32 66V42l11-7v28zM46 63V28l14-9v41zM63 60V19l16 9v33zM82 61V37l11 7v19z" style="fill:var(--sky,url(#hc-sky))"/>
-    <path d="M66 32h4v5h-4zm6 2h4v5h-4zm-6 8h4v5h-4zm6 1h4v5h-4z" fill="#FFC233"/>
-    <path d="M8 80c22 3 34-11 58-14 17-2 30 0 46-9-12 17-29 14-47 18-20 5-34 14-57 5z" fill="url(#hc-gold)"/>
-  </symbol>
-</svg>
-
-<main>
-  <div class="brand">
-    <svg width="72" height="53" viewBox="0 0 120 88" aria-hidden="true"><use href="#hc-mark"/></svg>
+<div class="shell">
+  <aside class="aside">
     <div>
-      <span class="brand-tag">Dùng thử 14 ngày</span>
-      <h1>Đăng ký HTCloud Hotel</h1>
-    </div>
-  </div>
-  <p class="lead" id="intro">Khởi tạo nhanh tài khoản quản trị và mã khách hàng. Liên kết kích hoạt sẽ được gửi qua email.</p>
-
-  <div class="steps" aria-label="Tiến trình đăng ký">
-    <div class="step active" id="st1">1. Đăng ký</div>
-    <div class="step" id="st2">2. Xác nhận mail</div>
-    <div class="step" id="st3">3. Kích hoạt</div>
-  </div>
-
-  <form id="signup">
-    <div class="perks">
-      <div class="perk">✓ Đầy đủ phân hệ PMS</div>
-      <div class="perk">✓ Dữ liệu Realtime Cloud</div>
-    </div>
-    <label>Tên khách sạn
-      <div class="input-wrap"><input name="hotelName" required maxlength="80" placeholder="VD: Khách sạn Đà Lạt Xanh" /></div>
-    </label>
-    <label>Email quản trị
-      <div class="input-wrap"><input name="email" type="email" required autocomplete="email" placeholder="quanly@khachsan.vn" /></div>
-    </label>
-    <button type="submit">Gửi email kích hoạt</button>
-  </form>
-
-  <form id="activate" hidden>
-    <label>Email đã đăng ký
-      <div class="input-wrap"><input name="email" type="email" required autocomplete="username" /></div>
-    </label>
-    <label>Tạo mật khẩu (từ 8 ký tự)
-      <div class="input-wrap">
-        <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
-        <button type="button" class="toggle-pw" data-target="password">Hiện</button>
+      <div class="brand-lockup" aria-label="HTCloud Hotel">
+        <svg class="brand-mark" viewBox="0 0 180 116" aria-hidden="true">
+          <defs>
+            <linearGradient id="cloudGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#AEE7FF"/>
+              <stop offset="100%" stop-color="#E5F7FF"/>
+            </linearGradient>
+            <linearGradient id="bldgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E8F8FF"/>
+              <stop offset="100%" stop-color="#69C6F5"/>
+            </linearGradient>
+            <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#F59E0B"/>
+              <stop offset="100%" stop-color="#FBBF24"/>
+            </linearGradient>
+          </defs>
+          <!-- Đám mây -->
+          <path
+            d="M36 86C18 86 7 74 7 59c0-14 10-25 24-26C35 16 50 5 69 5c21 0 38 13 43 32 18 1 31 12 31 27 0 14-11 24-26 26"
+            fill="none"
+            stroke="url(#cloudGrad)"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <!-- Tòa nhà -->
+          <path d="M40 84V50l18-10v44z" fill="url(#bldgGrad)"/>
+          <path d="M62 84V34l22-14v64z" fill="#DDF3FF"/>
+          <path d="M88 84V23l24 13v48z" fill="url(#bldgGrad)"/>
+          <path d="M116 84V53l16 9v22z" fill="#88D2F8"/>
+          <!-- Cửa sổ vàng -->
+          <rect x="95" y="38" width="6" height="8" rx="1" fill="#FBBF24"/>
+          <rect x="104" y="42" width="6" height="8" rx="1" fill="#FBBF24"/>
+          <rect x="95" y="52" width="6" height="8" rx="1" fill="#FBBF24"/>
+          <rect x="104" y="56" width="6" height="8" rx="1" fill="#FBBF24"/>
+          <!-- Dải sóng vàng -->
+          <path
+            d="M14 103c28 3 47-12 79-18 23-4 42-4 64-15-17 20-38 20-62 26-26 6-46 19-78 9z"
+            fill="url(#waveGrad)"
+          />
+        </svg>
+        <div class="brand-wordmark">HT<span>Cloud</span></div>
+        <div class="brand-sub">HOTEL</div>
       </div>
-    </label>
-    <label>Nhập lại mật khẩu
-      <div class="input-wrap">
-        <input name="confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
-        <button type="button" class="toggle-pw" data-target="confirm">Hiện</button>
-      </div>
-    </label>
-    <button type="submit">Kích hoạt tài khoản</button>
-  </form>
-
-  <div id="msg" class="box" role="status" hidden></div>
-
-  <div id="resultBox" class="result-card" hidden>
-    <div style="font-size:12px;font-weight:700;color:var(--muted)">Mã khách hàng của bạn</div>
-    <div class="code-row">
-      <span id="khCode">KH------</span>
-      <button type="button" class="copy-btn" id="copyCodeBtn">Sao chép</button>
+      <h2>Vận hành khách sạn gọn nhẹ, đồng bộ realtime</h2>
+      <p>Khởi tạo tài khoản dùng thử 14 ngày với đầy đủ phân hệ buồng phòng, đặt chỗ, tồn kho, thu chi và báo cáo.</p>
+      <ul class="features">
+        <li><b>✓</b><span>Quản lý phòng, buồng dọn &amp; khách lưu trú</span></li>
+        <li><b>✓</b><span>Hóa đơn, tồn kho, dòng tiền &amp; xuất CSV</span></li>
+        <li><b>✓</b><span>Phân quyền nhân sự &amp; hỗ trợ kỹ thuật trực tiếp</span></li>
+      </ul>
     </div>
-    <a id="openAppLink" class="open-link" href="index.html">Mở phần mềm HTCloud Hotel →</a>
-  </div>
+    <div class="aside-foot">
+      Thuộc sở hữu của HOMESTECH JSC (Mr Bảo) • Hotline: 0972023222
+    </div>
+  </aside>
 
-  <footer>HOMESTECH JSC (Mr Bảo) • Hỗ trợ: 0906.255.788</footer>
-</main>
+  <main class="panel">
+    <span class="eyebrow">Dùng thử 14 ngày</span>
+    <h1>Đăng ký bản quyền</h1>
+    <p class="intro" id="intro">Nhập tên khách sạn và email để nhận liên kết kích hoạt tài khoản quản trị.</p>
+
+    <div class="steps" aria-label="Tiến trình đăng ký">
+      <div class="step active" id="st1">1. Đăng ký</div>
+      <div class="step" id="st2">2. Xác nhận mail</div>
+      <div class="step" id="st3">3. Hoàn tất</div>
+    </div>
+
+    <form id="signup">
+      <label>Tên khách sạn
+        <div class="input-wrap">
+          <input name="hotelName" required maxlength="80" placeholder="VD: Khách sạn Đà Lạt Xanh" />
+        </div>
+      </label>
+      <label>Email quản trị
+        <div class="input-wrap">
+          <input name="email" type="email" required autocomplete="email" placeholder="quanly@khachsan.vn" />
+        </div>
+      </label>
+      <button type="submit" class="submit-btn">Gửi email kích hoạt</button>
+    </form>
+
+    <form id="activate" hidden>
+      <div id="emailInfo" class="mail-badge" hidden></div>
+      <label id="emailField">Email đã đăng ký
+        <div class="input-wrap">
+          <input name="email" type="email" autocomplete="username" />
+        </div>
+      </label>
+      <label>Tạo mật khẩu (từ 8 ký tự)
+        <div class="input-wrap">
+          <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+          <button type="button" class="toggle-pw" data-target="password">Hiện</button>
+        </div>
+      </label>
+      <label>Nhập lại mật khẩu
+        <div class="input-wrap">
+          <input name="confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+          <button type="button" class="toggle-pw" data-target="confirm">Hiện</button>
+        </div>
+      </label>
+      <button type="submit" class="submit-btn">Kích hoạt tài khoản</button>
+    </form>
+
+    <div id="msg" class="box" role="status" hidden></div>
+
+    <div id="resultBox" class="result-card" hidden>
+      <div style="font-size:12px;font-weight:700;color:var(--muted)">Mã khách hàng (Tenant ID)</div>
+      <div class="code-row">
+        <span id="khCode">KH------</span>
+        <button type="button" class="copy-btn" id="copyCodeBtn">Sao chép</button>
+      </div>
+      <a id="openAppLink" class="open-link" href="index.html">Mở phần mềm HTCloud Hotel →</a>
+    </div>
+
+    <div class="panel-foot">Đăng nhập bằng email và mật khẩu vừa tạo sau khi kích hoạt.</div>
+  </main>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -325,25 +439,13 @@ auth.languageCode = "vi";
 const db = getDatabase(app);
 
 const $ = (id) => document.getElementById(id);
-const setStep = (activeNum) => {
-  [1, 2, 3].forEach((n) => {
-    const el = $(`st${n}`);
-    el.classList.remove("active", "done");
-    if (n < activeNum) el.classList.add("done");
-    else if (n === activeNum) el.classList.add("active");
-  });
-};
-
-const friendlyError = (err) => {
-  const map = {
-    "auth/invalid-email": "Địa chỉ email không hợp lệ.",
-    "auth/too-many-requests": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
-    "auth/expired-action-code": "Liên kết kích hoạt đã hết hạn. Vui lòng gửi lại email mới.",
-    "auth/invalid-action-code": "Liên kết kích hoạt không hợp lệ hoặc đã được sử dụng.",
-    "auth/weak-password": "Mật khẩu quá yếu, vui lòng dùng tối thiểu 8 ký tự.",
-    "auth/network-request-failed": "Lỗi kết nối mạng, vui lòng kiểm tra internet."
-  };
-  return map[err?.code] || err?.message || "Đã xảy ra lỗi.";
+const setStep = (state) => {
+  const s1 = $("st1"), s2 = $("st2"), s3 = $("st3");
+  [s1, s2, s3].forEach((el) => el.classList.remove("active", "done"));
+  if (state === "signup") s1.classList.add("active");
+  if (state === "sent") { s1.classList.add("done"); s2.classList.add("active"); }
+  if (state === "activate") { s1.classList.add("done"); s2.classList.add("done"); s3.classList.add("active"); }
+  if (state === "done") { s1.classList.add("done"); s2.classList.add("done"); s3.classList.add("done"); }
 };
 
 const say = (text, ok = true) => {
@@ -359,7 +461,7 @@ const onSubmit = (id, task) => {
     const button = e.submitter;
     if (button) button.disabled = true;
     try { await task(Object.fromEntries(new FormData(e.target))); }
-    catch (err) { say(friendlyError(err), false); }
+    catch (err) { say(err.message, false); }
     finally { if (button) button.disabled = false; }
   };
 };
@@ -373,62 +475,86 @@ document.querySelectorAll(".toggle-pw").forEach((btn) => {
   };
 });
 
-const getContinueBaseUrl = () => {
-  if (location.hostname === "homestechjsc.github.io") {
-    return "https://homestechjsc.github.io/htcloud/register.html";
-  }
-  return location.href.split("?")[0];
+const params = new URLSearchParams(location.search);
+const savedHotels = JSON.parse(localStorage.getItem("pms_register_hotels") || "{}");
+let activeEmail = (params.get("email") || localStorage.getItem("pms_register_email") || "").trim().toLowerCase();
+let user = null;
+
+const getContinueUrl = () => {
+  const base = location.hostname === "homestechjsc.github.io"
+    ? "https://homestechjsc.github.io/htcloud/dangky.html"
+    : location.href.split("?")[0];
+  return new URL(base);
 };
 
-const params = new URLSearchParams(location.search);
-const savedEmail = (localStorage.getItem("pms_register_email") || "").toLowerCase();
-const savedHotels = JSON.parse(localStorage.getItem("pms_register_hotels") || "{}");
+async function verifyLinkEmail(emailToUse) {
+  if (user && user.email?.toLowerCase() === emailToUse) return user;
+  const cred = await signInWithEmailLink(auth, emailToUse, location.href);
+  user = cred.user;
+  localStorage.setItem("pms_register_email", emailToUse);
+  return user;
+}
 
 if (isSignInWithEmailLink(auth, location.href)) {
   $("signup").hidden = true;
   $("activate").hidden = false;
-  setStep(3);
-  const hotelLabel = params.get("hotel") || savedHotels[savedEmail] || "khách sạn của bạn";
-  $("intro").textContent = `Tạo mật khẩu để kích hoạt tài khoản cho ${hotelLabel}.`;
-  $("activate").elements.email.value = savedEmail;
+  setStep("activate");
+  const hotelLabel = params.get("hotel") || savedHotels[activeEmail] || "khách sạn của bạn";
+  $("intro").textContent = `Tạo mật khẩu để hoàn tất kích hoạt cho ${hotelLabel}.`;
+
+  if (activeEmail) {
+    $("activate").elements.email.value = activeEmail;
+    $("activate").elements.email.required = false;
+    $("emailField").hidden = true;
+    $("emailInfo").hidden = false;
+    $("emailInfo").textContent = `Email đã xác thực: ${activeEmail}`;
+
+    verifyLinkEmail(activeEmail).catch((err) => {
+      $("emailField").hidden = false;
+      $("activate").elements.email.required = true;
+      say(err.message, false);
+    });
+  } else {
+    $("activate").elements.email.required = true;
+  }
 }
 
 onSubmit("signup", async ({ hotelName, email }) => {
   const cleanHotel = hotelName.trim();
   const cleanEmail = email.trim().toLowerCase();
-  const url = new URL(getContinueBaseUrl());
+  const url = getContinueUrl();
   url.searchParams.set("hotel", cleanHotel);
+  url.searchParams.set("email", cleanEmail);
 
   await sendSignInLinkToEmail(auth, cleanEmail, { url: url.href, handleCodeInApp: true });
   localStorage.setItem("pms_register_email", cleanEmail);
   savedHotels[cleanEmail] = cleanHotel;
   localStorage.setItem("pms_register_hotels", JSON.stringify(savedHotels));
-
-  setStep(2);
-  say(`Đã gửi liên kết kích hoạt đến ${cleanEmail}.\nMở hộp thư (kiểm tra cả mục Spam/Quảng cáo) và bấm liên kết để tạo mật khẩu.`, true);
+  setStep("sent");
+  say(`Đã gửi liên kết đến ${cleanEmail}. Mở email (xem cả mục Spam) và bấm liên kết để tạo mật khẩu.`, true);
 });
 
-let user = null;
 onSubmit("activate", async ({ email, password, confirm }) => {
   if (password !== confirm) return say("Hai mật khẩu không khớp.", false);
-  const cleanEmail = email.trim().toLowerCase();
+  const cleanEmail = (activeEmail || email || "").trim().toLowerCase();
+  if (!cleanEmail) return say("Vui lòng nhập email đã đăng ký.", false);
 
-  user ||= (await signInWithEmailLink(auth, cleanEmail, location.href)).user;
-  await updatePassword(user, password);
-  await user.getIdToken(true);
+  const currentUser = await verifyLinkEmail(cleanEmail);
+  await updatePassword(currentUser, password);
+  await currentUser.getIdToken(true);
 
-  let code = (await get(ref(db, `licenseOwners/${user.uid}`))).val();
+  let code = (await get(ref(db, `licenseOwners/${currentUser.uid}`))).val();
   if (!code) {
     const pick = () => "KH" + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
     do { code = pick(); } while ((await get(ref(db, `licenses/${code}`))).exists());
     const hotelName = (params.get("hotel") || savedHotels[cleanEmail] || "Khách sạn").slice(0, 80);
     const now = Date.now();
     await update(ref(db), {
-      [`licenses/${code}`]: { uid: user.uid, email: cleanEmail, hotelName, plan: "trial", createdAt: now, expiresAt: now + 14 * 86400000 },
-      [`licenseOwners/${user.uid}`]: code,
+      [`licenses/${code}`]: { uid: currentUser.uid, email: cleanEmail, hotelName, plan: "trial", createdAt: now, expiresAt: now + 14 * 86400000 },
+      [`licenseOwners/${currentUser.uid}`]: code,
       [`tenants/${code}/pms/settings/hotelName`]: hotelName,
-      [`tenants/${code}/pms/staff/${user.uid}`]: {
-        uid: user.uid,
+      [`tenants/${code}/pms/staff/${currentUser.uid}`]: {
+        uid: currentUser.uid,
         name: "Quản trị viên",
         username: cleanEmail,
         role: "admin",
@@ -438,19 +564,17 @@ onSubmit("activate", async ({ email, password, confirm }) => {
       }
     });
   }
-
   await signOut(auth);
   $("activate").hidden = true;
-  setStep(4);
-  say("Kích hoạt bản quyền dùng thử 14 ngày thành công! Đăng nhập bằng email và mật khẩu vừa tạo.", true);
+  setStep("done");
+  say("Kích hoạt bản quyền dùng thử 14 ngày thành công!", true);
   $("khCode").textContent = code;
   $("openAppLink").href = `index.html?kh=${encodeURIComponent(code)}`;
   $("resultBox").hidden = false;
 });
 
 $("copyCodeBtn").onclick = async () => {
-  const code = $("khCode").textContent;
-  await navigator.clipboard.writeText(code);
+  await navigator.clipboard.writeText($("khCode").textContent);
   $("copyCodeBtn").textContent = "Đã chép";
   setTimeout(() => { $("copyCodeBtn").textContent = "Sao chép"; }, 1800);
 };
