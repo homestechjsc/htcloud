@@ -40,7 +40,7 @@
     width: 100%;
     max-width: 960px;
     display: grid;
-    grid-template-columns: 1.06fr 0.94fr;
+    grid-template-columns: 1.04fr 0.96fr;
     background: var(--surface);
     border-radius: 24px;
     overflow: hidden;
@@ -84,10 +84,7 @@
     letter-spacing: -0.02em;
     color: #FFFFFF;
   }
-  .brand-wordmark span {
-    color: #38BDF8;
-    font-weight: 700;
-  }
+  .brand-wordmark span { color: #38BDF8; font-weight: 700; }
   .brand-sub {
     margin-top: 2px;
     font-size: 13px;
@@ -120,7 +117,7 @@
 
   /* Right Form */
   .panel {
-    padding: 34px 32px 28px;
+    padding: 32px 32px 26px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -142,30 +139,16 @@
   h1 { font-size: 21px; margin: 10px 0 4px; color: var(--navy); font-weight: 800; }
   .intro { font-size: 13px; color: var(--muted); margin: 0 0 18px; line-height: 1.5; }
 
-  .steps {
+  .row-2 {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 20px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
-  .step {
-    font-size: 11px;
-    font-weight: 700;
-    text-align: center;
-    padding: 8px 6px;
-    border-radius: 10px;
-    background: var(--surface-soft);
-    color: var(--muted);
-    border: 1px solid var(--border);
-  }
-  .step.active { background: #EFF6FF; color: var(--blue); border-color: #93C5FD; }
-  .step.done { background: var(--ok-bg); color: var(--ok); border-color: #A7F3D0; }
-
-  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 13px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 12px; }
   .input-wrap { position: relative; margin-top: 5px; }
   input {
     width: 100%;
-    padding: 11px 13px;
+    padding: 10px 13px;
     border: 1px solid var(--border);
     border-radius: 11px;
     font-size: 14px;
@@ -180,7 +163,7 @@
   }
   .toggle-pw {
     position: absolute;
-    right: 8px;
+    right: 7px;
     top: 50%;
     transform: translateY(-50%);
     border: 0;
@@ -188,19 +171,9 @@
     color: var(--navy);
     font-size: 11px;
     font-weight: 700;
-    padding: 5px 9px;
+    padding: 5px 8px;
     border-radius: 7px;
     cursor: pointer;
-  }
-  .mail-badge {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--navy);
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    border-radius: 11px;
-    padding: 10px 12px;
-    margin-bottom: 14px;
   }
   .submit-btn {
     width: 100%;
@@ -276,7 +249,7 @@
   }
   .open-link:hover { background: var(--navy-deep); }
   .panel-foot {
-    margin-top: 18px;
+    margin-top: 16px;
     font-size: 11px;
     color: var(--muted);
     text-align: center;
@@ -291,6 +264,7 @@
     .aside h2 { font-size: 20px; margin-top: 18px; }
     .features { grid-template-columns: 1fr; }
     .panel { padding: 24px 22px; }
+    .row-2 { grid-template-columns: 1fr; gap: 0; }
   }
   [hidden] { display: none !important; }
 </style>
@@ -315,7 +289,6 @@
               <stop offset="100%" stop-color="#FBBF24"/>
             </linearGradient>
           </defs>
-          <!-- Đám mây -->
           <path
             d="M36 86C18 86 7 74 7 59c0-14 10-25 24-26C35 16 50 5 69 5c21 0 38 13 43 32 18 1 31 12 31 27 0 14-11 24-26 26"
             fill="none"
@@ -323,17 +296,14 @@
             stroke-width="11"
             stroke-linecap="round"
           />
-          <!-- Tòa nhà -->
           <path d="M40 84V50l18-10v44z" fill="url(#bldgGrad)"/>
           <path d="M62 84V34l22-14v64z" fill="#DDF3FF"/>
           <path d="M88 84V23l24 13v48z" fill="url(#bldgGrad)"/>
           <path d="M116 84V53l16 9v22z" fill="#88D2F8"/>
-          <!-- Cửa sổ vàng -->
           <rect x="95" y="38" width="6" height="8" rx="1" fill="#FBBF24"/>
           <rect x="104" y="42" width="6" height="8" rx="1" fill="#FBBF24"/>
           <rect x="95" y="52" width="6" height="8" rx="1" fill="#FBBF24"/>
           <rect x="104" y="56" width="6" height="8" rx="1" fill="#FBBF24"/>
-          <!-- Dải sóng vàng -->
           <path
             d="M14 103c28 3 47-12 79-18 23-4 42-4 64-15-17 20-38 20-62 26-26 6-46 19-78 9z"
             fill="url(#waveGrad)"
@@ -357,14 +327,8 @@
 
   <main class="panel">
     <span class="eyebrow">Dùng thử 14 ngày</span>
-    <h1>Đăng ký bản quyền</h1>
-    <p class="intro" id="intro">Nhập tên khách sạn và email để nhận liên kết kích hoạt tài khoản quản trị.</p>
-
-    <div class="steps" aria-label="Tiến trình đăng ký">
-      <div class="step active" id="st1">1. Đăng ký</div>
-      <div class="step" id="st2">2. Xác nhận mail</div>
-      <div class="step" id="st3">3. Hoàn tất</div>
-    </div>
+    <h1>Đăng ký tài khoản</h1>
+    <p class="intro">Tạo tài khoản quản trị và vào sử dụng ngay lập tức, không cần chờ xác nhận email.</p>
 
     <form id="signup">
       <label>Tên khách sạn
@@ -372,34 +336,31 @@
           <input name="hotelName" required maxlength="80" placeholder="VD: Khách sạn Đà Lạt Xanh" />
         </div>
       </label>
-      <label>Email quản trị
+      <label>Số điện thoại liên hệ
+        <div class="input-wrap">
+          <input name="phone" type="tel" required pattern="0[0-9]{9,10}" title="Nhập số điện thoại hợp lệ (10–11 số, bắt đầu bằng 0)" placeholder="09xxxxxxxx" />
+        </div>
+      </label>
+      <label>Email quản trị (dùng đăng nhập)
         <div class="input-wrap">
           <input name="email" type="email" required autocomplete="email" placeholder="quanly@khachsan.vn" />
         </div>
       </label>
-      <button type="submit" class="submit-btn">Gửi email kích hoạt</button>
-    </form>
-
-    <form id="activate" hidden>
-      <div id="emailInfo" class="mail-badge" hidden></div>
-      <label id="emailField">Email đã đăng ký
-        <div class="input-wrap">
-          <input name="email" type="email" autocomplete="username" />
-        </div>
-      </label>
-      <label>Tạo mật khẩu (từ 8 ký tự)
-        <div class="input-wrap">
-          <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
-          <button type="button" class="toggle-pw" data-target="password">Hiện</button>
-        </div>
-      </label>
-      <label>Nhập lại mật khẩu
-        <div class="input-wrap">
-          <input name="confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
-          <button type="button" class="toggle-pw" data-target="confirm">Hiện</button>
-        </div>
-      </label>
-      <button type="submit" class="submit-btn">Kích hoạt tài khoản</button>
+      <div class="row-2">
+        <label>Mật khẩu (từ 8 ký tự)
+          <div class="input-wrap">
+            <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+            <button type="button" class="toggle-pw" data-target="password">Hiện</button>
+          </div>
+        </label>
+        <label>Nhập lại mật khẩu
+          <div class="input-wrap">
+            <input name="confirm" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+            <button type="button" class="toggle-pw" data-target="confirm">Hiện</button>
+          </div>
+        </label>
+      </div>
+      <button type="submit" class="submit-btn">Tạo tài khoản &amp; dùng thử ngay</button>
     </form>
 
     <div id="msg" class="box" role="status" hidden></div>
@@ -413,13 +374,13 @@
       <a id="openAppLink" class="open-link" href="index.html">Mở phần mềm HTCloud Hotel →</a>
     </div>
 
-    <div class="panel-foot">Đăng nhập bằng email và mật khẩu vừa tạo sau khi kích hoạt.</div>
+    <div class="panel-foot">Hỗ trợ kỹ thuật &amp; gia hạn bản quyền: HOMESTECH JSC • 0972023222</div>
   </main>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
@@ -433,19 +394,26 @@ const firebaseConfig = {
   measurementId: "G-LL0SSHTHP0"
 };
 
+// Tùy chọn: điền BOT_TOKEN và CHAT_ID nếu muốn nhận thông báo Telegram khi có khách đăng ký mới
+const TELEGRAM_BOT_TOKEN = "";
+const TELEGRAM_CHAT_ID = "";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 auth.languageCode = "vi";
 const db = getDatabase(app);
 
 const $ = (id) => document.getElementById(id);
-const setStep = (state) => {
-  const s1 = $("st1"), s2 = $("st2"), s3 = $("st3");
-  [s1, s2, s3].forEach((el) => el.classList.remove("active", "done"));
-  if (state === "signup") s1.classList.add("active");
-  if (state === "sent") { s1.classList.add("done"); s2.classList.add("active"); }
-  if (state === "activate") { s1.classList.add("done"); s2.classList.add("done"); s3.classList.add("active"); }
-  if (state === "done") { s1.classList.add("done"); s2.classList.add("done"); s3.classList.add("done"); }
+
+const friendlyError = (err) => {
+  const map = {
+    "auth/email-already-in-use": "Email này đã được đăng ký. Vui lòng dùng email khác hoặc đăng nhập.",
+    "auth/invalid-email": "Địa chỉ email không hợp lệ.",
+    "auth/weak-password": "Mật khẩu quá yếu, vui lòng dùng tối thiểu 8 ký tự.",
+    "auth/too-many-requests": "Thao tác quá nhanh, vui lòng thử lại sau ít phút.",
+    "auth/network-request-failed": "Lỗi kết nối mạng, vui lòng kiểm tra internet."
+  };
+  return map[err?.code] || err?.message || "Đã xảy ra lỗi.";
 };
 
 const say = (text, ok = true) => {
@@ -455,123 +423,89 @@ const say = (text, ok = true) => {
   el.className = `box ${ok ? "ok" : "err"}`;
 };
 
-const onSubmit = (id, task) => {
-  $(id).onsubmit = async (e) => {
-    e.preventDefault();
-    const button = e.submitter;
-    if (button) button.disabled = true;
-    try { await task(Object.fromEntries(new FormData(e.target))); }
-    catch (err) { say(err.message, false); }
-    finally { if (button) button.disabled = false; }
-  };
-};
+async function notifyTelegram({ code, hotelName, phone, email }) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  const text = `🏨 *Khách đăng ký HTCloud Hotel mới*\n• Mã KH: \`${code}\`\n• Khách sạn: ${hotelName}\n• SĐT: ${phone}\n• Email: ${email}\n• Gói: Dùng thử 14 ngày`;
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: "Markdown" })
+    });
+  } catch { /* Không chặn luồng đăng ký nếu gửi Telegram lỗi */ }
+}
 
 document.querySelectorAll(".toggle-pw").forEach((btn) => {
   btn.onclick = () => {
-    const input = $("activate").elements[btn.dataset.target];
+    const input = $("signup").elements[btn.dataset.target];
     const show = input.type === "password";
     input.type = show ? "text" : "password";
     btn.textContent = show ? "Ẩn" : "Hiện";
   };
 });
 
-const params = new URLSearchParams(location.search);
-const savedHotels = JSON.parse(localStorage.getItem("pms_register_hotels") || "{}");
-let activeEmail = (params.get("email") || localStorage.getItem("pms_register_email") || "").trim().toLowerCase();
-let user = null;
+$("signup").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = e.submitter;
+  const { hotelName, phone, email, password, confirm } = Object.fromEntries(new FormData(e.target));
+  const cleanHotel = (hotelName || "").trim().slice(0, 80);
+  const cleanPhone = (phone || "").replace(/\s+/g, "");
+  const cleanEmail = (email || "").trim().toLowerCase();
 
-const getContinueUrl = () => {
-  const base = location.hostname === "homestechjsc.github.io"
-    ? "https://homestechjsc.github.io/htcloud/dangky.html"
-    : location.href.split("?")[0];
-  return new URL(base);
-};
-
-async function verifyLinkEmail(emailToUse) {
-  if (user && user.email?.toLowerCase() === emailToUse) return user;
-  const cred = await signInWithEmailLink(auth, emailToUse, location.href);
-  user = cred.user;
-  localStorage.setItem("pms_register_email", emailToUse);
-  return user;
-}
-
-if (isSignInWithEmailLink(auth, location.href)) {
-  $("signup").hidden = true;
-  $("activate").hidden = false;
-  setStep("activate");
-  const hotelLabel = params.get("hotel") || savedHotels[activeEmail] || "khách sạn của bạn";
-  $("intro").textContent = `Tạo mật khẩu để hoàn tất kích hoạt cho ${hotelLabel}.`;
-
-  if (activeEmail) {
-    $("activate").elements.email.value = activeEmail;
-    $("activate").elements.email.required = false;
-    $("emailField").hidden = true;
-    $("emailInfo").hidden = false;
-    $("emailInfo").textContent = `Email đã xác thực: ${activeEmail}`;
-
-    verifyLinkEmail(activeEmail).catch((err) => {
-      $("emailField").hidden = false;
-      $("activate").elements.email.required = true;
-      say(err.message, false);
-    });
-  } else {
-    $("activate").elements.email.required = true;
-  }
-}
-
-onSubmit("signup", async ({ hotelName, email }) => {
-  const cleanHotel = hotelName.trim();
-  const cleanEmail = email.trim().toLowerCase();
-  const url = getContinueUrl();
-  url.searchParams.set("hotel", cleanHotel);
-  url.searchParams.set("email", cleanEmail);
-
-  await sendSignInLinkToEmail(auth, cleanEmail, { url: url.href, handleCodeInApp: true });
-  localStorage.setItem("pms_register_email", cleanEmail);
-  savedHotels[cleanEmail] = cleanHotel;
-  localStorage.setItem("pms_register_hotels", JSON.stringify(savedHotels));
-  setStep("sent");
-  say(`Đã gửi liên kết đến ${cleanEmail}. Mở email (xem cả mục Spam) và bấm liên kết để tạo mật khẩu.`, true);
-});
-
-onSubmit("activate", async ({ email, password, confirm }) => {
   if (password !== confirm) return say("Hai mật khẩu không khớp.", false);
-  const cleanEmail = (activeEmail || email || "").trim().toLowerCase();
-  if (!cleanEmail) return say("Vui lòng nhập email đã đăng ký.", false);
+  if (password.length < 8) return say("Mật khẩu phải từ 8 ký tự trở lên.", false);
 
-  const currentUser = await verifyLinkEmail(cleanEmail);
-  await updatePassword(currentUser, password);
-  await currentUser.getIdToken(true);
+  btn.disabled = true;
+  try {
+    const { user } = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    await user.getIdToken(true);
 
-  let code = (await get(ref(db, `licenseOwners/${currentUser.uid}`))).val();
-  if (!code) {
-    const pick = () => "KH" + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
-    do { code = pick(); } while ((await get(ref(db, `licenses/${code}`))).exists());
-    const hotelName = (params.get("hotel") || savedHotels[cleanEmail] || "Khách sạn").slice(0, 80);
-    const now = Date.now();
-    await update(ref(db), {
-      [`licenses/${code}`]: { uid: currentUser.uid, email: cleanEmail, hotelName, plan: "trial", createdAt: now, expiresAt: now + 14 * 86400000 },
-      [`licenseOwners/${currentUser.uid}`]: code,
-      [`tenants/${code}/pms/settings/hotelName`]: hotelName,
-      [`tenants/${code}/pms/staff/${currentUser.uid}`]: {
-        uid: currentUser.uid,
-        name: "Quản trị viên",
-        username: cleanEmail,
-        role: "admin",
-        active: true,
-        permissions: ["dashboard", "rooms", "bookings", "housekeeping", "guests", "services", "inventory", "cashflow", "reports", "settings", "staff", "ai-chatbot"],
-        createdAt: now
-      }
-    });
+    let code = (await get(ref(db, `licenseOwners/${user.uid}`))).val();
+    if (!code) {
+      const pick = () => "KH" + [...crypto.getRandomValues(new Uint8Array(6))]
+        .map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
+      do { code = pick(); } while ((await get(ref(db, `licenses/${code}`))).exists());
+
+      const now = Date.now();
+      await update(ref(db), {
+        [`licenses/${code}`]: {
+          uid: user.uid,
+          email: cleanEmail,
+          phone: cleanPhone,
+          hotelName: cleanHotel,
+          plan: "trial",
+          createdAt: now,
+          expiresAt: now + 14 * 86400000
+        },
+        [`licenseOwners/${user.uid}`]: code,
+        [`tenants/${code}/pms/settings/hotelName`]: cleanHotel,
+        [`tenants/${code}/pms/staff/${user.uid}`]: {
+          uid: user.uid,
+          name: "Quản trị viên",
+          username: cleanEmail,
+          phone: cleanPhone,
+          role: "admin",
+          active: true,
+          permissions: ["dashboard", "rooms", "bookings", "housekeeping", "guests", "services", "inventory", "cashflow", "reports", "settings", "staff", "ai-chatbot"],
+          createdAt: now
+        }
+      });
+    }
+
+    await notifyTelegram({ code, hotelName: cleanHotel, phone: cleanPhone, email: cleanEmail });
+    await signOut(auth);
+
+    $("signup").hidden = true;
+    say("Đăng ký thành công! Bạn có 14 ngày dùng thử miễn phí.\nĐăng nhập bằng email và mật khẩu vừa tạo.", true);
+    $("khCode").textContent = code;
+    $("openAppLink").href = `index.html?kh=${encodeURIComponent(code)}`;
+    $("resultBox").hidden = false;
+  } catch (err) {
+    say(friendlyError(err), false);
+  } finally {
+    btn.disabled = false;
   }
-  await signOut(auth);
-  $("activate").hidden = true;
-  setStep("done");
-  say("Kích hoạt bản quyền dùng thử 14 ngày thành công!", true);
-  $("khCode").textContent = code;
-  $("openAppLink").href = `index.html?kh=${encodeURIComponent(code)}`;
-  $("resultBox").hidden = false;
-});
+};
 
 $("copyCodeBtn").onclick = async () => {
   await navigator.clipboard.writeText($("khCode").textContent);
