@@ -1042,13 +1042,14 @@ function calcStayBill(room) {
   const from = stay.checkInAt || now;
   const hours = Math.max(1, roundHours(now - from));
   let days = Math.max(1, Math.ceil((now - from) / 86400000));
-  const lateRate = Math.round(Number(room.priceHour || 0) * 0.4);
+  const rate = { ...room, ...stay.rateOverride };
+  const lateRate = Math.round(Number(rate.priceHour || 0) * 0.4);
 
   let roomTotal = 0;
   if (stay.rentType === "hour") {
-    roomTotal = Number(room.priceHour || 0) + (hours - 1) * lateRate;
+    roomTotal = Number(rate.priceHour || 0) + (hours - 1) * lateRate;
   } else if (stay.rentType === "overnight") {
-    roomTotal = Number(room.priceOvernight || 0);
+    roomTotal = Number(rate.priceOvernight || 0);
     if (s.billByClock) {
       // Qua đêm kết thúc tại giờ cấu hình, trả muộn tính thêm theo giờ
       let end = atClock(from, s.overnightEnd || "12:00");
@@ -1057,7 +1058,7 @@ function calcStayBill(room) {
     }
   } else if (s.billByClock) {
     // Mỗi ngày kết thúc lúc giờ trả phòng; phụ thu trả muộn không quá giá 1 ngày
-    const price = Number(room.priceDay || 0);
+    const price = Number(rate.priceDay || 0);
     const first = atClock(from, s.checkOutTime || "12:00", 1);
     const late = now - first;
     const fullDays = late > 0 ? Math.floor(late / 86400000) : 0;
@@ -1065,8 +1066,10 @@ function calcStayBill(room) {
     days = 1 + fullDays;
     roomTotal = days * price + Math.min(price, extraHours * lateRate);
   } else {
-    roomTotal = days * Number(room.priceDay || 0);
+    roomTotal = days * Number(rate.priceDay || 0);
   }
+
+  roomTotal = Math.max(0, roomTotal + Number(stay.transferAdjust || 0));
 
   const serviceTotal = (stay.services || []).reduce((sum, x) => sum + Number(x.price || 0) * Number(x.qty || 1), 0);
   return { roomTotal, serviceTotal, hours, days, ...applyFees(roomTotal + serviceTotal) };
@@ -1075,6 +1078,7 @@ function calcStayBill(room) {
 const CONFIG_DEFAULTS = { checkInTime: "14:00", checkOutTime: "12:00", roundMinutes: 1, overnightStart: "22:00", overnightEnd: "12:00", billByClock: false, serviceRate: 0, taxRate: 0, taxIncluded: false };
 
 window.cfgTab = (name) => {
+  if (name === "ota") renderOta();
   if (name === "lock") renderLockConfig();
   if (name === "promo") renderVouchers();
   document.querySelectorAll("[data-cfg-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.cfgPanel !== name));
@@ -1139,7 +1143,7 @@ function openQuickBooking(roomId) {
             ${field("Hạng phòng", `<select name="type" class="${inp}">${opts(types.map((t) => [t, t]), room.type || "Standard")}</select>`)}
             ${field("Phòng", `<select name="roomId" class="${inp}"></select>`)}
             ${field("Hình thức thuê", `<select name="rentType" class="${inp}">${opts([["day", "Theo đêm"], ["hour", "Theo giờ"], ["overnight", "Qua đêm"]], "day")}</select>`)}
-            ${field("Nguồn khách", `<select name="source" class="${inp}">${opts(["Trực tiếp", "Điện thoại", "Zalo / Facebook", "Website", "Booking.com", "Agoda", "Traveloka", "Khác"].map((s) => [s, s]), "Trực tiếp")}</select>`)}
+            ${field("Nguồn khách", `<select name="source" class="${inp}">${opts(sourceNames().map((s) => [s, s]), "Trực tiếp")}</select>`)}
             ${field("Người lớn", `<input name="adults" type="number" min="1" value="2" class="${inp}" />`)}
             ${field("Trẻ em", `<input name="children" type="number" min="0" value="0" class="${inp}" />`)}
             ${field("Ăn sáng", `<select name="bfMode" class="${inp}">${opts(Object.entries(BREAKFAST_LABEL), "none")}</select>`)}
@@ -1345,6 +1349,7 @@ function stayInfoHtml(roomId, stay) {
       <span><b>Khách:</b> ${booked ? `${Number(stay.adults || 0)} người lớn, ${Number(stay.children || 0)} trẻ em` : `${people.length} người`} • <b>Nguồn:</b> ${escapeHtml(stay.source || "-")}</span>
       <span><b>Nhận:</b> ${fmtTime(stay.checkInAt)}</span>
     </div>
+    <button type="button" onclick="openRoomTransfer('${escapeHtml(roomId)}')" class="w-full py-3 rounded-xl bg-[#F5A300] text-[#082C62] text-sm font-bold"><i class="fa-solid fa-right-left mr-1"></i>Đổi phòng</button>
     ${lockCardHtml(roomId, stay)}
     <div class="border border-[#DCE8F3] rounded-xl divide-y divide-[#DCE8F3]">${cards}</div>
     ${booked > people.length ? `<p class="text-xs font-semibold text-amber-700">Còn ${booked - people.length} khách chưa khai thông tin.</p>` : ""}
@@ -1802,6 +1807,330 @@ window.saveLockConfig = async (test) => {
   }
 };
 
+// ============================================================
+// KÊNH OTA & NGUỒN KHÁCH
+// ============================================================
+const DIRECT_SOURCES = ["Trực tiếp", "Điện thoại", "Zalo / Facebook", "Website"];
+
+function channelList() {
+  try {
+    if (state.settings.channelsJson) return JSON.parse(state.settings.channelsJson);
+  } catch (err) { console.error(err); }
+  // Hoa hồng để 0 cho đến khi khách sạn nhập theo hợp đồng của mình
+  return ["Booking.com", "Agoda", "Traveloka", "Airbnb", "Expedia"].map((name) => ({ name, rate: 0, active: true }));
+}
+
+const sourceNames = () => [...new Set([...DIRECT_SOURCES, ...channelList().filter((c) => c.active).map((c) => c.name), "Khác"])];
+
+function renderOta() {
+  const el = (id) => document.getElementById(id);
+  el("ota-month").value ||= toISODate(new Date()).slice(0, 7);
+  const month = el("ota-month").value;
+  const inMonth = (t) => t && toISODate(new Date(t)).startsWith(month);
+  const rows = {};
+  const row = (name) => (rows[name || "Trực tiếp"] ||= { bookings: 0, cancelled: 0, bills: 0, revenue: 0 });
+  Object.values(state.bookings || {}).filter((b) => String(b.checkInDate || "").startsWith(month)).forEach((b) => {
+    row(b.source).bookings++;
+    if (b.status === "cancelled") row(b.source).cancelled++;
+  });
+  Object.values(state.invoices || {}).filter((i) => inMonth(i.checkoutAt)).forEach((i) => {
+    row(i.source).bills++;
+    // Doanh thu gồm cả phần khách đã cọc
+    row(i.source).revenue += Number(i.total || 0) + Number(i.deposit || 0);
+  });
+  const rate = Object.fromEntries(channelList().map((c) => [c.name, Number(c.rate || 0)]));
+  el("ota-report").innerHTML = Object.entries(rows).sort((a, b) => b[1].revenue - a[1].revenue).map(([name, r]) => {
+    const fee = Math.round(r.revenue * (rate[name] || 0) / 100);
+    return `<tr class="border-t border-[#DCE8F3]"><td class="py-2 font-bold">${escapeHtml(name)}</td><td>${r.bookings}${r.cancelled ? ` <span class="text-rose-600">(hủy ${r.cancelled})</span>` : ""}</td><td>${r.bills}</td><td>${fmtMoney(r.revenue)}</td><td class="text-rose-600">${fmtMoney(fee)}</td><td class="font-bold">${fmtMoney(r.revenue - fee)}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">Chưa có dữ liệu trong tháng</td></tr>`;
+
+  el("ota-channels").innerHTML = channelList().map((c, i) => `<div class="flex items-center gap-2 py-1.5 border-t border-[#DCE8F3]"><b class="flex-1">${escapeHtml(c.name)}</b><label>Hoa hồng <input type="number" min="0" max="100" step="0.1" value="${Number(c.rate || 0)}" onchange="setChannel(${i}, 'rate', this.value)" class="w-16 px-2 py-1 border rounded" /> %</label><label class="flex gap-1"><input type="checkbox" ${c.active ? "checked" : ""} onchange="setChannel(${i}, 'active', this.checked)" />Đang bán</label></div>`).join("");
+  el("ota-import-channel").innerHTML = channelList().filter((c) => c.active).map((c) => `<option>${escapeHtml(c.name)}</option>`).join("");
+  el("ota-import-room").innerHTML = Object.values(state.rooms).sort((a, b) => String(a.number).localeCompare(String(b.number))).map((r) => `<option value="${escapeHtml(r.number)}">P.${escapeHtml(r.number)} • ${escapeHtml(r.type || "")}</option>`).join("");
+}
+window.renderOta = renderOta;
+
+async function saveChannels(list) {
+  const channelsJson = JSON.stringify(list);
+  try {
+    await update(ref(db, "pms/settings"), { channelsJson });
+    state.settings.channelsJson = channelsJson;
+    renderOta();
+    showToast("Đã lưu kênh bán");
+  } catch (err) {
+    showToast(err.message || "Không lưu được", "error");
+  }
+}
+
+window.setChannel = (i, key, value) => {
+  const list = channelList();
+  list[i][key] = key === "rate" ? Math.min(100, Math.max(0, Number(value) || 0)) : value;
+  saveChannels(list);
+};
+
+window.addChannel = () => {
+  const input = document.getElementById("ota-new");
+  const name = input.value.trim();
+  if (!name || channelList().some((c) => c.name.toLowerCase() === name.toLowerCase())) return showToast("Nhập tên kênh chưa có", "warning");
+  input.value = "";
+  saveChannels([...channelList(), { name, rate: 0, active: true }]);
+};
+
+// Đọc lịch iCal: mỗi VEVENT là một lượt giữ phòng
+function parseIcal(text) {
+  const lines = text.replace(/\r?\n[ \t]/g, "").split(/\r?\n/);
+  const events = [];
+  let current = null;
+  const date = (v) => v.replace(/^(\d{4})(\d{2})(\d{2}).*$/, "$1-$2-$3");
+  for (const line of lines) {
+    if (line === "BEGIN:VEVENT") current = {};
+    else if (line === "END:VEVENT") { if (current?.uid && current.start && current.end) events.push(current); current = null; }
+    else if (current) {
+      const value = line.slice(line.indexOf(":") + 1).trim();
+      if (line.startsWith("UID")) current.uid = value;
+      else if (line.startsWith("DTSTART")) current.start = date(value);
+      else if (line.startsWith("DTEND")) current.end = date(value);
+      else if (line.startsWith("SUMMARY")) current.summary = value.replace(/\\([,;])/g, "$1");
+    }
+  }
+  return events;
+}
+
+window.importIcal = async (input) => {
+  const file = input.files[0];
+  input.value = "";
+  const channel = document.getElementById("ota-import-channel").value;
+  const roomNumber = document.getElementById("ota-import-room").value;
+  if (!file || !channel || !roomNumber) return showToast("Chọn kênh, phòng và file .ics", "warning");
+  const result = document.getElementById("ota-result");
+  const known = new Set(Object.values(state.bookings || {}).map((b) => b.otaUid));
+  const events = parseIcal(await file.text()).filter((e) => e.end >= toISODate(new Date()));
+  if (!events.length) return showToast("File không có lượt đặt từ hôm nay trở đi", "warning");
+  if (!confirm(`Nhập ${events.length} lượt đặt của ${channel} vào P.${roomNumber}?`)) return;
+  let added = 0;
+  let skipped = 0;
+  const errors = [];
+  for (const e of events) {
+    if (known.has(e.uid)) { skipped++; continue; }
+    try {
+      const booking = await createBookingRecord({ guestName: e.summary || `Khách ${channel}`, phone: "", cccd: "", roomNumber, checkInDate: e.start, checkOutDate: e.end, deposit: 0, collectDepositNow: false, source: channel });
+      await update(ref(db, `pms/bookings/${booking.id}`), { source: channel, otaUid: e.uid });
+      known.add(e.uid);
+      added++;
+    } catch (err) {
+      errors.push(`${e.start} → ${e.end}: ${err.message}`);
+    }
+  }
+  result.textContent = [`Đã nhập ${added}, bỏ qua ${skipped} lượt đã có, lỗi ${errors.length}.`, ...errors].join("\n");
+  renderOta();
+};
+
+// ============================================================
+// SAO LƯU DỮ LIỆU THEO KHOẢNG THỜI GIAN
+// ============================================================
+// Mốc thời gian của các nhóm phát sinh; nhóm không khai báo ở đây là danh mục, lưu đầy đủ
+const BACKUP_DATED = {
+  invoices: (x) => x.checkoutAt, roomTransfers: (x) => x.at, cashflow: (x) => x.createdAt, lockLogs: (x) => x.at, ttlockLogs: (x) => x.at, aiSessions: (x) => x.updatedAt || x.createdAt,
+  bookings: (x) => x.checkInDate ? parseISODate(x.checkInDate).getTime() : x.createdAt,
+  inventoryLogs: (x) => x.createdAt, inventoryBatches: (x) => x.createdAt, supplierPayments: (x) => x.createdAt
+};
+const BACKUP_SECRETS = /^(password|apiKey|token|proxyToken|botToken|telegramToken|secret)$/i;
+
+window.backupData = async (format) => {
+  if (state.currentUser?.role !== "admin") return showToast("Chỉ quản trị viên được sao lưu", "error");
+  const from = document.getElementById("bk-from").value;
+  const to = document.getElementById("bk-to").value;
+  if ((from && to && from > to)) return showToast("Ngày bắt đầu phải trước ngày kết thúc", "warning");
+  const start = from ? new Date(`${from}T00:00:00`).getTime() : -Infinity;
+  const end = to ? new Date(`${to}T23:59:59.999`).getTime() : Infinity;
+  try {
+    const raw = (await get(ref(db, "pms"))).val() || {};
+    // Bỏ mật khẩu và khóa bí mật khỏi file tải về
+    const data = JSON.parse(JSON.stringify(raw, (key, value) => (BACKUP_SECRETS.test(key) ? undefined : value)));
+    const counts = [];
+    for (const [name, group] of Object.entries(data)) {
+      const stamp = BACKUP_DATED[name] || (/logs?$|payments$|batches$/i.test(name) ? (x) => x.createdAt || x.at : null);
+      if (stamp && group && typeof group === "object") {
+        data[name] = Object.fromEntries(Object.entries(group).filter(([, x]) => { const t = Number(stamp(x || {})); return !t || (t >= start && t <= end); }));
+      }
+      counts.push(`${name}: ${Object.keys(data[name] || {}).length}`);
+    }
+    const filename = `sao-luu_${TENANT || "goc"}_${from || "dau"}_${to || toISODate(new Date())}`;
+    if (format === "xlsx") {
+      const book = XLSX.utils.book_new();
+      for (const [name, group] of Object.entries(data)) {
+        const rows = Object.entries(group || {}).map(([id, x]) => {
+          const row = { id };
+          for (const [k, v] of Object.entries(x && typeof x === "object" ? x : { value: x })) row[k] = (typeof v === "object" ? JSON.stringify(v) : String(v)).slice(0, 32000);
+          return row;
+        });
+        if (rows.length) XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), name.slice(0, 31));
+      }
+      XLSX.writeFile(book, `${filename}.xlsx`);
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT, from, to, exportedAt: new Date().toISOString(), pms: data }, null, 2)], { type: "application/json" }));
+      a.download = `${filename}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    document.getElementById("bk-result").textContent = `Đã sao lưu: ${counts.join(" • ")}`;
+  } catch (err) {
+    showToast("Sao lưu thất bại: " + err.message, "error");
+  }
+};
+
+// ---- Khôi phục từ file JSON đã sao lưu ----
+let restoreFile = null;
+const RESTORE_LABELS = { rooms: "Phòng (gồm khách đang ở)", bookings: "Đặt phòng", invoices: "Hóa đơn", cashflow: "Thu chi", services: "Dịch vụ & tồn kho", customers: "Khách hàng", settings: "Cấu hình", staff: "Nhân viên", suppliers: "Nhà cung cấp" };
+
+window.readBackup = async (input) => {
+  const box = document.getElementById("rs-groups");
+  restoreFile = null;
+  box.innerHTML = "";
+  try {
+    const file = JSON.parse(await input.files[0].text());
+    if (!file.pms || typeof file.pms !== "object") throw new Error("Không phải file sao lưu của phần mềm");
+    if ((file.tenant || "") !== TENANT) throw new Error(`File này của mã "${file.tenant || "hệ thống gốc"}", không khớp tài khoản đang đăng nhập`);
+    restoreFile = file;
+    // Phòng và nhân viên không chọn sẵn vì dễ ghi đè tình trạng đang dùng
+    box.innerHTML = `<p class="w-full">File sao lưu lúc ${escapeHtml(new Date(file.exportedAt).toLocaleString("vi-VN"))}. Chọn nhóm cần khôi phục:</p>` +
+      Object.entries(file.pms).map(([name, group]) => `<label class="flex items-center gap-1.5"><input type="checkbox" value="${escapeHtml(name)}" ${name === "rooms" || name === "staff" ? "" : "checked"} />${escapeHtml(RESTORE_LABELS[name] || name)} (${Object.keys(group || {}).length})</label>`).join("") +
+      `<button type="button" onclick="restoreData()" class="w-full py-2 rounded-lg bg-rose-600 text-white font-bold">Khôi phục các nhóm đã chọn</button>`;
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+// File sao lưu không chứa mật khẩu, token nên giữ lại giá trị đang có trên máy chủ
+function keepSecrets(current, incoming) {
+  if (!current || typeof current !== "object" || !incoming || typeof incoming !== "object") return incoming;
+  for (const [key, value] of Object.entries(current)) {
+    if (BACKUP_SECRETS.test(key)) incoming[key] ??= value;
+    else if (key in incoming) keepSecrets(value, incoming[key]);
+  }
+  return incoming;
+}
+
+window.restoreData = async () => {
+  if (state.currentUser?.role !== "admin" || !restoreFile) return showToast("Chỉ quản trị viên được khôi phục", "error");
+  const groups = [...document.querySelectorAll("#rs-groups input:checked")].map((i) => i.value);
+  if (!groups.length) return showToast("Chọn ít nhất một nhóm dữ liệu", "warning");
+  if (prompt(`Dữ liệu trùng mã sẽ bị ghi đè bằng bản trong file.\nDữ liệu tạo sau khi sao lưu vẫn được giữ.\nGõ KHOI PHUC để tiếp tục:`)?.trim().toUpperCase() !== "KHOI PHUC") return;
+  const result = document.getElementById("rs-result");
+  try {
+    // Lưu bản hiện tại để quay lại được nếu chọn nhầm file
+    document.getElementById("bk-from").value = "";
+    document.getElementById("bk-to").value = "";
+    await window.backupData("json");
+    const current = (await get(ref(db, "pms"))).val() || {};
+    const updates = {};
+    for (const name of groups) {
+      for (const [id, value] of Object.entries(restoreFile.pms[name] || {})) {
+        updates[`pms/${name}/${id}`] = keepSecrets(current[name]?.[id], structuredClone(value));
+      }
+    }
+    await update(ref(db), updates);
+    result.textContent = `Đã khôi phục ${Object.keys(updates).length} mục. Hãy tải lại trang.`;
+    showToast("Khôi phục dữ liệu thành công");
+  } catch (err) {
+    result.textContent = `Khôi phục thất bại, dữ liệu chưa thay đổi: ${err.message}`;
+  }
+};
+
+// ============================================================
+// ĐỔI PHÒNG: khách đang ở và đặt phòng chờ nhận
+// ============================================================
+const roomOptionText = (r) => `P.${r.number} • ${r.type || "Standard"} • ${fmtMoney(r.priceDay)}/ngày`;
+const byNumber = (a, b) => String(a[1].number).localeCompare(String(b[1].number));
+const transferLog = (data) => ({ ...data, at: Date.now(), by: state.currentUser?.name || "" });
+const inp = "w-full mt-1 px-3 py-2 border border-[#D4E2F0] rounded-lg bg-white";
+
+function transferModal(title, fields, onSave) {
+  openModal(title, `<form id="move-form" class="space-y-3 text-xs font-semibold text-slate-600">${fields}
+    <button class="w-full py-2.5 rounded-lg bg-[#0876C9] text-white font-bold text-sm">Xác nhận đổi phòng</button></form>`);
+  document.getElementById("move-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const button = e.submitter;
+    button.disabled = true;
+    try {
+      await onSave(Object.fromEntries(new FormData(e.target)));
+    } catch (err) {
+      showToast(err.message || "Không đổi được phòng", "error");
+      button.disabled = false;
+    }
+  };
+}
+
+window.openRoomTransfer = (roomId) => {
+  const from = state.rooms[roomId];
+  const stay = from?.currentStay;
+  if (!stay) return;
+  const free = Object.entries(state.rooms).filter(([id, r]) => id !== roomId && r.status === "available").sort(byNumber);
+  if (!free.length) return showToast("Không còn phòng trống để đổi", "warning");
+  const today = toISODate(new Date());
+  const planned = String(stay.declaration?.[0]?.to || "").slice(0, 10);
+  const endDate = planned > today ? planned : addDaysISO(today, 1);
+  transferModal(`Đổi phòng P.${from.number} • ${escapeHtml(stay.guestName || "")}`, `
+    <label class="block">Chuyển sang phòng<select name="to" class="${inp}">${free.map(([id, r]) => `<option value="${escapeHtml(id)}">${escapeHtml(roomOptionText(r))}</option>`).join("")}</select></label>
+    <label class="block">Lý do<select name="reason" class="${inp}"><option>Khách yêu cầu</option><option>Phòng hỏng / sự cố</option><option>Nâng hạng phòng</option><option>Sắp xếp của khách sạn</option></select></label>
+    <label class="block">Cách tính giá<select name="price" class="${inp}"><option value="keep">Giữ giá phòng cũ</option><option value="new">Tính theo giá phòng mới cho cả lượt ở</option></select></label>
+    <label class="block">Điều chỉnh thêm (đ, số âm để giảm)<input name="adjust" type="number" step="1000" value="0" class="${inp}" /></label>
+    <label class="block">Phòng cũ sau khi đổi<select name="oldStatus" class="${inp}"><option value="dirty">Cần dọn</option><option value="maintenance">Bảo trì</option><option value="available">Trống sạch</option></select></label>`,
+  async (v) => {
+    // Đọc lại từ máy chủ để không chuyển đè lên phòng vừa có người nhận
+    const [a, b] = await Promise.all([roomId, v.to].map(async (id) => (await get(ref(db, `pms/rooms/${id}`))).val()));
+    if (!a?.currentStay) throw new Error("Phòng này không còn khách");
+    if (!b || b.status !== "available" || b.currentStay) throw new Error("Phòng mới không còn trống");
+    const clash = findBookingConflicts({ roomNumber: b.number, checkInDate: today, checkOutDate: endDate });
+    if (clash.length && !confirm(`P.${b.number} đã có lịch đặt: ${clash.map((c) => c.guestName).join(", ")}. Vẫn đổi?`)) throw new Error("Đã hủy đổi phòng");
+    const moved = { ...a.currentStay, transferAdjust: Number(a.currentStay.transferAdjust || 0) + Number(v.adjust || 0) };
+    const rate = { ...a, ...moved.rateOverride };
+    moved.rateOverride = v.price === "keep" ? { priceDay: rate.priceDay || 0, priceHour: rate.priceHour || 0, priceOvernight: rate.priceOvernight || 0 } : null;
+    // Thu hồi mã/thẻ phòng cũ rồi cấp cho phòng mới
+    const access = moved.lockAccess;
+    if (access && !(await revokeLockAccess(roomId, a.currentStay)) && !confirm("Chưa thu hồi được khóa phòng cũ. Vẫn đổi phòng?")) throw new Error("Đã hủy đổi phòng");
+    delete moved.lockAccess;
+    const updates = {
+      [`pms/rooms/${roomId}/currentStay`]: null,
+      [`pms/rooms/${roomId}/status`]: v.oldStatus,
+      [`pms/rooms/${v.to}/currentStay`]: moved,
+      [`pms/rooms/${v.to}/status`]: "occupied",
+      [`pms/roomTransfers/${push(ref(db, "pms/roomTransfers")).key}`]: transferLog({ from: a.number, to: b.number, guestName: moved.guestName || "", reason: v.reason, price: v.price, adjust: Number(v.adjust || 0) })
+    };
+    if (moved.bookingId && state.bookings[moved.bookingId]) updates[`pms/bookings/${moved.bookingId}/roomNumber`] = String(b.number);
+    await update(ref(db), updates);
+    checkoutDrafts[v.to] = checkoutDrafts[roomId];
+    delete checkoutDrafts[roomId];
+    showToast(`Đã chuyển khách từ P.${a.number} sang P.${b.number}`);
+    if (lockConfig().autoIssue) issueLockAccess(v.to, access?.endDate || moved.declaration?.[0]?.to);
+    window.openRoomAction(v.to);
+  });
+};
+
+window.openBookingTransfer = (bookingId) => {
+  const booking = state.bookings[bookingId];
+  if (!booking || booking.status !== "pending") return;
+  const range = { checkInDate: booking.checkInDate, checkOutDate: booking.checkOutDate };
+  const free = Object.entries(state.rooms).filter(([, r]) => String(r.number) !== String(booking.roomNumber) && r.status !== "maintenance" && !findBookingConflicts({ roomNumber: r.number, ...range }).length).sort(byNumber);
+  if (!free.length) return showToast("Không có phòng nào trống đúng lịch này", "warning");
+  transferModal(`Đổi phòng đặt trước • ${escapeHtml(booking.guestName || "")}`, `
+    <p>Đang giữ P.${escapeHtml(booking.roomNumber)} • ${escapeHtml(booking.checkInDate)} → ${escapeHtml(booking.checkOutDate)}</p>
+    <label class="block">Đổi sang phòng<select name="to" class="${inp}">${free.map(([, r]) => `<option value="${escapeHtml(r.number)}">${escapeHtml(roomOptionText(r))}</option>`).join("")}</select></label>
+    <label class="block">Lý do<input name="reason" value="Khách yêu cầu" class="${inp}" /></label>`,
+  async (v) => {
+    if (findBookingConflicts({ roomNumber: v.to, ...range }).length) throw new Error("Phòng vừa bị đặt trùng lịch");
+    await update(ref(db), {
+      [`pms/bookings/${bookingId}/roomNumber`]: String(v.to),
+      [`pms/roomTransfers/${push(ref(db, "pms/roomTransfers")).key}`]: transferLog({ from: booking.roomNumber, to: v.to, guestName: booking.guestName || "", reason: v.reason })
+    });
+    closeModal();
+    showToast(`Đã đổi đặt phòng sang P.${v.to}`);
+  });
+};
+
+onValue(ref(db, "pms/roomTransfers"), (snap) => { state.roomTransfers = snap.val() || {}; }, (err) => console.error(err));
+
 window.openRoomAction = (roomId) => {
   const room = state.rooms[roomId];
   if (!room) return;
@@ -2062,6 +2391,7 @@ window.submitCheckOut = async (roomId) => {
     payMethod,
     services: stay.services || [],
     declaration: stay.declaration || null,
+    source: stay.source || "Trực tiếp",
     ...actor
   };
 
@@ -2393,7 +2723,8 @@ function renderBookings() {
             <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
               <button onclick="openBookingDetailModal('${escapeHtml(id)}')" class="text-slate-600 hover:underline text-xs">Chi tiết</button>
               ${isPending ? `
-                <button onclick="openBookingCheckInModal('${escapeHtml(id)}')" class="px-2.5 py-1 bg-[#0876C9] hover:bg-[#065E9E] text-white rounded-lg text-xs font-semibold">
+                <button type="button" onclick="openBookingTransfer('${escapeHtml(id)}')" class="text-[#0876C9] hover:underline text-xs font-semibold">Đổi phòng</button>
+              <button onclick="openBookingCheckInModal('${escapeHtml(id)}')" class="px-2.5 py-1 bg-[#0876C9] hover:bg-[#065E9E] text-white rounded-lg text-xs font-semibold">
                   <i class="fa-solid fa-right-to-bracket mr-1"></i>Nhận phòng
                 </button>
                 <button onclick="deleteBooking('${escapeHtml(id)}')" class="text-amber-600 hover:underline text-xs">Hủy</button>
@@ -4230,7 +4561,24 @@ window.deleteRoom = async (id) => {
   showToast("Đã xóa phòng");
 };
 
+// Nút dữ liệu mẫu chỉ hiện khi máy chủ xác nhận chưa có phòng và dịch vụ
+const seedExisting = {};
+["rooms", "services"].forEach((name) => {
+  onValue(ref(db, `pms/${name}`), (snap) => {
+    seedExisting[name] = snap.exists();
+    const empty = seedExisting.rooms === false && seedExisting.services === false;
+    document.querySelectorAll('button[onclick="seedSampleData()"]').forEach((b) => b.classList.toggle("hidden", !empty));
+  }, (err) => console.error(err));
+});
+
 window.seedSampleData = async () => {
+  // Kiểm tra lại ngay trước khi ghi để không đè lên dữ liệu thật
+  try {
+    const found = await Promise.all(["pms/rooms", "pms/services"].map((path) => get(ref(db, path))));
+    if (found.some((snap) => snap.exists())) return showToast("Đã có dữ liệu, không thể khởi tạo dữ liệu mẫu", "warning");
+  } catch (err) {
+    return showToast("Không kiểm tra được dữ liệu: " + err.message, "error");
+  }
   if (!confirm("Khởi tạo 12 phòng mẫu và 8 dịch vụ minibar lên Firebase?")) return;
   const sampleRooms = {
     P101: { number: "101", floor: 1, type: "Standard Single", priceHour: 120000, priceOvernight: 350000, priceDay: 450000, photos: [], photoUrl: "", status: "available" },
@@ -5119,6 +5467,7 @@ function ensureAiOpsFloatDom() {
     </div>
   `;
   document.body.appendChild(root);
+  document.getElementById("ai-ops-input")?.closest("form")?.insertAdjacentHTML("beforebegin", `<div class="flex gap-1.5 overflow-x-auto px-3 py-2 border-t border-slate-100">${AI_CHIPS.map((c) => `<button type="button" onclick="quickAiOpsPrompt('${c}')" class="shrink-0 px-2.5 py-1.5 rounded-full bg-[#E6F3FC] text-[#0876C9] text-[11px] font-semibold">${c}</button>`).join("")}</div>`);
   renderAiOpsFloatMessages();
 }
 
@@ -5144,18 +5493,19 @@ window.quickAiOpsPrompt = (text) => {
 };
 
 function syncAiOpsFloatVisibility() {
-  const root = document.getElementById("ai-ops-float-root");
-  if (!root) return;
-  const canUse = Boolean(state.currentUser);
-  root.classList.toggle("hidden", !canUse);
-  if (!canUse) {
-    state.aiOpsOpen = false;
-    if (aiOpsListening && aiOpsRecognition) {
-      try { aiOpsRecognition.stop(); } catch {}
-    }
+  let fab = document.getElementById("support-fab");
+  if (!fab) {
+    document.body.insertAdjacentHTML("beforeend", `<button type="button" id="support-fab" onclick="openSupportFab()" class="hidden fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-[#082C62] hover:bg-[#0876C9] text-white shadow-xl text-sm font-semibold"><i class="fa-solid fa-headset mr-2"></i>Hỗ trợ<span class="support-dot hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500"></span></button>`);
+    fab = document.getElementById("support-fab");
   }
-  document.getElementById("ai-ops-panel")?.classList.toggle("hidden", !state.aiOpsOpen);
+  fab.classList.toggle("hidden", !state.currentUser);
 }
+
+// Khách hàng mở khung chat; hệ thống gốc mở trang trả lời hỗ trợ
+window.openSupportFab = () => {
+  if (TENANT) window.toggleSupport();
+  else window.open("support.html", "_blank", "noopener");
+};
 
 window.toggleAiOpsFloat = (force = null) => {
   if (!state.currentUser) return;
@@ -5301,6 +5651,151 @@ function pushAiOpsAssistant(text, extra = {}) {
   speakAiOpsText(text);
 }
 
+// ============================================================
+// TRỢ LÝ AI QUẢN TRỊ: số liệu tính tại chỗ, phân tích mở bằng Gemini
+// ============================================================
+const AI_CHIPS = ["Tổng quan hôm nay", "Việc cần xử lý", "Doanh thu tháng này", "Khách đến hôm nay", "Tồn kho sắp hết", "Gợi ý tăng doanh thu"];
+const aiIsManager = () => ["admin", "manager"].includes(state.currentUser?.role);
+
+function aiPeriod(q) {
+  const now = new Date();
+  const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const month = (n) => new Date(now.getFullYear(), now.getMonth() + n, 1).getTime();
+  if (q.includes("thang truoc")) return { label: "tháng trước", from: month(-1), to: month(0), prev: month(-2) };
+  if (q.includes("thang")) return { label: "tháng này", from: month(0), to: Date.now() + 1, prev: month(-1) };
+  const today = day(now);
+  if (q.includes("tuan") || q.includes("7 ngay")) return { label: "7 ngày qua", from: today - 6 * 86400000, to: Date.now() + 1, prev: today - 13 * 86400000 };
+  if (q.includes("hom qua")) return { label: "hôm qua", from: today - 86400000, to: today, prev: today - 2 * 86400000 };
+  return { label: "hôm nay", from: today, to: Date.now() + 1, prev: today - 86400000 };
+}
+
+function aiFinance(from, to) {
+  const bills = Object.values(state.invoices || {}).filter((i) => i.checkoutAt >= from && i.checkoutAt < to);
+  const sum = (list, f) => list.reduce((t, x) => t + Number(f(x) || 0), 0);
+  const flows = Object.values(state.cashflow || {}).filter((f) => f.createdAt >= from && f.createdAt < to);
+  const by = (key) => bills.reduce((m, i) => { const k = i[key] || "Khác"; m[k] = (m[k] || 0) + Number(i.total || 0) + Number(i.deposit || 0); return m; }, {});
+  return {
+    bills: bills.length, revenue: sum(bills, (i) => Number(i.total || 0) + Number(i.deposit || 0)),
+    room: sum(bills, (i) => i.roomTotal), service: sum(bills, (i) => i.serviceTotal),
+    discount: sum(bills, (i) => Number(i.discountAmount || 0) + Number(i.voucherAmount || 0)),
+    cashIn: sum(flows.filter((f) => f.type === "in"), (f) => f.amount), cashOut: sum(flows.filter((f) => f.type === "out"), (f) => f.amount),
+    byPayment: by("payMethod"), bySource: by("source")
+  };
+}
+
+function aiStatus() {
+  const today = toISODate(new Date());
+  const rooms = Object.values(state.rooms || {});
+  const of = (s) => rooms.filter((r) => r.status === s).map((r) => r.number);
+  const pending = Object.values(state.bookings || {}).filter((b) => b.status === "pending");
+  return {
+    total: rooms.length, available: of("available"), occupied: of("occupied"), dirty: of("dirty"), maintenance: of("maintenance"),
+    arrivals: pending.filter((b) => b.checkInDate === today),
+    lateArrivals: pending.filter((b) => b.checkInDate < today),
+    tomorrow: pending.filter((b) => b.checkInDate === addDaysISO(today, 1)),
+    overdue: rooms.filter((r) => r.status === "occupied" && new Date(r.currentStay?.declaration?.[0]?.to || r.currentStay?.lockAccess?.endDate || 8.64e15) < Date.now()).map((r) => r.number),
+    lowStock: Object.values(state.services || {}).filter((s) => s.stock !== undefined && Number(s.stock) <= Number(s.minStock ?? 5)).map((s) => `${s.name} (còn ${s.stock})`)
+  };
+}
+
+const aiBookingLines = (list) => list.map((b) => `• P.${b.roomNumber} – ${b.guestName}${b.phone ? ` (${b.phone})` : ""}`).join("\n") || "• Không có";
+
+function aiAlerts(s) {
+  const items = [
+    s.overdue.length && `• Quá giờ trả: P.${s.overdue.join(", P.")}`,
+    s.lateArrivals.length && `• ${s.lateArrivals.length} booking quá ngày nhận chưa xử lý`,
+    s.arrivals.length && `• ${s.arrivals.length} khách chờ nhận phòng hôm nay`,
+    s.dirty.length && `• Cần dọn: P.${s.dirty.join(", P.")}`,
+    s.maintenance.length && `• Đang bảo trì: P.${s.maintenance.join(", P.")}`,
+    s.lowStock.length && `• Sắp hết hàng: ${s.lowStock.join(", ")}`
+  ].filter(Boolean);
+  return items.join("\n") || "• Không có việc tồn đọng";
+}
+
+function aiFinanceText(q) {
+  if (!aiIsManager()) return "Số liệu tài chính chỉ dành cho quản trị viên và quản lý.";
+  const p = aiPeriod(q);
+  const a = aiFinance(p.from, p.to);
+  // So với cùng độ dài thời gian của kỳ liền trước
+  const b = aiFinance(p.prev, Math.min(p.from, p.prev + (p.to - p.from)));
+  const change = b.revenue ? `${a.revenue >= b.revenue ? "▲" : "▼"} ${Math.abs(Math.round((a.revenue / b.revenue - 1) * 100))}% so với kỳ trước` : "kỳ trước chưa có doanh thu";
+  const list = (m) => Object.entries(m).sort((x, y) => y[1] - x[1]).map(([k, v]) => `• ${k}: ${fmtMoney(v)}`).join("\n") || "• Chưa có";
+  return `Tài chính ${p.label}\nDoanh thu: ${fmtMoney(a.revenue)} (${a.bills} hóa đơn)\n${change}\nTiền phòng ${fmtMoney(a.room)} • Dịch vụ ${fmtMoney(a.service)} • Giảm giá ${fmtMoney(a.discount)}\nThực thu ${fmtMoney(a.cashIn)} • Chi ${fmtMoney(a.cashOut)} • Chênh lệch ${fmtMoney(a.cashIn - a.cashOut)}\n\nTheo thanh toán:\n${list(a.byPayment)}\n\nTheo nguồn khách:\n${list(a.bySource)}`;
+}
+
+async function aiAsk(prompt) {
+  const cfg = state.aiConfig || {};
+  if (cfg.provider !== "gemini" || !cfg.apiKey || cfg.enabled === false) return "Để hỏi phân tích, tư vấn, anh/chị chọn Gemini và nhập API key ở menu “Cấu hình Chatbox AI”. Các nút hỏi nhanh bên dưới vẫn dùng được.";
+  // Chỉ gửi số liệu tổng hợp, không gửi tên, SĐT hay giấy tờ của khách
+  const s = aiStatus();
+  const data = { ngay: toISODate(new Date()), phong: { tong: s.total, trong: s.available.length, dangO: s.occupied.length, canDon: s.dirty.length, baoTri: s.maintenance.length }, khachChoNhanHomNay: s.arrivals.length, hangSapHet: s.lowStock, bangGia: Object.values(state.rooms).map((r) => ({ hang: r.type, ngay: r.priceDay, gio: r.priceHour })) };
+  if (aiIsManager()) {
+    const now = Date.now();
+    data.taiChinh30Ngay = aiFinance(now - 30 * 86400000, now);
+    data.taiChinh30NgayTruoc = aiFinance(now - 60 * 86400000, now - 30 * 86400000);
+  }
+  const model = cfg.model || "gemini-2.5-flash";
+  const contents = state.aiOpsMessages.slice(-5).map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }));
+  // Hiện chữ dần trong lúc chờ để không phải đợi cả câu trả lời
+  const draft = { role: "assistant", text: "Đang phân tích..." };
+  state.aiOpsMessages.push(draft);
+  renderAiOpsFloatMessages();
+  let answer = "";
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(cfg.apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(30000),
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: "Bạn là trợ lý quản trị khách sạn. Trả lời tiếng Việt, tối đa 8 dòng, không dùng markdown. Chỉ dựa trên dữ liệu JSON được cung cấp; thiếu dữ liệu thì nói rõ, không bịa số. Bạn không tự thực hiện được thao tác nào.\nDỮ LIỆU: " + JSON.stringify(data) }] },
+        contents,
+        // Tắt bước suy nghĩ của dòng 2.5 Flash để trả lời nhanh
+        ...(/2\.5-flash/.test(model) ? { generationConfig: { thinkingConfig: { thinkingBudget: 0 } } } : {})
+      })
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error?.message || res.status);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const parts = JSON.parse(line.slice(5)).candidates?.[0]?.content?.parts || [];
+        answer += parts.map((p) => p.text || "").join("");
+      }
+      if (answer) { draft.text = answer; renderAiOpsFloatMessages(); }
+    }
+    return answer || "Gemini không trả lời, anh/chị thử hỏi lại.";
+  } catch (err) {
+    return answer ? `${answer}\n(Bị ngắt giữa chừng: ${err.message})` : `Không gọi được Gemini: ${err.message}`;
+  } finally {
+    state.aiOpsMessages.splice(state.aiOpsMessages.indexOf(draft), 1);
+  }
+}
+
+async function aiAdminAnswer(prompt) {
+  const q = plainText(prompt);
+  // Đặt phòng và hỏi phòng trống để luồng sẵn có xử lý
+  if (/dat (phong|p\b|\d)|giu phong|booking moi|phong trong|con phong|trong khong/.test(q)) return "";
+  const s = aiStatus();
+  if (/goi y|tu van|phan tich|vi sao|tai sao|lam sao|nen |du bao/.test(q)) return aiAsk(prompt);
+  if (/tong quan|tong ket|bao cao ngay|tinh hinh/.test(q)) {
+    const money = aiIsManager() ? `\nDoanh thu hôm nay: ${fmtMoney(aiFinance(aiPeriod("").from, Date.now() + 1).revenue)}` : "";
+    return `Tổng quan ${toISODate(new Date()).split("-").reverse().join("/")}\nCông suất: ${s.total ? Math.round((s.occupied.length / s.total) * 100) : 0}% (${s.occupied.length}/${s.total}) • Trống ${s.available.length}${money}\n\nViệc cần xử lý:\n${aiAlerts(s)}`;
+  }
+  if (/can xu ly|canh bao|viec can lam|luu y/.test(q)) return `Việc cần xử lý:\n${aiAlerts(s)}`;
+  if (/doanh thu|loi nhuan|tai chinh|thu chi|bao cao/.test(q)) return aiFinanceText(q);
+  if (/khach den|sap den|lich den|cho nhan/.test(q)) return `Khách đến hôm nay:\n${aiBookingLines(s.arrivals)}\n\nNgày mai:\n${aiBookingLines(s.tomorrow)}`;
+  if (/ton kho|sap het|het hang/.test(q)) return `Hàng sắp hết:\n${s.lowStock.map((x) => `• ${x}`).join("\n") || "• Không có"}`;
+  if (/cham soc|hen lien he/.test(q)) return aiIsManager() ? `Khách đến hẹn chăm sóc:\n${customerList().filter((g) => g.due).map((g) => `• ${g.name} ${g.phone}`).join("\n") || "• Không có"}` : "Danh sách chăm sóc chỉ dành cho quản lý.";
+  return aiAsk(prompt);
+}
+
 window.submitAiOpsFloat = async (e) => {
   e.preventDefault();
   if (state.aiOpsBusy) return;
@@ -5322,6 +5817,14 @@ window.submitAiOpsFloat = async (e) => {
       state.aiOpsDraft = null;
       pushAiOpsAssistant("Đã hủy bản nháp hiện tại. Anh/chị cần hỗ trợ gì tiếp ạ?");
       return;
+    }
+
+    if (!state.aiOpsDraft) {
+      const answer = await aiAdminAnswer(prompt);
+      if (answer) {
+        pushAiOpsAssistant(answer);
+        return;
+      }
     }
 
     const roomMatch = prompt.match(/\b(?:phòng|p\.?)\s*(\d{3,4})\b/i) || (state.aiOpsDraft?.step === "room" ? prompt.match(/\b(\d{3,4})\b/) : null);
@@ -6544,10 +7047,45 @@ window.openInvoiceDetailByCode = (code) => {
   `);
 };
 
+// ---- Cảnh báo sắp hết hạn bản quyền ----
+const LICENSE_WARN_DAYS = 7;
+let licenseData = null;
+
+function renderLicenseWarning() {
+  document.getElementById("license-warning")?.remove();
+  if (!licenseData || licenseData.locked) return;
+  const left = Math.ceil((licenseData.expiresAt - Date.now()) / 86400000);
+  if (left <= 0 || left > LICENSE_WARN_DAYS) return;
+  // Còn trên 3 ngày thì được ẩn đến hôm sau
+  if (left > 3 && localStorage.getItem(`pms_license_snooze_${TENANT}`) === toISODate(new Date())) return;
+  const host = document.querySelector(".tab-panel")?.parentElement;
+  host?.insertAdjacentHTML("afterbegin", `<div id="license-warning" role="alert" class="mb-3 flex flex-wrap items-center gap-2 rounded-xl border px-4 py-3 text-sm ${left <= 3 ? "bg-rose-50 border-rose-300 text-rose-800" : "bg-amber-50 border-amber-300 text-amber-900"}">
+    <span class="flex-1 min-w-[200px]"><i class="fa-solid fa-triangle-exclamation mr-2"></i><b>Bản quyền còn ${left} ngày</b> (đến ${new Date(licenseData.expiresAt).toLocaleDateString("vi-VN")}). Gia hạn để không bị gián đoạn.</span>
+    <button type="button" onclick="openRenew()" class="px-3 py-1.5 rounded-lg bg-[#0876C9] text-white text-xs font-bold">Gia hạn ngay</button>
+    ${left > 3 ? `<button type="button" onclick="snoozeLicense()" class="text-xs font-bold">Để sau</button>` : ""}
+  </div>`);
+}
+
+window.openRenew = () => {
+  // Người không có quyền cấu hình thì nhắn thẳng cho nhà cung cấp
+  const tab = document.querySelector('.nav-btn[data-tab="staff"]:not(.hidden)');
+  if (!tab) return window.toggleSupport();
+  window.switchTab("staff");
+  window.cfgTab("license");
+};
+
+window.snoozeLicense = () => {
+  localStorage.setItem(`pms_license_snooze_${TENANT}`, toISODate(new Date()));
+  renderLicenseWarning();
+};
+if (TENANT) setInterval(renderLicenseWarning, 3600000);
+
 // ---- Bản quyền: khóa khi hết hạn, khách tự gia hạn bằng key ----
 if (TENANT) {
   onValue(dbRef(db, `licenses/${TENANT}`), (snap) => {
     const lic = snap.val();
+    licenseData = lic;
+    renderLicenseWarning();
     document.getElementById("license-lock")?.remove();
     const info = document.getElementById("license-info");
     if (info) info.textContent = lic ? `Mã ${TENANT} • Hạn dùng đến ${new Date(lic.expiresAt).toLocaleDateString("vi-VN")}` : `Mã ${TENANT}`;
@@ -6601,7 +7139,11 @@ function initSupportChat() {
 
   onValue(dbRef(db, `support/${TENANT}/messages`), (snap) => {
     const box = document.getElementById("support-messages");
-    const list = Object.values(snap.val() || {}).sort((a, b) => a.at - b.at);
+    const today = new Date().setHours(0, 0, 0, 0);
+    const all = Object.entries(snap.val() || {});
+    const old = all.filter(([, m]) => m.at < today);
+    if (old.length) update(dbRef(db, `support/${TENANT}/messages`), Object.fromEntries(old.map(([id]) => [id, null]))).catch((err) => console.error(err));
+    const list = all.map(([, m]) => m).filter((m) => m.at >= today).sort((a, b) => a.at - b.at);
     box.innerHTML = list.map((m) => {
       const mine = m.from === "customer";
       return `<div class="flex ${mine ? "justify-end" : "justify-start"}"><div class="max-w-[80%] px-3 py-2 rounded-xl whitespace-pre-wrap break-words ${mine ? "bg-[#0876C9] text-white" : "bg-white border border-[#DCE8F3]"}">${escapeHtml(m.text)}<span class="block text-[10px] opacity-70 mt-1">${escapeHtml(mine ? m.name || "" : "Quản trị viên")} • ${fmtTime(m.at)}</span></div></div>`;
@@ -6612,7 +7154,7 @@ function initSupportChat() {
   onValue(dbRef(db, `support/${TENANT}/meta/unreadCustomer`), (snap) => {
     const open = !document.getElementById("support-panel").classList.contains("hidden");
     if (snap.val() && open) return update(dbRef(db, `support/${TENANT}/meta`), { unreadCustomer: false });
-    document.getElementById("support-dot").classList.toggle("hidden", !snap.val());
+    document.querySelectorAll("#support-dot, .support-dot").forEach((d) => d.classList.toggle("hidden", !snap.val()));
   }, (err) => console.error(err));
 }
 
@@ -6622,7 +7164,7 @@ window.toggleSupport = (show = true) => {
   panel.classList.toggle("hidden", !show);
   panel.classList.toggle("flex", show);
   if (!show) return;
-  document.getElementById("support-dot").classList.add("hidden");
+  document.querySelectorAll("#support-dot, .support-dot").forEach((d) => d.classList.add("hidden"));
   update(dbRef(db, `support/${TENANT}/meta`), { unreadCustomer: false }).catch((err) => console.error(err));
   const box = document.getElementById("support-messages");
   box.scrollTop = box.scrollHeight;
@@ -6815,7 +7357,6 @@ if (tenantInput) tenantInput.value = TENANT;
 if (TENANT) document.querySelector('[data-cfg="tenants"]')?.remove();
 else document.querySelector('[data-cfg="license"]')?.remove();
 setBookingViewMode("table");
-ensureAiOpsFloatDom();
 applyPermissions();
 initFirebaseListeners();
 renderAll();
