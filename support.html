@@ -138,6 +138,7 @@
     flex-direction: column;
     overflow: hidden;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    position: relative;
   }
   .sidebar-head {
     padding: 12px;
@@ -187,20 +188,8 @@
     text-overflow: ellipsis;
     font-weight: 500;
   }
-  .dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #EF4444;
-    flex-shrink: 0;
-  }
-  .empty-state {
-    margin: auto;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-    padding: 24px;
-  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #EF4444; flex-shrink: 0; }
+  .empty-state { margin: auto; text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
 
   /* Room */
   .room-head {
@@ -245,6 +234,119 @@
     border-color: var(--blue);
   }
   .m small { display: block; opacity: 0.72; font-size: 10px; margin-top: 4px; }
+  .msg-imgs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .msg-img {
+    display: block;
+    max-width: 190px;
+    max-height: 170px;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    cursor: zoom-in;
+    object-fit: cover;
+  }
+  .msg-files {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .msg-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.07);
+    color: inherit;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .m.me .msg-file { background: rgba(255, 255, 255, 0.18); }
+
+  /* Emoji Picker */
+  .emoji-popover {
+    position: absolute;
+    left: 12px;
+    bottom: 118px;
+    width: min(320px, calc(100% - 24px));
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+    z-index: 30;
+  }
+  .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .emoji-btn { background: transparent; color: var(--text); padding: 6px 2px; font-size: 18px; border-radius: 8px; }
+  .emoji-btn:hover { background: #EFF6FF; }
+
+  /* Multi-Attachment Preview */
+  .attach-bar {
+    padding: 8px 12px;
+    background: #F8FAFC;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .attach-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .attach-list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .attach-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 28px 5px 6px;
+    flex-shrink: 0;
+    max-width: 220px;
+  }
+  .attach-item img {
+    width: 38px;
+    height: 38px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .attach-item span {
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .attach-remove {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #FEE2E2;
+    color: var(--err);
+    padding: 2px 6px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+  .attach-clear { background: #FEE2E2; color: var(--err); padding: 4px 9px; font-size: 11px; }
 
   .quick-replies {
     display: flex;
@@ -269,13 +371,28 @@
 
   #reply {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
     background: #fff;
     flex-shrink: 0;
   }
-  #reply input { margin: 0; flex: 1; }
-  #reply button { width: 88px; flex-shrink: 0; }
+  .tool-btn { background: #F1F5F9; color: var(--navy); padding: 9px 10px; font-size: 16px; line-height: 1; flex-shrink: 0; }
+  .tool-btn:hover { background: #E2E8F0; }
+  #reply input[type="text"] { margin: 0; flex: 1; min-width: 0; }
+  #reply button[type="submit"] { width: 78px; flex-shrink: 0; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 29, 66, 0.88);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    z-index: 120;
+  }
+  .lightbox img { max-width: 95vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
 
   /* Toast */
   #toast {
@@ -301,6 +418,7 @@
     body.chat-open .sidebar { display: none; }
     body:not(.chat-open) .room { display: none; }
     .m { max-width: 88%; }
+    .emoji-popover { bottom: 126px; }
   }
   [hidden] { display: none !important; }
 </style>
@@ -390,6 +508,20 @@
         <div class="empty-state">Chọn một khách hàng bên trái để bắt đầu hỗ trợ.</div>
       </div>
 
+      <!-- Emoji Popover -->
+      <div class="emoji-popover" id="emojiPopover" hidden>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+
+      <!-- Multi-Attachment Preview -->
+      <div class="attach-bar" id="attachBar" hidden>
+        <div class="attach-head">
+          <span id="attachSummary">Đính kèm</span>
+          <button type="button" class="attach-clear" id="attachClearAll">Xóa tất cả</button>
+        </div>
+        <div class="attach-list" id="attachList"></div>
+      </div>
+
       <div class="quick-replies" id="quickReplies">
         <button type="button" class="chip" data-text="Dạ HTCloud đã tiếp nhận, kỹ thuật đang kiểm tra cho anh/chị ạ.">Đang kiểm tra</button>
         <button type="button" class="chip" data-text="Dạ hệ thống đã gia hạn bản quyền thành công, anh/chị tải lại trang giúp em nhé.">Đã gia hạn</button>
@@ -397,13 +529,21 @@
       </div>
 
       <form id="reply">
-        <input name="text" maxlength="1000" autocomplete="off" required placeholder="Nhập câu trả lời..." />
+        <button type="button" class="tool-btn" id="emojiBtn" title="Chèn emoji">😊</button>
+        <button type="button" class="tool-btn" id="imgBtn" title="Gửi nhiều ảnh">🖼️</button>
+        <button type="button" class="tool-btn" id="fileBtn" title="Đính kèm nhiều tệp">📎</button>
+        <input id="imgInput" type="file" accept="image/*" multiple hidden />
+        <input id="fileInput" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip,.rar" multiple hidden />
+        <input name="text" type="text" maxlength="1000" autocomplete="off" placeholder="Nhập câu trả lời..." />
         <button type="submit">Gửi</button>
       </form>
     </section>
   </div>
 </div>
 
+<div class="lightbox" id="lightbox" hidden>
+  <img id="lightboxImg" alt="Ảnh phóng to" />
+</div>
 <div id="toast" role="status"></div>
 
 <script type="module">
@@ -440,7 +580,7 @@ const say = (text, ok = true) => {
   t.style.background = ok ? "var(--ok)" : "var(--err)";
   t.style.display = "block";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
 };
 
 const onSubmit = (id, task) => {
@@ -453,6 +593,177 @@ const onSubmit = (id, task) => {
     finally { if (button) button.disabled = false; }
   };
 };
+
+const EMOJIS = [
+  "😊","👍","🙏","✅","❤️","🎉","🔥","💡",
+  "🏨","🔑","📅","💳","📱","⚠️","🛠️","📞",
+  "👌","🤝","😄","😅","🤔","😢","👏","🚀"
+];
+$("emojiGrid").replaceChildren(...EMOJIS.map((em) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "emoji-btn";
+  b.textContent = em;
+  b.onclick = () => {
+    const input = $("reply").elements.text;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    input.value = input.value.slice(0, start) + em + input.value.slice(end);
+    input.focus();
+    input.setSelectionRange(start + em.length, start + em.length);
+    $("emojiPopover").hidden = true;
+  };
+  return b;
+}));
+
+$("emojiBtn").onclick = (e) => {
+  e.stopPropagation();
+  $("emojiPopover").hidden = !$("emojiPopover").hidden;
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#emojiPopover") && !e.target.closest("#emojiBtn")) {
+    $("emojiPopover").hidden = true;
+  }
+});
+
+// Multi-attachment handling
+let pendingAttachments = [];
+const MAX_TOTAL_CHARS = 2_200_000;
+const formatSize = (bytes) => bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
+
+function renderAttachments() {
+  if (!pendingAttachments.length) {
+    $("attachBar").hidden = true;
+    $("attachList").replaceChildren();
+    return;
+  }
+  $("attachBar").hidden = false;
+  const imgCount = pendingAttachments.filter((a) => a.kind === "image").length;
+  const fileCount = pendingAttachments.length - imgCount;
+  const parts = [];
+  if (imgCount) parts.push(`${imgCount} ảnh`);
+  if (fileCount) parts.push(`${fileCount} tệp`);
+  $("attachSummary").textContent = `Đính kèm: ${parts.join(", ")}`;
+
+  $("attachList").replaceChildren(...pendingAttachments.map((att, idx) => {
+    const item = document.createElement("div");
+    item.className = "attach-item";
+    if (att.kind === "image") {
+      const img = document.createElement("img");
+      img.src = att.dataUrl;
+      img.alt = att.name;
+      item.append(img);
+    }
+    const label = document.createElement("span");
+    label.textContent = `${att.kind === "file" ? "📎 " : ""}${att.name}`;
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "attach-remove";
+    rm.textContent = "×";
+    rm.onclick = () => {
+      pendingAttachments.splice(idx, 1);
+      renderAttachments();
+    };
+    item.append(label, rm);
+    return item;
+  }));
+}
+
+function clearAttachments() {
+  pendingAttachments = [];
+  $("imgInput").value = "";
+  $("fileInput").value = "";
+  renderAttachments();
+}
+
+$("attachClearAll").onclick = clearAttachments;
+$("imgBtn").onclick = () => $("imgInput").click();
+$("fileBtn").onclick = () => $("fileInput").click();
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = () => { img.src = reader.result; };
+    reader.onerror = reject;
+    img.onload = () => {
+      const maxSide = 960;
+      let { width, height } = img;
+      if (width > maxSide || height > maxSide) {
+        if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; }
+        else { width = Math.round((width * maxSide) / height); height = maxSide; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      resolve({ kind: "image", name: file.name, mime: "image/jpeg", size: Math.round(dataUrl.length * 0.75), dataUrl });
+    };
+    img.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function readFileDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function canAddAttachment(att) {
+  const currentChars = pendingAttachments.reduce((sum, a) => sum + a.dataUrl.length, 0);
+  return currentChars + att.dataUrl.length <= MAX_TOTAL_CHARS;
+}
+
+$("imgInput").onchange = async (e) => {
+  const files = [...(e.target.files || [])];
+  e.target.value = "";
+  if (!files.length) return;
+  let added = 0;
+  for (const file of files) {
+    try {
+      const att = await compressImage(file);
+      if (!canAddAttachment(att)) {
+        say("Đã đạt giới hạn dung lượng tổng của 1 tin nhắn.", false);
+        break;
+      }
+      pendingAttachments.push(att);
+      added++;
+    } catch {
+      say(`Không đọc được ảnh: ${file.name}`, false);
+    }
+  }
+  if (added) renderAttachments();
+};
+
+$("fileInput").onchange = async (e) => {
+  const files = [...(e.target.files || [])];
+  e.target.value = "";
+  if (!files.length) return;
+  let added = 0;
+  for (const file of files) {
+    if (file.size > 700 * 1024) {
+      say(`Bỏ qua "${file.name}" (tối đa 700KB/tệp).`, false);
+      continue;
+    }
+    const dataUrl = await readFileDataUrl(file);
+    const att = { kind: "file", name: file.name, mime: file.type || "application/octet-stream", size: file.size, dataUrl };
+    if (!canAddAttachment(att)) {
+      say("Đã đạt giới hạn dung lượng tổng của 1 tin nhắn.", false);
+      break;
+    }
+    pendingAttachments.push(att);
+    added++;
+  }
+  if (added) renderAttachments();
+};
+
+// Lightbox
+$("lightbox").onclick = () => { $("lightbox").hidden = true; };
 
 let threads = {};
 let active = "";
@@ -513,7 +824,37 @@ function openThread(code) {
       $("messages").replaceChildren(node("div", "Chưa có tin nhắn nào.", "empty-state"));
     } else {
       $("messages").replaceChildren(...list.map((m) => {
-        const el = node("div", m.text || "", m.from === "admin" ? "m me" : "m");
+        const el = node("div", "", m.from === "admin" ? "m me" : "m");
+
+        const imgs = Array.isArray(m.images) ? m.images : (m.imageData ? [{ dataUrl: m.imageData, name: m.fileName }] : []);
+        if (imgs.length) {
+          const wrap = node("div", "", "msg-imgs");
+          imgs.forEach((im) => {
+            const img = document.createElement("img");
+            img.src = im.dataUrl;
+            img.className = "msg-img";
+            img.alt = im.name || "Ảnh đính kèm";
+            img.onclick = () => { $("lightboxImg").src = im.dataUrl; $("lightbox").hidden = false; };
+            wrap.append(img);
+          });
+          el.append(wrap);
+        }
+
+        const files = Array.isArray(m.files) ? m.files : (m.fileData ? [{ dataUrl: m.fileData, name: m.fileName, size: m.fileSize }] : []);
+        if (files.length) {
+          const wrap = node("div", "", "msg-files");
+          files.forEach((fl) => {
+            const a = document.createElement("a");
+            a.href = fl.dataUrl;
+            a.download = fl.name || "tep-dinh-kem";
+            a.className = "msg-file";
+            a.textContent = `📎 ${fl.name || "Tệp đính kèm"}${fl.size ? ` (${formatSize(fl.size)})` : ""}`;
+            wrap.append(a);
+          });
+          el.append(wrap);
+        }
+
+        if (m.text) el.append(node("div", m.text));
         const timeStr = m.at ? new Date(m.at).toLocaleString("vi-VN") : "";
         el.append(node("small", `${m.from === "admin" ? "Bạn" : m.name || "Khách"}${timeStr ? ` • ${timeStr}` : ""}`));
         return el;
@@ -538,9 +879,7 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
   };
 });
 
-$("backBtn").onclick = () => {
-  document.body.classList.remove("chat-open");
-};
+$("backBtn").onclick = () => { document.body.classList.remove("chat-open"); };
 
 $("quickReplies").addEventListener("click", (e) => {
   const chip = e.target.closest(".chip[data-text]");
@@ -558,16 +897,14 @@ onSubmit("login", async ({ email, password }) => {
   $("loginWrap").hidden = true;
   $("panel").hidden = false;
   $("adminSub").textContent = `${user.email} • HOMESTECH JSC`;
-  onValue(ref(db, "support"), (s) => {
-    threads = s.val() || {};
-    renderList();
-  }, (e) => say(e.message, false));
+  onValue(ref(db, "support"), (s) => { threads = s.val() || {}; renderList(); }, (e) => say(e.message, false));
 });
 
 $("logoutBtn").onclick = async () => {
   stopThread?.();
   stopThread = null;
   active = "";
+  clearAttachments();
   document.body.classList.remove("chat-open");
   await signOut(auth);
   $("panel").hidden = true;
@@ -576,17 +913,32 @@ $("logoutBtn").onclick = async () => {
 };
 
 onSubmit("reply", async ({ text }) => {
-  const value = text.trim();
+  const value = (text || "").trim();
   if (!active) return say("Chọn khách hàng trước khi gửi.", false);
-  if (!value) return;
+  if (!value && !pendingAttachments.length) return say("Nhập tin nhắn hoặc chọn ảnh/tệp.", false);
+
   const at = Date.now();
-  await push(ref(db, `support/${active}/messages`), { from: "admin", text: value, at });
+  const payload = { from: "admin", text: value, at };
+  const imgs = pendingAttachments.filter((a) => a.kind === "image").map(({ name, mime, size, dataUrl }) => ({ name, mime, size, dataUrl }));
+  const files = pendingAttachments.filter((a) => a.kind === "file").map(({ name, mime, size, dataUrl }) => ({ name, mime, size, dataUrl }));
+
+  if (imgs.length) payload.images = imgs;
+  if (files.length) payload.files = files;
+
+  const summaryParts = [];
+  if (imgs.length) summaryParts.push(`${imgs.length} ảnh`);
+  if (files.length) summaryParts.push(`${files.length} tệp`);
+  const prefix = summaryParts.length ? `[${summaryParts.join(", ")}] ` : "";
+  const preview = `${prefix}${value || (summaryParts.join(", "))}`;
+
+  await push(ref(db, `support/${active}/messages`), payload);
   await update(ref(db, `support/${active}/meta`), {
-    lastText: value.slice(0, 120),
+    lastText: preview.slice(0, 120),
     lastAt: at,
     unreadCustomer: true,
     unreadAdmin: false
   });
+  clearAttachments();
   $("reply").reset();
   $("reply").elements.text.focus();
 });
