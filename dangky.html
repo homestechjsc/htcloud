@@ -38,6 +38,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyCJS9GJk5xUNI8QotNncgC-q0-LZ380CqI",
   authDomain: "db-hotel-1b513.firebaseapp.com",
@@ -48,10 +49,12 @@ const firebaseConfig = {
   appId: "1:253451130456:web:1746b08d86b2ab1e6edc2d",
   measurementId: "G-LL0SSHTHP0"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 auth.languageCode = "vi";
 const db = getDatabase(app);
+
 const $ = (id) => document.getElementById(id);
 const say = (text, ok = true) => { $("msg").textContent = text; $("msg").style.color = ok ? "#047857" : "#be123c"; };
 const onSubmit = (id, task) => { $(id).onsubmit = async (e) => {
@@ -60,42 +63,69 @@ const onSubmit = (id, task) => { $(id).onsubmit = async (e) => {
   try { await task(Object.fromEntries(new FormData(e.target))); } catch (err) { say(err.message, false); }
   finally { if (button) button.disabled = false; }
 }; };
+
+const getContinueBaseUrl = () => {
+  if (location.hostname === "homestechjsc.github.io") {
+    return "https://homestechjsc.github.io/htcloud/dangky.html";
+  }
+  return new URL("dangky.html", location.href).href.split("?")[0];
+};
+
 const params = new URLSearchParams(location.search);
+const savedEmail = localStorage.getItem("pms_register_email") || "";
+const savedHotels = JSON.parse(localStorage.getItem("pms_register_hotels") || "{}");
+
 if (isSignInWithEmailLink(auth, location.href)) {
   $("signup").hidden = true;
   $("activate").hidden = false;
-  $("intro").textContent = `Kích hoạt tài khoản cho ${params.get("hotel") || "khách sạn của bạn"}.`;
-  $("activate").elements.email.value = localStorage.getItem("pms_register_email") || "";
+  const hotelLabel = params.get("hotel") || savedHotels[savedEmail.toLowerCase()] || "khách sạn của bạn";
+  $("intro").textContent = `Kích hoạt tài khoản cho ${hotelLabel}.`;
+  $("activate").elements.email.value = savedEmail;
 }
 
 onSubmit("signup", async ({ hotelName, email }) => {
-  const url = new URL("register.html", location.href);
-  url.searchParams.set("hotel", hotelName.trim());
-  await sendSignInLinkToEmail(auth, email, { url: url.href, handleCodeInApp: true });
-  localStorage.setItem("pms_register_email", email);
-  say(`Đã gửi liên kết đến ${email}. Mở email (xem cả mục Spam) và bấm liên kết để tạo mật khẩu.`);
+  const cleanHotel = hotelName.trim();
+  const cleanEmail = email.trim().toLowerCase();
+  const url = new URL(getContinueBaseUrl());
+  url.searchParams.set("hotel", cleanHotel);
+
+  await sendSignInLinkToEmail(auth, cleanEmail, { url: url.href, handleCodeInApp: true });
+  localStorage.setItem("pms_register_email", cleanEmail);
+  savedHotels[cleanEmail] = cleanHotel;
+  localStorage.setItem("pms_register_hotels", JSON.stringify(savedHotels));
+  say(`Đã gửi liên kết đến ${cleanEmail}. Mở email (xem cả mục Spam) và bấm liên kết để tạo mật khẩu.`);
 });
 
 let user = null;
 onSubmit("activate", async ({ email, password, confirm }) => {
   if (password !== confirm) return say("Hai mật khẩu không khớp.", false);
-  // Liên kết chỉ dùng được một lần nên giữ lại phiên nếu bước sau bị lỗi
-  user ||= (await signInWithEmailLink(auth, email, location.href)).user;
+  const cleanEmail = email.trim().toLowerCase();
+  user ||= (await signInWithEmailLink(auth, cleanEmail, location.href)).user;
   await updatePassword(user, password);
   await user.getIdToken(true);
+
   let code = (await get(ref(db, `licenseOwners/${user.uid}`))).val();
   if (!code) {
     const pick = () => "KH" + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
     do { code = pick(); } while ((await get(ref(db, `licenses/${code}`))).exists());
-    const hotelName = (params.get("hotel") || "Khách sạn").slice(0, 80);
+    const hotelName = (params.get("hotel") || savedHotels[cleanEmail] || "Khách sạn").slice(0, 80);
     const now = Date.now();
     await update(ref(db), {
-      [`licenses/${code}`]: { uid: user.uid, email, hotelName, plan: "trial", createdAt: now, expiresAt: now + 14 * 86400000 },
+      [`licenses/${code}`]: { uid: user.uid, email: cleanEmail, hotelName, plan: "trial", createdAt: now, expiresAt: now + 14 * 86400000 },
       [`licenseOwners/${user.uid}`]: code,
       [`tenants/${code}/pms/settings/hotelName`]: hotelName,
-      [`tenants/${code}/pms/staff/${user.uid}`]: { uid: user.uid, name: "Quản trị viên", username: email.toLowerCase(), role: "admin", active: true, permissions: ["dashboard", "rooms", "bookings", "housekeeping", "guests", "services", "inventory", "cashflow", "reports", "settings", "staff", "ai-chatbot"], createdAt: now }
+      [`tenants/${code}/pms/staff/${user.uid}`]: {
+        uid: user.uid,
+        name: "Quản trị viên",
+        username: cleanEmail,
+        role: "admin",
+        active: true,
+        permissions: ["dashboard", "rooms", "bookings", "housekeeping", "guests", "services", "inventory", "cashflow", "reports", "settings", "staff", "ai-chatbot"],
+        createdAt: now
+      }
     });
   }
+
   await signOut(auth);
   $("activate").hidden = true;
   say(`Kích hoạt thành công!\nMã khách hàng: ${code}\nĐăng nhập bằng email và mật khẩu vừa tạo.`);
