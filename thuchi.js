@@ -1,0 +1,528 @@
+// ===== FIREBASE CONFIG (Đổi sang project RTDB hiện tại của bạn) =====
+const FIREBASE_CONFIG = {
+    databaseURL: 'https://db-ht-roomhub-default-rtdb.asia-southeast1.firebasedatabase.app'
+};
+const DB_ROOT = 'thuchi';
+const CACHE_TX_KEY = 'qltc_cache_transactions';
+const CACHE_API_KEY = 'qltc_cache_gemini_key';
+
+const CATEGORIES = {
+    expense: [
+        { name: 'Ăn uống', icon: 'fa-utensils', color: 'text-orange-600 bg-orange-100' },
+        { name: 'Đi lại / Xăng xe', icon: 'fa-gas-pump', color: 'text-blue-600 bg-blue-100' },
+        { name: 'Hóa đơn / Điện nước', icon: 'fa-bolt', color: 'text-amber-600 bg-amber-100' },
+        { name: 'Mua sắm', icon: 'fa-bag-shopping', color: 'text-pink-600 bg-pink-100' },
+        { name: 'Giải trí / Cà phê', icon: 'fa-mug-hot', color: 'text-purple-600 bg-purple-100' },
+        { name: 'Sức khỏe', icon: 'fa-heart-pulse', color: 'text-rose-600 bg-rose-100' },
+        { name: 'Khác', icon: 'fa-box', color: 'text-slate-600 bg-slate-100' }
+    ],
+    income: [
+        { name: 'Lương', icon: 'fa-wallet', color: 'text-emerald-600 bg-emerald-100' },
+        { name: 'Thưởng', icon: 'fa-gift', color: 'text-teal-600 bg-teal-100' },
+        { name: 'Kinh doanh', icon: 'fa-store', color: 'text-blue-600 bg-blue-100' },
+        { name: 'Đầu tư', icon: 'fa-chart-line', color: 'text-indigo-600 bg-indigo-100' },
+        { name: 'Khác', icon: 'fa-coins', color: 'text-slate-600 bg-slate-100' }
+    ]
+};
+
+let db = null;
+let transactions = [];
+let geminiApiKey = '';
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+let currentFilter = 'all';
+let parsedAiData = null;
+
+// Speech Recognition
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isRecording = false;
+
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'vi-VN';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('voiceText').value = transcript;
+    };
+    recognition.onend = () => stopRecordingUI();
+    recognition.onerror = (event) => {
+        stopRecordingUI();
+        showToast('Không thể nhận diện giọng nói: ' + event.error);
+    };
+}
+
+// ===== SAFE CACHE HELPERS =====
+function readCache(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function writeCache(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {}
+}
+
+function setSyncBadge(text, ok = true) {
+    const badge = document.getElementById('syncBadge');
+    if (!badge) return;
+    badge.textContent = text;
+    badge.className = `text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+        ok ? 'bg-emerald-400/25 text-emerald-100' : 'bg-amber-400/25 text-amber-100'
+    }`;
+}
+
+// ===== FIREBASE INIT & SYNC =====
+function initFirebase() {
+    try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.database();
+
+        db.ref('.info/connected').on('value', (snap) => {
+            setSyncBadge(snap.val() ? 'Firebase Online' : 'Offline Cache', Boolean(snap.val()));
+        });
+
+        db.ref(`${DB_ROOT}/transactions`).on('value', (snap) => {
+            const val = snap.val() || {};
+            transactions = Object.entries(val).map(([id, item]) => ({
+                ...item,
+                id: item.id ?? id
+            }));
+            writeCache(CACHE_TX_KEY, transactions);
+            renderAll();
+        }, (err) => {
+            setSyncBadge('Lỗi Firebase', false);
+            showToast('Lỗi đọc Firebase: ' + err.message);
+        });
+
+        db.ref(`${DB_ROOT}/settings/geminiKey`).on('value', (snap) => {
+            const key = (snap.val() || '').trim();
+            if (key) {
+                geminiApiKey = key;
+                writeCache(CACHE_API_KEY, key);
+            }
+            document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
+        });
+    } catch (err) {
+        setSyncBadge('Local Only', false);
+        showToast('Chưa khởi tạo được Firebase: ' + err.message);
+    }
+}
+
+// ===== INIT & UI HELPERS =====
+function init() {
+    transactions = readCache(CACHE_TX_KEY, []);
+    geminiApiKey = readCache(CACHE_API_KEY, '');
+    document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
+    updateMonthLabel();
+    renderAll();
+    initFirebase();
+}
+
+function formatMoney(num) {
+    return new Intl.NumberFormat('vi-VN').format(num || 0) + ' ₫';
+}
+
+function getTodayStr() {
+    return new Date().toISOString().split('T')[0];
+}
+
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+// ===== NAVIGATION & MONTH =====
+function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    updateMonthLabel();
+    renderAll();
+}
+
+function updateMonthLabel() {
+    document.getElementById('currentMonthLabel').textContent = `Tháng ${currentMonth + 1}, ${currentYear}`;
+}
+
+function switchTab(tab) {
+    const isHome = tab === 'home';
+    document.getElementById('viewHome').classList.toggle('hidden', !isHome);
+    document.getElementById('viewStats').classList.toggle('hidden', isHome);
+    document.getElementById('navHome').className = `flex flex-col items-center justify-center gap-1 ${isHome ? 'text-brand-600' : 'text-slate-400'}`;
+    document.getElementById('navStats').className = `flex flex-col items-center justify-center gap-1 ${!isHome ? 'text-brand-600' : 'text-slate-400'}`;
+    if (!isHome) renderStats();
+}
+
+function setFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = btn.dataset.filter === f
+            ? 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white shadow-sm shrink-0 transition'
+            : 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0 transition';
+    });
+    renderTransactions();
+}
+
+// ===== RENDER =====
+function getMonthTransactions() {
+    return transactions.filter(t => {
+        const d = new Date(t.date);
+        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    }).sort((a, b) => new Date(b.date) - new Date(a.date) || String(b.id).localeCompare(String(a.id)));
+}
+
+function renderAll() {
+    const monthTx = getMonthTransactions();
+    const income = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+    const expense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+    document.getElementById('totalIncome').textContent = formatMoney(income);
+    document.getElementById('totalExpense').textContent = formatMoney(expense);
+    document.getElementById('totalBalance').textContent = formatMoney(income - expense);
+    renderTransactions();
+    renderStats();
+}
+
+function getCategoryMeta(type, catName) {
+    const list = CATEGORIES[type] || [];
+    return list.find(c => c.name === catName) || list[list.length - 1];
+}
+
+function renderTransactions() {
+    const container = document.getElementById('transactionList');
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    let list = getMonthTransactions();
+
+    if (currentFilter !== 'all') list = list.filter(t => t.type === currentFilter);
+    if (query) {
+        list = list.filter(t =>
+            (t.note || '').toLowerCase().includes(query) ||
+            (t.category || '').toLowerCase().includes(query)
+        );
+    }
+
+    if (!list.length) {
+        container.innerHTML = `
+            <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-receipt text-xl"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-600">Chưa có giao dịch nào</p>
+                <p class="text-xs text-slate-400 mt-1">Nhấn nút Micro ở giữa để nói và lưu lên Firebase.</p>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = list.map(t => {
+        const meta = getCategoryMeta(t.type, t.category);
+        const isIncome = t.type === 'income';
+        const dateFmt = String(t.date).split('-').reverse().join('/');
+        return `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center gap-3 active:bg-slate-50 transition">
+            <div class="w-11 h-11 rounded-2xl ${meta.color} flex items-center justify-center shrink-0">
+                <i class="fa-solid ${meta.icon}"></i>
+            </div>
+            <div class="flex-1 min-w-0" onclick="editTransaction('${t.id}')">
+                <p class="text-sm font-bold text-slate-800 truncate">${t.note}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${t.category} • ${dateFmt}</p>
+            </div>
+            <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${isIncome ? '+' : '-'}${new Intl.NumberFormat('vi-VN').format(t.amount)} ₫
+                </p>
+                <button onclick="deleteTransaction('${t.id}')" class="text-[11px] text-slate-400 hover:text-rose-500 mt-0.5 px-1">
+                    <i class="fa-regular fa-trash-can"></i> Xóa
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderStats() {
+    const monthTx = getMonthTransactions();
+    renderStatsGroup('expense', monthTx, 'expenseStats', 'bg-rose-500');
+    renderStatsGroup('income', monthTx, 'incomeStats', 'bg-emerald-500');
+}
+
+function renderStatsGroup(type, list, elementId, barColor) {
+    const el = document.getElementById(elementId);
+    const filtered = list.filter(t => t.type === type);
+    const total = filtered.reduce((s, t) => s + Number(t.amount), 0);
+    if (!total) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có dữ liệu</p>`;
+        return;
+    }
+    const grouped = {};
+    filtered.forEach(t => { grouped[t.category] = (grouped[t.category] || 0) + Number(t.amount); });
+    el.innerHTML = Object.entries(grouped)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cat, amt]) => {
+            const pct = Math.round((amt / total) * 100);
+            return `
+            <div class="space-y-1">
+                <div class="flex justify-between text-xs font-medium">
+                    <span class="text-slate-700">${cat} (${pct}%)</span>
+                    <span class="font-bold text-slate-900">${formatMoney(amt)}</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="${barColor} h-full rounded-full" style="width: ${pct}%"></div>
+                </div>
+            </div>`;
+        }).join('');
+}
+
+// ===== CRUD WITH FIREBASE =====
+async function upsertTransaction(tx) {
+    const id = String(tx.id || Date.now());
+    const payload = { ...tx, id, amount: Number(tx.amount) };
+    if (db) {
+        await db.ref(`${DB_ROOT}/transactions/${id}`).set(payload);
+    } else {
+        const idx = transactions.findIndex(t => String(t.id) === id);
+        if (idx >= 0) transactions[idx] = payload; else transactions.push(payload);
+        writeCache(CACHE_TX_KEY, transactions);
+        renderAll();
+    }
+}
+
+function populateCategories(type, selected = '') {
+    const sel = document.getElementById('txCategory');
+    sel.innerHTML = CATEGORIES[type].map(c =>
+        `<option value="${c.name}" ${c.name === selected ? 'selected' : ''}>${c.name}</option>`
+    ).join('');
+}
+
+function setFormType(type) {
+    document.getElementById('txType').value = type;
+    const expBtn = document.getElementById('typeExpenseBtn');
+    const incBtn = document.getElementById('typeIncomeBtn');
+    if (type === 'expense') {
+        expBtn.className = 'py-2 rounded-xl text-sm font-bold bg-rose-500 text-white shadow-sm transition';
+        incBtn.className = 'py-2 rounded-xl text-sm font-bold text-slate-600 transition';
+    } else {
+        incBtn.className = 'py-2 rounded-xl text-sm font-bold bg-emerald-500 text-white shadow-sm transition';
+        expBtn.className = 'py-2 rounded-xl text-sm font-bold text-slate-600 transition';
+    }
+    populateCategories(type);
+}
+
+function openManualModal(prefill = null) {
+    document.getElementById('manualModal').classList.remove('hidden');
+    document.getElementById('txId').value = prefill?.id || '';
+    document.getElementById('manualModalTitle').textContent = prefill?.id ? 'Chỉnh sửa phiếu' : 'Thêm phiếu thu chi';
+    const type = prefill?.type || 'expense';
+    setFormType(type);
+    populateCategories(type, prefill?.category || '');
+    document.getElementById('txAmount').value = prefill?.amount || '';
+    document.getElementById('txDate').value = prefill?.date || getTodayStr();
+    document.getElementById('txNote').value = prefill?.note || '';
+}
+
+function closeManualModal() { document.getElementById('manualModal').classList.add('hidden'); }
+
+async function handleManualSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById('txId').value || String(Date.now());
+    await upsertTransaction({
+        id,
+        type: document.getElementById('txType').value,
+        amount: Number(document.getElementById('txAmount').value),
+        category: document.getElementById('txCategory').value,
+        date: document.getElementById('txDate').value,
+        note: document.getElementById('txNote').value.trim()
+    });
+    closeManualModal();
+    showToast('Đã đồng bộ phiếu lên Firebase!');
+}
+
+function editTransaction(id) {
+    const tx = transactions.find(t => String(t.id) === String(id));
+    if (tx) openManualModal(tx);
+}
+
+async function deleteTransaction(id) {
+    if (!confirm('Bạn có chắc muốn xóa giao dịch này?')) return;
+    if (db) {
+        await db.ref(`${DB_ROOT}/transactions/${id}`).remove();
+    } else {
+        transactions = transactions.filter(t => String(t.id) !== String(id));
+        writeCache(CACHE_TX_KEY, transactions);
+        renderAll();
+    }
+    showToast('Đã xóa giao dịch');
+}
+
+// ===== VOICE & GEMINI =====
+function openVoiceModal() {
+    document.getElementById('voiceModal').classList.remove('hidden');
+    document.getElementById('aiPreview').classList.add('hidden');
+    document.getElementById('voiceText').value = '';
+    document.getElementById('voiceStatus').textContent = SpeechRecognition
+        ? 'Nhấn micro để bắt đầu nói...'
+        : 'Trình duyệt chưa hỗ trợ thu âm trực tiếp, hãy nhập tay.';
+}
+
+function closeVoiceModal() {
+    if (isRecording && recognition) recognition.stop();
+    document.getElementById('voiceModal').classList.add('hidden');
+}
+
+function toggleRecording() {
+    if (!SpeechRecognition) return showToast('Trình duyệt không hỗ trợ Web Speech API');
+    if (isRecording) {
+        recognition.stop();
+    } else {
+        document.getElementById('voiceText').value = '';
+        document.getElementById('aiPreview').classList.add('hidden');
+        recognition.start();
+        isRecording = true;
+        const micBtn = document.getElementById('micBtn');
+        micBtn.classList.add('bg-rose-500', 'pulse-ring');
+        micBtn.classList.remove('bg-brand-600');
+        document.getElementById('voiceStatus').textContent = 'Đang lắng nghe...';
+    }
+}
+
+function stopRecordingUI() {
+    isRecording = false;
+    const micBtn = document.getElementById('micBtn');
+    micBtn.classList.remove('bg-rose-500', 'pulse-ring');
+    micBtn.classList.add('bg-brand-600');
+    document.getElementById('voiceStatus').textContent = 'Đã dừng thu âm. Nhấn phân tích bằng AI.';
+}
+
+async function analyzeWithGemini() {
+    const text = document.getElementById('voiceText').value.trim();
+    if (!text) return showToast('Vui lòng nói hoặc nhập nội dung!');
+    if (!geminiApiKey) {
+        closeVoiceModal();
+        openSettings();
+        return showToast('Vui lòng nhập Gemini API Key trước!');
+    }
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI đang phân tích...`;
+
+    const today = getTodayStr();
+    const prompt = `Bạn là trợ lý kế toán cá nhân. Phân tích câu: "${text}". Ngày hôm nay: ${today}.
+Danh mục chi: ${CATEGORIES.expense.map(c => c.name).join(', ')}.
+Danh mục thu: ${CATEGORIES.income.map(c => c.name).join(', ')}.
+Trả về JSON: {"type":"expense|income","amount":number,"category":"string","date":"YYYY-MM-DD","note":"string"}`;
+
+    try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json' }
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Lỗi Gemini API');
+
+        parsedAiData = JSON.parse(data.candidates[0].content.parts[0].text);
+        parsedAiData.type = parsedAiData.type === 'income' ? 'income' : 'expense';
+        parsedAiData.amount = Number(parsedAiData.amount) || 0;
+        parsedAiData.date = parsedAiData.date || today;
+        parsedAiData.note = parsedAiData.note || text;
+
+        const isInc = parsedAiData.type === 'income';
+        const prevType = document.getElementById('prevType');
+        prevType.textContent = isInc ? 'Khoản Thu' : 'Khoản Chi';
+        prevType.className = `px-2.5 py-1 rounded-full text-xs font-bold ${isInc ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+        document.getElementById('prevAmount').textContent = formatMoney(parsedAiData.amount);
+        document.getElementById('prevCategory').textContent = parsedAiData.category;
+        document.getElementById('prevDate').textContent = parsedAiData.date.split('-').reverse().join('/');
+        document.getElementById('prevNote').textContent = parsedAiData.note;
+        document.getElementById('aiPreview').classList.remove('hidden');
+    } catch (err) {
+        showToast('Lỗi AI: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Phân tích bằng Gemini AI`;
+    }
+}
+
+async function saveAiTransaction() {
+    if (!parsedAiData) return;
+    await upsertTransaction({ id: String(Date.now()), ...parsedAiData });
+    closeVoiceModal();
+    showToast('Đã lưu phiếu AI lên Firebase!');
+}
+
+function editAiTransaction() {
+    if (!parsedAiData) return;
+    const data = { ...parsedAiData, id: '' };
+    closeVoiceModal();
+    openManualModal(data);
+}
+
+// ===== SETTINGS & BACKUP =====
+function openSettings() {
+    document.getElementById('apiKeyInput').value = geminiApiKey;
+    document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+async function saveSettings() {
+    geminiApiKey = document.getElementById('apiKeyInput').value.trim();
+    writeCache(CACHE_API_KEY, geminiApiKey);
+    if (db) await db.ref(`${DB_ROOT}/settings/geminiKey`).set(geminiApiKey);
+    document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
+    closeSettings();
+    showToast('Đã lưu cấu hình lên Firebase!');
+}
+
+function exportData() {
+    const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `thuchi_firebase_${getTodayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+        try {
+            const list = JSON.parse(ev.target.result);
+            if (!Array.isArray(list)) return showToast('File không đúng định dạng!');
+            const map = {};
+            list.forEach(item => {
+                const id = String(item.id || Date.now() + Math.random());
+                map[id] = { ...item, id, amount: Number(item.amount) || 0 };
+            });
+            if (db) await db.ref(`${DB_ROOT}/transactions`).set(map);
+            transactions = Object.values(map);
+            writeCache(CACHE_TX_KEY, transactions);
+            renderAll();
+            closeSettings();
+            showToast('Đã nhập dữ liệu lên Firebase!');
+        } catch {
+            showToast('Lỗi đọc file JSON!');
+        }
+    };
+    reader.readAsText(file);
+}
+
+init();
