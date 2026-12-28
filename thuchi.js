@@ -1,4 +1,4 @@
-// ===== FIREBASE CONFIG (Đổi sang project RTDB hiện tại của bạn) =====
+// ===== FIREBASE CONFIG (Dùng chung RTDB hiện tại) =====
 const FIREBASE_CONFIG = {
     databaseURL: 'https://db-ht-roomhub-default-rtdb.asia-southeast1.firebasedatabase.app'
 };
@@ -38,6 +38,7 @@ let currentMonth = new Date().getMonth();
 let currentYear = new Date().getFullYear();
 let currentFilter = 'all';
 let parsedAiData = null;
+let discoveredModelsCache = null;
 
 // ===== SPEECH RECOGNITION =====
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -158,7 +159,7 @@ function showToast(msg) {
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => el.classList.add('hidden'), 3800);
+    showToast._timer = setTimeout(() => el.classList.add('hidden'), 4200);
 }
 
 // ===== NAVIGATION & MONTH =====
@@ -478,11 +479,41 @@ function extractJsonObject(rawText) {
     return JSON.parse(clean.slice(start, end + 1));
 }
 
+async function discoverGeminiModels(apiKey) {
+    if (Array.isArray(discoveredModelsCache) && discoveredModelsCache.length) {
+        return discoveredModelsCache;
+    }
+    try {
+        const res = await fetch(
+            `[https://generativelanguage.googleapis.com/v1beta/models?key=$](https://generativelanguage.googleapis.com/v1beta/models?key=$){encodeURIComponent(apiKey)}`
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !Array.isArray(data.models)) return [];
+
+        const list = data.models
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => String(m.name || '').replace(/^models\//, ''))
+            .filter(Boolean)
+            .sort((a, b) => {
+                const score = (name) => (name.includes('flash') ? 0 : 1) + (name.includes('lite') ? 0.5 : 0);
+                return score(a) - score(b);
+            });
+
+        discoveredModelsCache = list;
+        return list;
+    } catch (err) {
+        console.warn('ListModels failed:', err);
+        return [];
+    }
+}
+
 async function callGeminiGenerateContent(apiKey, prompt) {
+    const discovered = await discoverGeminiModels(apiKey);
+    const candidates = [...new Set([...discovered, ...GEMINI_MODELS])];
     let lastError = null;
 
-    for (const model of GEMINI_MODELS) {
-        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    for (const model of candidates) {
+        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -492,17 +523,19 @@ async function callGeminiGenerateContent(apiKey, prompt) {
             })
         });
 
-        const data = await res.json().catch(() => ({}));
+        const rawBody = await res.text().catch(() => '');
+        let data = {};
+        try { data = rawBody ? JSON.parse(rawBody) : {}; } catch {}
+
         if (res.ok) {
             return { data, model };
         }
 
-        lastError = new Error(data.error?.message || `HTTP ${res.status}`);
-        const isModelUnavailable =
-            res.status === 404 ||
-            /no longer available|not found|not supported|deprecated/i.test(lastError.message);
+        const msg = data?.error?.message || rawBody || `HTTP ${res.status}`;
+        console.error('Gemini error:', { model, status: res.status, url, msg });
+        lastError = new Error(`HTTP ${res.status} (${model}): ${msg}`);
 
-        if (!isModelUnavailable) {
+        if (res.status !== 404 && res.status !== 405 && !/no longer available|not found|not supported|deprecated/i.test(msg)) {
             throw lastError;
         }
     }
@@ -600,7 +633,11 @@ function openSettings() {
 function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
 
 async function saveSettings() {
-    geminiApiKey = document.getElementById('apiKeyInput').value.trim();
+    const nextKey = document.getElementById('apiKeyInput').value.trim();
+    if (nextKey !== geminiApiKey) {
+        discoveredModelsCache = null;
+    }
+    geminiApiKey = nextKey;
     writeCache(CACHE_API_KEY, geminiApiKey);
     try {
         if (db) await db.ref(`${DB_ROOT}/settings/geminiKey`).set(geminiApiKey);
