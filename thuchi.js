@@ -6,6 +6,12 @@ const DB_ROOT = 'thuchi';
 const CACHE_TX_KEY = 'qltc_cache_transactions';
 const CACHE_API_KEY = 'qltc_cache_gemini_key';
 
+const GEMINI_MODELS = [
+    'gemini-3.8-flash',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite'
+];
+
 const CATEGORIES = {
     expense: [
         { name: 'Ăn uống', icon: 'fa-utensils', color: 'text-orange-600 bg-orange-100' },
@@ -33,7 +39,7 @@ let currentYear = new Date().getFullYear();
 let currentFilter = 'all';
 let parsedAiData = null;
 
-// Speech Recognition
+// ===== SPEECH RECOGNITION =====
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isRecording = false;
@@ -86,18 +92,23 @@ function setSyncBadge(text, ok = true) {
 // ===== FIREBASE INIT & SYNC =====
 function initFirebase() {
     try {
+        if (!window.firebase) {
+            setSyncBadge('Thiếu SDK', false);
+            return;
+        }
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         db = firebase.database();
 
         db.ref('.info/connected').on('value', (snap) => {
-            setSyncBadge(snap.val() ? 'Firebase Online' : 'Offline Cache', Boolean(snap.val()));
+            const online = Boolean(snap.val());
+            setSyncBadge(online ? 'Firebase Online' : 'Offline Cache', online);
         });
 
         db.ref(`${DB_ROOT}/transactions`).on('value', (snap) => {
             const val = snap.val() || {};
             transactions = Object.entries(val).map(([id, item]) => ({
                 ...item,
-                id: item.id ?? id
+                id: item?.id ?? id
             }));
             writeCache(CACHE_TX_KEY, transactions);
             renderAll();
@@ -107,7 +118,7 @@ function initFirebase() {
         });
 
         db.ref(`${DB_ROOT}/settings/geminiKey`).on('value', (snap) => {
-            const key = (snap.val() || '').trim();
+            const key = String(snap.val() || '').trim();
             if (key) {
                 geminiApiKey = key;
                 writeCache(CACHE_API_KEY, key);
@@ -123,7 +134,7 @@ function initFirebase() {
 // ===== INIT & UI HELPERS =====
 function init() {
     transactions = readCache(CACHE_TX_KEY, []);
-    geminiApiKey = readCache(CACHE_API_KEY, '');
+    geminiApiKey = String(readCache(CACHE_API_KEY, '') || '').trim();
     document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
     updateMonthLabel();
     renderAll();
@@ -131,18 +142,23 @@ function init() {
 }
 
 function formatMoney(num) {
-    return new Intl.NumberFormat('vi-VN').format(num || 0) + ' ₫';
+    return new Intl.NumberFormat('vi-VN').format(Number(num) || 0) + ' ₫';
 }
 
 function getTodayStr() {
-    return new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
 }
 
 function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.remove('hidden');
-    setTimeout(() => el.classList.add('hidden'), 2600);
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.add('hidden'), 3800);
 }
 
 // ===== NAVIGATION & MONTH =====
@@ -178,17 +194,25 @@ function setFilter(f) {
 }
 
 // ===== RENDER =====
+function parseTxDate(dateStr) {
+    const parts = String(dateStr || '').split('-');
+    if (parts.length === 3) {
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+    return new Date(dateStr);
+}
+
 function getMonthTransactions() {
     return transactions.filter(t => {
-        const d = new Date(t.date);
-        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-    }).sort((a, b) => new Date(b.date) - new Date(a.date) || String(b.id).localeCompare(String(a.id)));
+        const d = parseTxDate(t.date);
+        return !Number.isNaN(d.getTime()) && d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    }).sort((a, b) => parseTxDate(b.date) - parseTxDate(a.date) || String(b.id).localeCompare(String(a.id)));
 }
 
 function renderAll() {
     const monthTx = getMonthTransactions();
-    const income = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
-    const expense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+    const income = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+    const expense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
     document.getElementById('totalIncome').textContent = formatMoney(income);
     document.getElementById('totalExpense').textContent = formatMoney(expense);
     document.getElementById('totalBalance').textContent = formatMoney(income - expense);
@@ -197,8 +221,16 @@ function renderAll() {
 }
 
 function getCategoryMeta(type, catName) {
-    const list = CATEGORIES[type] || [];
+    const list = CATEGORIES[type] || CATEGORIES.expense;
     return list.find(c => c.name === catName) || list[list.length - 1];
+}
+
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 }
 
 function renderTransactions() {
@@ -209,8 +241,8 @@ function renderTransactions() {
     if (currentFilter !== 'all') list = list.filter(t => t.type === currentFilter);
     if (query) {
         list = list.filter(t =>
-            (t.note || '').toLowerCase().includes(query) ||
-            (t.category || '').toLowerCase().includes(query)
+            String(t.note || '').toLowerCase().includes(query) ||
+            String(t.category || '').toLowerCase().includes(query)
         );
     }
 
@@ -229,21 +261,21 @@ function renderTransactions() {
     container.innerHTML = list.map(t => {
         const meta = getCategoryMeta(t.type, t.category);
         const isIncome = t.type === 'income';
-        const dateFmt = String(t.date).split('-').reverse().join('/');
+        const dateFmt = String(t.date || '').split('-').reverse().join('/');
         return `
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center gap-3 active:bg-slate-50 transition">
             <div class="w-11 h-11 rounded-2xl ${meta.color} flex items-center justify-center shrink-0">
                 <i class="fa-solid ${meta.icon}"></i>
             </div>
-            <div class="flex-1 min-w-0" onclick="editTransaction('${t.id}')">
-                <p class="text-sm font-bold text-slate-800 truncate">${t.note}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">${t.category} • ${dateFmt}</p>
+            <div class="flex-1 min-w-0" onclick="editTransaction('${escapeHtml(t.id)}')">
+                <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(t.note)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(t.category)} • ${escapeHtml(dateFmt)}</p>
             </div>
             <div class="text-right shrink-0">
                 <p class="text-sm font-extrabold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
-                    ${isIncome ? '+' : '-'}${new Intl.NumberFormat('vi-VN').format(t.amount)} ₫
+                    ${isIncome ? '+' : '-'}${new Intl.NumberFormat('vi-VN').format(Number(t.amount) || 0)} ₫
                 </p>
-                <button onclick="deleteTransaction('${t.id}')" class="text-[11px] text-slate-400 hover:text-rose-500 mt-0.5 px-1">
+                <button onclick="deleteTransaction('${escapeHtml(t.id)}')" class="text-[11px] text-slate-400 hover:text-rose-500 mt-0.5 px-1">
                     <i class="fa-regular fa-trash-can"></i> Xóa
                 </button>
             </div>
@@ -260,13 +292,16 @@ function renderStats() {
 function renderStatsGroup(type, list, elementId, barColor) {
     const el = document.getElementById(elementId);
     const filtered = list.filter(t => t.type === type);
-    const total = filtered.reduce((s, t) => s + Number(t.amount), 0);
+    const total = filtered.reduce((s, t) => s + Number(t.amount || 0), 0);
     if (!total) {
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Chưa có dữ liệu</p>`;
         return;
     }
     const grouped = {};
-    filtered.forEach(t => { grouped[t.category] = (grouped[t.category] || 0) + Number(t.amount); });
+    filtered.forEach(t => {
+        const cat = t.category || 'Khác';
+        grouped[cat] = (grouped[cat] || 0) + Number(t.amount || 0);
+    });
     el.innerHTML = Object.entries(grouped)
         .sort((a, b) => b[1] - a[1])
         .map(([cat, amt]) => {
@@ -274,7 +309,7 @@ function renderStatsGroup(type, list, elementId, barColor) {
             return `
             <div class="space-y-1">
                 <div class="flex justify-between text-xs font-medium">
-                    <span class="text-slate-700">${cat} (${pct}%)</span>
+                    <span class="text-slate-700">${escapeHtml(cat)} (${pct}%)</span>
                     <span class="font-bold text-slate-900">${formatMoney(amt)}</span>
                 </div>
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -287,7 +322,11 @@ function renderStatsGroup(type, list, elementId, barColor) {
 // ===== CRUD WITH FIREBASE =====
 async function upsertTransaction(tx) {
     const id = String(tx.id || Date.now());
-    const payload = { ...tx, id, amount: Number(tx.amount) };
+    const payload = {
+        ...tx,
+        id,
+        amount: Math.max(0, Math.round(Number(tx.amount) || 0))
+    };
     if (db) {
         await db.ref(`${DB_ROOT}/transactions/${id}`).set(payload);
     } else {
@@ -300,8 +339,10 @@ async function upsertTransaction(tx) {
 
 function populateCategories(type, selected = '') {
     const sel = document.getElementById('txCategory');
-    sel.innerHTML = CATEGORIES[type].map(c =>
-        `<option value="${c.name}" ${c.name === selected ? 'selected' : ''}>${c.name}</option>`
+    const list = CATEGORIES[type] || CATEGORIES.expense;
+    const matched = list.some(c => c.name === selected) ? selected : list[list.length - 1].name;
+    sel.innerHTML = list.map(c =>
+        `<option value="${escapeHtml(c.name)}" ${c.name === matched ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
     ).join('');
 }
 
@@ -323,7 +364,7 @@ function openManualModal(prefill = null) {
     document.getElementById('manualModal').classList.remove('hidden');
     document.getElementById('txId').value = prefill?.id || '';
     document.getElementById('manualModalTitle').textContent = prefill?.id ? 'Chỉnh sửa phiếu' : 'Thêm phiếu thu chi';
-    const type = prefill?.type || 'expense';
+    const type = prefill?.type === 'income' ? 'income' : 'expense';
     setFormType(type);
     populateCategories(type, prefill?.category || '');
     document.getElementById('txAmount').value = prefill?.amount || '';
@@ -336,16 +377,20 @@ function closeManualModal() { document.getElementById('manualModal').classList.a
 async function handleManualSubmit(e) {
     e.preventDefault();
     const id = document.getElementById('txId').value || String(Date.now());
-    await upsertTransaction({
-        id,
-        type: document.getElementById('txType').value,
-        amount: Number(document.getElementById('txAmount').value),
-        category: document.getElementById('txCategory').value,
-        date: document.getElementById('txDate').value,
-        note: document.getElementById('txNote').value.trim()
-    });
-    closeManualModal();
-    showToast('Đã đồng bộ phiếu lên Firebase!');
+    try {
+        await upsertTransaction({
+            id,
+            type: document.getElementById('txType').value,
+            amount: Number(document.getElementById('txAmount').value),
+            category: document.getElementById('txCategory').value,
+            date: document.getElementById('txDate').value,
+            note: document.getElementById('txNote').value.trim()
+        });
+        closeManualModal();
+        showToast('Đã đồng bộ phiếu lên Firebase!');
+    } catch (err) {
+        showToast('Lỗi lưu phiếu: ' + err.message);
+    }
 }
 
 function editTransaction(id) {
@@ -355,17 +400,21 @@ function editTransaction(id) {
 
 async function deleteTransaction(id) {
     if (!confirm('Bạn có chắc muốn xóa giao dịch này?')) return;
-    if (db) {
-        await db.ref(`${DB_ROOT}/transactions/${id}`).remove();
-    } else {
-        transactions = transactions.filter(t => String(t.id) !== String(id));
-        writeCache(CACHE_TX_KEY, transactions);
-        renderAll();
+    try {
+        if (db) {
+            await db.ref(`${DB_ROOT}/transactions/${id}`).remove();
+        } else {
+            transactions = transactions.filter(t => String(t.id) !== String(id));
+            writeCache(CACHE_TX_KEY, transactions);
+            renderAll();
+        }
+        showToast('Đã xóa giao dịch');
+    } catch (err) {
+        showToast('Lỗi xóa phiếu: ' + err.message);
     }
-    showToast('Đã xóa giao dịch');
 }
 
-// ===== VOICE & GEMINI =====
+// ===== VOICE & GEMINI AI =====
 function openVoiceModal() {
     document.getElementById('voiceModal').classList.remove('hidden');
     document.getElementById('aiPreview').classList.add('hidden');
@@ -404,6 +453,63 @@ function stopRecordingUI() {
     document.getElementById('voiceStatus').textContent = 'Đã dừng thu âm. Nhấn phân tích bằng AI.';
 }
 
+function normalizeAmount(val) {
+    if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val);
+    const cleaned = String(val || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!cleaned) return 0;
+    if (/^\d+(\.\d{3})+$/.test(cleaned)) {
+        return Number(cleaned.replace(/\./g, ''));
+    }
+    const num = Number(cleaned.replace(/,/g, ''));
+    return Number.isFinite(num) ? Math.round(num) : 0;
+}
+
+function extractJsonObject(rawText) {
+    const clean = String(rawText || '')
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+    const start = clean.indexOf('{');
+    const end = clean.lastIndexOf('}');
+    if (start === -1 || end === -1) {
+        throw new Error('Không đọc được JSON từ phản hồi Gemini.');
+    }
+    return JSON.parse(clean.slice(start, end + 1));
+}
+
+async function callGeminiGenerateContent(apiKey, prompt) {
+    let lastError = null;
+
+    for (const model of GEMINI_MODELS) {
+        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json' }
+            })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+            return { data, model };
+        }
+
+        lastError = new Error(data.error?.message || `HTTP ${res.status}`);
+        const isModelUnavailable =
+            res.status === 404 ||
+            /no longer available|not found|not supported|deprecated/i.test(lastError.message);
+
+        if (!isModelUnavailable) {
+            throw lastError;
+        }
+    }
+
+    throw lastError || new Error('Không gọi được Gemini API');
+}
+
 async function analyzeWithGemini() {
     const text = document.getElementById('voiceText').value.trim();
     if (!text) return showToast('Vui lòng nói hoặc nhập nội dung!');
@@ -418,28 +524,35 @@ async function analyzeWithGemini() {
     btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI đang phân tích...`;
 
     const today = getTodayStr();
-    const prompt = `Bạn là trợ lý kế toán cá nhân. Phân tích câu: "${text}". Ngày hôm nay: ${today}.
-Danh mục chi: ${CATEGORIES.expense.map(c => c.name).join(', ')}.
-Danh mục thu: ${CATEGORIES.income.map(c => c.name).join(', ')}.
-Trả về JSON: {"type":"expense|income","amount":number,"category":"string","date":"YYYY-MM-DD","note":"string"}`;
+    const expenseCats = CATEGORIES.expense.map(c => c.name).join(', ');
+    const incomeCats = CATEGORIES.income.map(c => c.name).join(', ');
+
+    const prompt = `Bạn là trợ lý kế toán cá nhân. Hãy phân tích câu sau và trả về DUY NHẤT một JSON object hợp lệ:
+Câu: "${text}"
+Ngày hôm nay: ${today}
+Danh mục chi hợp lệ: ${expenseCats}
+Danh mục thu hợp lệ: ${incomeCats}
+Định dạng:
+{"type":"expense|income","amount":number,"category":"string","date":"YYYY-MM-DD","note":"string"}`;
 
     try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: 'application/json' }
-            })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'Lỗi Gemini API');
+        const { data, model } = await callGeminiGenerateContent(geminiApiKey, prompt);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Gemini không trả về nội dung phân tích.');
 
-        parsedAiData = JSON.parse(data.candidates[0].content.parts[0].text);
-        parsedAiData.type = parsedAiData.type === 'income' ? 'income' : 'expense';
-        parsedAiData.amount = Number(parsedAiData.amount) || 0;
-        parsedAiData.date = parsedAiData.date || today;
-        parsedAiData.note = parsedAiData.note || text;
+        const obj = extractJsonObject(rawText);
+        const type = obj.type === 'income' ? 'income' : 'expense';
+        const validCats = CATEGORIES[type].map(c => c.name);
+        const category = validCats.includes(obj.category) ? obj.category : 'Khác';
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(String(obj.date || '')) ? obj.date : today;
+
+        parsedAiData = {
+            type,
+            amount: normalizeAmount(obj.amount),
+            category,
+            date,
+            note: String(obj.note || text).trim()
+        };
 
         const isInc = parsedAiData.type === 'income';
         const prevType = document.getElementById('prevType');
@@ -450,6 +563,7 @@ Trả về JSON: {"type":"expense|income","amount":number,"category":"string","d
         document.getElementById('prevDate').textContent = parsedAiData.date.split('-').reverse().join('/');
         document.getElementById('prevNote').textContent = parsedAiData.note;
         document.getElementById('aiPreview').classList.remove('hidden');
+        document.getElementById('voiceStatus').textContent = `Đã phân tích bằng ${model}`;
     } catch (err) {
         showToast('Lỗi AI: ' + err.message);
     } finally {
@@ -460,9 +574,14 @@ Trả về JSON: {"type":"expense|income","amount":number,"category":"string","d
 
 async function saveAiTransaction() {
     if (!parsedAiData) return;
-    await upsertTransaction({ id: String(Date.now()), ...parsedAiData });
-    closeVoiceModal();
-    showToast('Đã lưu phiếu AI lên Firebase!');
+    try {
+        await upsertTransaction({ id: String(Date.now()), ...parsedAiData });
+        parsedAiData = null;
+        closeVoiceModal();
+        showToast('Đã lưu phiếu AI lên Firebase!');
+    } catch (err) {
+        showToast('Lỗi lưu phiếu AI: ' + err.message);
+    }
 }
 
 function editAiTransaction() {
@@ -483,10 +602,14 @@ function closeSettings() { document.getElementById('settingsModal').classList.ad
 async function saveSettings() {
     geminiApiKey = document.getElementById('apiKeyInput').value.trim();
     writeCache(CACHE_API_KEY, geminiApiKey);
-    if (db) await db.ref(`${DB_ROOT}/settings/geminiKey`).set(geminiApiKey);
-    document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
-    closeSettings();
-    showToast('Đã lưu cấu hình lên Firebase!');
+    try {
+        if (db) await db.ref(`${DB_ROOT}/settings/geminiKey`).set(geminiApiKey);
+        document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
+        closeSettings();
+        showToast('Đã lưu cấu hình lên Firebase!');
+    } catch (err) {
+        showToast('Đã lưu cache, lỗi Firebase: ' + err.message);
+    }
 }
 
 function exportData() {
@@ -508,9 +631,9 @@ function importData(e) {
             const list = JSON.parse(ev.target.result);
             if (!Array.isArray(list)) return showToast('File không đúng định dạng!');
             const map = {};
-            list.forEach(item => {
-                const id = String(item.id || Date.now() + Math.random());
-                map[id] = { ...item, id, amount: Number(item.amount) || 0 };
+            list.forEach((item, idx) => {
+                const id = String(item.id || `${Date.now()}_${idx}`);
+                map[id] = { ...item, id, amount: normalizeAmount(item.amount) };
             });
             if (db) await db.ref(`${DB_ROOT}/transactions`).set(map);
             transactions = Object.values(map);
