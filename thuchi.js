@@ -614,12 +614,16 @@ async function discoverGeminiModels(apiKey) {
 }
 
 async function callGeminiGenerateContent(apiKey, prompt) {
-    const discovered = await discoverGeminiModels(apiKey);
-    const candidates = [...new Set([...GEMINI_MODELS, ...discovered])];
+    const cleanKey = String(apiKey || '').trim();
+    if (!cleanKey) throw new Error('Thiếu Gemini API Key');
+
+    const candidates = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
     let lastError = null;
 
     for (const model of candidates) {
-        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const url = `${endpoint}?key=${encodeURIComponent(cleanKey)}`;
+
         const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -633,15 +637,18 @@ async function callGeminiGenerateContent(apiKey, prompt) {
         let data = {};
         try { data = rawBody ? JSON.parse(rawBody) : {}; } catch {}
 
-        if (res.ok) {
-            return { data, model };
-        }
+        if (res.ok) return { data, model };
 
-        const msg = data?.error?.message || rawBody || `HTTP ${res.status}`;
-        console.error('[Gemini]', { model, status: res.status, url, msg });
+        const isHtml405 = /<title>\s*405\s+Not\s+Allowed/i.test(rawBody);
+        const msg = isHtml405
+            ? 'Bị chặn/sai phương thức ở lớp proxy hoặc mạng (405 Not Allowed)'
+            : (data?.error?.message || rawBody.slice(0, 140) || `HTTP ${res.status}`);
+
+        console.error('[Gemini]', { model, status: res.status, endpoint, msg });
         lastError = new Error(`HTTP ${res.status} (${model}): ${msg}`);
 
-        if (res.status !== 404 && res.status !== 405 && !/no longer available|not found|not supported|deprecated/i.test(msg)) {
+        if (res.status === 405) throw lastError;
+        if (res.status !== 404 && !/no longer available|not found|not supported|deprecated/i.test(msg)) {
             throw lastError;
         }
     }
