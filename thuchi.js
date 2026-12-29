@@ -766,7 +766,7 @@ async function callGeminiParts(apiKey, parts) {
     const models = GEMINI_MODELS;
 
     for (const model of models) {
-        const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
         const abort = new AbortController();
         const timer = setTimeout(() => abort.abort(), timeout);
         const generationConfig = { responseMimeType: 'application/json' };
