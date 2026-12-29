@@ -7,8 +7,8 @@ const CACHE_TX_KEY = 'qltc_cache_transactions';
 const CACHE_API_KEY = 'qltc_cache_gemini_key';
 
 const GEMINI_MODELS = [
-    'gemini-3.5-flash-lite',
     'gemini-3.8-flash',
+    'gemini-3.5-flash-lite',
     'gemini-2.5-flash',
     'gemini-2.5-flash-lite'
 ];
@@ -40,6 +40,7 @@ let currentYear = new Date().getFullYear();
 let currentFilter = 'all';
 let parsedAiData = null;
 let discoveredModelsCache = null;
+let lastGoodModel = null;
 
 // ===== TRẠNG THÁI TRỢ LÝ GIỌNG NÓI =====
 let assistantMode = false;
@@ -47,7 +48,13 @@ let awaitingConfirm = false;
 let isSpeaking = false;
 let silenceTimer = null;
 
-// ===== SPEECH RECOGNITION =====
+// ===== AUDIO RECORDER (GỬI ÂM THANH GỐC CHO GEMINI) =====
+const USE_AUDIO_GEMINI = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+let mediaRecorder = null;
+let audioChunks = [];
+let activeAudioStream = null;
+
+// ===== SPEECH RECOGNITION (FALLBACK KHI KHÔNG DÙNG ĐƯỢC MEDIARECORDER) =====
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isRecording = false;
@@ -61,7 +68,7 @@ if (SpeechRecognition) {
     recognition.onresult = (event) => {
         let finalText = '';
         let interimText = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
+        for (let i = 0; i < event.results.length; i++) {
             const chunk = event.results[i][0].transcript;
             if (event.results[i].isFinal) finalText += chunk + ' ';
             else interimText += chunk;
@@ -453,21 +460,8 @@ async function deleteTransaction(id) {
 
 // ===== VOICE ASSISTANT & GEMINI AI =====
 function preprocessVietnameseVoice(raw) {
-    let text = String(raw || '').trim();
-    if (!text) return '';
-
-    const replacements = [
-        [/\b(\d+)\s*(k|ca|cành|ngàn|nghìn)\b/gi, (_, n) => `${Number(n) * 1000} đồng`],
-        [/\b(\d+)\s*(xị|lít)\b/gi, (_, n) => `${Number(n) * 100000} đồng`],
-        [/\b(\d+)\s*(củ|chai)\b/gi, (_, n) => `${Number(n) * 1000000} đồng`],
-        [/\b(\d+)\s*(tr|triệu)\s*(\d+)\b/gi, (_, tr, _u, le) => `${Number(tr) * 1000000 + Number(le) * 100000} đồng`],
-        [/\bnửa\s*(triệu|củ)\b/gi, '500000 đồng']
-    ];
-
-    for (const [pattern, repl] of replacements) {
-        text = text.replace(pattern, repl);
-    }
-    return text;
+    // Không tự đổi tiền bằng regex (dễ sai: "2 chai bia", "2 triệu 500 nghìn"), để Gemini hiểu theo ngữ cảnh
+    return String(raw || '').normalize('NFC').replace(/\s+/g, ' ').trim();
 }
 
 function speakVietnamese(text, onDone) {
@@ -496,9 +490,9 @@ function openVoiceModal() {
     awaitingConfirm = false;
     assistantMode = true;
 
-    const welcome = 'Mời bạn nói giao dịch cần ghi.';
+    const welcome = 'Mời bạn nói giao dịch cần ghi, nói xong mình sẽ tự gửi.';
     document.getElementById('voiceStatus').textContent = welcome;
-    if (SpeechRecognition) {
+    if (USE_AUDIO_GEMINI || SpeechRecognition) {
         speakVietnamese(welcome, () => {
             if (assistantMode) startListening();
         });
@@ -512,51 +506,180 @@ function closeVoiceModal() {
     awaitingConfirm = false;
     clearTimeout(silenceTimer);
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    if (isRecording && recognition) recognition.stop();
+    stopActiveRecording(false);
     document.getElementById('voiceModal').classList.add('hidden');
 }
 
-function startListening() {
-    if (!SpeechRecognition || isSpeaking || isRecording) return;
+function setMicRecordingUI(active, statusText) {
+    isRecording = active;
+    const micBtn = document.getElementById('micBtn');
+    if (active) {
+        micBtn.classList.add('bg-rose-500', 'pulse-ring');
+        micBtn.classList.remove('bg-brand-600');
+    } else {
+        micBtn.classList.remove('bg-rose-500', 'pulse-ring');
+        micBtn.classList.add('bg-brand-600');
+    }
+    if (statusText) document.getElementById('voiceStatus').textContent = statusText;
+}
+
+function stopActiveRecording(shouldProcess = true) {
+    clearTimeout(silenceTimer);
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder._shouldProcess = shouldProcess;
+        mediaRecorder.stop();
+    }
+    if (activeAudioStream) {
+        activeAudioStream.getTracks().forEach(t => t.stop());
+        activeAudioStream = null;
+    }
+    if (recognition && isRecording) {
+        try { recognition.stop(); } catch {}
+    }
+    setMicRecordingUI(false, shouldProcess ? 'Đã dừng thu âm. Đang xử lý...' : '');
+}
+
+let isStarting = false;
+
+// Tự gửi khi người dùng ngừng nói khoảng 1,8 giây
+function watchSilence(stream, recorder) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    ctx.resume().catch(() => {});
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    const startedAt = Date.now();
+    let floor = 0.02, voiced = 0, lastVoice = 0;
+    const timer = setInterval(() => {
+        if (recorder.state !== 'recording') {
+            clearInterval(timer);
+            ctx.close().catch(() => {});
+            return;
+        }
+        analyser.getFloatTimeDomainData(buf);
+        const rms = Math.sqrt(buf.reduce((a, v) => a + v * v, 0) / buf.length);
+        if (rms > 0) floor = Math.min(floor, rms);
+        const now = Date.now();
+        if (rms > Math.max(0.015, floor * 3)) { voiced++; lastVoice = now; }
+        if ((voiced >= 3 && now - lastVoice > 1800) || now - startedAt > 30000) stopActiveRecording(true);
+    }, 100);
+}
+
+// Đổi sang WAV 16kHz mono: định dạng Gemini hỗ trợ chính thức
+async function toWav(blob) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    let decoded;
+    try { decoded = await ctx.decodeAudioData(await blob.arrayBuffer()); }
+    finally { ctx.close().catch(() => {}); }
+    const rate = 16000;
+    const off = new OfflineAudioContext(1, Math.ceil(decoded.duration * rate), rate);
+    const src = off.createBufferSource();
+    src.buffer = decoded;
+    src.connect(off.destination);
+    src.start();
+    const pcm = (await off.startRendering()).getChannelData(0);
+    const view = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const str = (o, t) => [...t].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); view.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    str(36, 'data'); view.setUint32(40, pcm.length * 2, true);
+    pcm.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+    return new Blob([view], { type: 'audio/wav' });
+}
+
+async function startListening() {
+    if (isSpeaking || isRecording || isStarting) return;
+    isStarting = true;
+    try { await beginCapture(); } finally { isStarting = false; }
+}
+
+async function beginCapture() {
+
+    if (USE_AUDIO_GEMINI) {
+        try {
+            audioChunks = [];
+            activeAudioStream = await navigator.mediaDevices.getUserMedia({
+                audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            });
+            if (!assistantMode) {
+                activeAudioStream.getTracks().forEach(t => t.stop());
+                return;
+            }
+            const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+            mediaRecorder = new MediaRecorder(activeAudioStream, { mimeType });
+            mediaRecorder._mimeType = mimeType;
+            mediaRecorder._shouldProcess = true;
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) audioChunks.push(e.data);
+            };
+            mediaRecorder.onstop = async () => {
+                const shouldProcess = mediaRecorder._shouldProcess;
+                if (activeAudioStream) {
+                    activeAudioStream.getTracks().forEach(t => t.stop());
+                    activeAudioStream = null;
+                }
+                if (!shouldProcess || !assistantMode) return;
+                const blob = new Blob(audioChunks, { type: mediaRecorder._mimeType || 'audio/mp4' });
+                if (blob.size < 400) return;
+                let audio = blob;
+                try { audio = await toWav(blob); } catch (e) { console.warn('Không đổi được WAV:', e); }
+                await analyzeAudioWithGemini(audio, audio.type.split(';')[0]);
+            };
+
+            mediaRecorder.start();
+            watchSilence(activeAudioStream, mediaRecorder);
+            setMicRecordingUI(true, awaitingConfirm
+                ? 'Đang thu âm xác nhận... Nói xong cứ im lặng là tự gửi.'
+                : 'Đang thu âm... Nói xong cứ im lặng là tự gửi.');
+            return;
+        } catch (err) {
+            console.warn('MediaRecorder fallback to SpeechRecognition:', err);
+        }
+    }
+
+    if (!SpeechRecognition) return;
     try {
         document.getElementById('voiceText').value = '';
         recognition.start();
-        isRecording = true;
-        const micBtn = document.getElementById('micBtn');
-        micBtn.classList.add('bg-rose-500', 'pulse-ring');
-        micBtn.classList.remove('bg-brand-600');
-        document.getElementById('voiceStatus').textContent = awaitingConfirm
+        setMicRecordingUI(true, awaitingConfirm
             ? 'Đang nghe xác nhận (nói "Xác nhận", "Hủy", hoặc sửa số tiền)...'
-            : 'Đang lắng nghe...';
+            : 'Đang lắng nghe...');
     } catch (e) {
         console.warn('Start mic error:', e);
     }
 }
 
 function toggleRecording() {
-    if (!SpeechRecognition) return showToast('Trình duyệt không hỗ trợ Web Speech API');
+    if (!USE_AUDIO_GEMINI && !SpeechRecognition) {
+        return showToast('Trình duyệt không hỗ trợ thu âm trực tiếp');
+    }
     if (isRecording) {
-        recognition.stop();
+        stopActiveRecording(true);
     } else {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        isSpeaking = false;
         assistantMode = true;
         startListening();
     }
 }
 
 function stopRecordingUI() {
-    isRecording = false;
-    const micBtn = document.getElementById('micBtn');
-    micBtn.classList.remove('bg-rose-500', 'pulse-ring');
-    micBtn.classList.add('bg-brand-600');
-    document.getElementById('voiceStatus').textContent = 'Đã dừng thu âm. Đang xử lý...';
+    setMicRecordingUI(false, 'Đã dừng thu âm. Đang xử lý...');
 }
 
 function detectQuickIntent(text) {
-    const t = text.toLowerCase().trim();
+    // Chỉ khớp khi CẢ CÂU là lệnh. Câu có kèm sửa đổi ("ok nhưng 50k thôi") sẽ để AI xử lý
+    const t = text.normalize('NFC').toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
     if (awaitingConfirm && parsedAiData) {
-        if (/^(xác nhận|đúng rồi|đúng|ok|okay|lưu đi|lưu|chốt|đồng ý|ừ|có)\b/.test(t)) return 'confirm';
-        if (/^(hủy|huỷ|thôi|bỏ|không lưu|xóa đi|đừng lưu)\b/.test(t)) return 'cancel';
+        if (/^(xác nhận|đúng|đúng rồi|ok|okay|ô kê|lưu|lưu đi|lưu lại|chốt|đồng ý|ừ|ừm|có|phải rồi)( (nhé|nha|đi|luôn|rồi))?$/.test(t)) return 'confirm';
+        if (/^(hủy|huỷ|hủy bỏ|thôi|bỏ|bỏ đi|không lưu|xóa đi|xoá đi|đừng lưu)( (nhé|nha|đi|luôn))?$/.test(t)) return 'cancel';
     }
     return null;
 }
@@ -644,50 +767,204 @@ async function discoverGeminiModels(apiKey) {
     }
 }
 
-async function callGeminiGenerateContent(apiKey, prompt) {
+async function callGeminiParts(apiKey, parts) {
     const cleanKey = String(apiKey || '').trim();
     if (!cleanKey) throw new Error('Thiếu Gemini API Key');
 
+    const body = JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+    });
+    const retryable = [404, 429, 500, 502, 503, 504];
     let lastError = null;
 
-    for (const model of GEMINI_MODELS) {
+    // Mỗi model chỉ chờ có giới hạn, chậm hoặc bận thì sang model khác. Ưu tiên model vừa chạy được
+    const timeout = parts.some(p => p.inlineData) ? 15000 : 7000;
+    const models = [...new Set([lastGoodModel, 'gemini-3.5-flash-lite', ...GEMINI_MODELS].filter(Boolean))];
+
+    for (const model of models) {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-        const url = `${endpoint}?key=${encodeURIComponent(cleanKey)}`;
-
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: 'application/json' }
-            })
-        });
-
-        const rawBody = await res.text().catch(() => '');
-        let data = {};
-        try { data = rawBody ? JSON.parse(rawBody) : {}; } catch {}
-
-        if (res.ok) return { data, model };
-
-        const msg = data?.error?.message || rawBody.slice(0, 140) || `HTTP ${res.status}`;
-        console.error('[Gemini]', { model, status: res.status, endpoint, msg });
-        lastError = new Error(`HTTP ${res.status} (${model}): ${msg}`);
-
-        if (res.status === 405) {
-            throw new Error(`HTTP 405 (${model}): Request POST bị chặn ở proxy/SW/mạng`);
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), timeout);
+        try {
+            const res = await fetch(`${endpoint}?key=${encodeURIComponent(cleanKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body,
+                signal: abort.signal
+            });
+            const rawBody = await res.text();
+            let data = {};
+            try { data = rawBody ? JSON.parse(rawBody) : {}; } catch {}
+            if (res.ok) {
+                lastGoodModel = model;
+                return { data, model };
+            }
+            console.warn('[Gemini]', { model, status: res.status, rawBody: rawBody.slice(0, 240) });
+            const error = new Error(`HTTP ${res.status} (${model}): ${data?.error?.message || rawBody.slice(0, 160)}`);
+            if (!retryable.includes(res.status)) throw error;
+            if (res.status !== 404 || !lastError) lastError = error;
+        } catch (err) {
+            if (err.name !== 'AbortError') throw err;
+            lastError = new Error('Máy chủ AI phản hồi quá chậm, bạn thử lại sau nhé.');
+        } finally {
+            clearTimeout(timer);
         }
-        if (res.status !== 404 && !/no longer available|not found|not supported|deprecated/i.test(msg)) {
-            throw lastError;
-        }
+        document.getElementById('voiceStatus').textContent = 'Máy chủ AI đang bận, đang đổi model...';
+    }
+    throw lastError || new Error('Không có model Gemini nào khả dụng.');
+}
+
+// Câu đơn giản kiểu "ăn sáng 150k" được hiểu ngay trên máy. Câu phức tạp trả về null để AI xử lý
+function parseSimple(text) {
+    const t = text.toLowerCase().replace(/[.!]+$/, '');
+    const money = t.match(/(?<![\d.,])(\d+)\s?(k|nghìn|ngàn)(?![\p{L}\d])/u);
+    if (!money || parsedAiData || (t.match(/\d+/g) || []).length !== 1) return null;
+    const has = words => new RegExp(`(?<!\\p{L})(${words})(?!\\p{L})`, 'u').test(t);
+    if (has('qua|kia|mai|tuần|tháng|thứ|thu|nhận|lương|thưởng|bán|được|trả lại|không|đừng|sửa|đổi|hủy|huỷ|rưỡi|triệu|củ|tỷ|và|với')) return null;
+    const rules = [
+        ['ăn sáng|ăn trưa|ăn tối|ăn vặt|phở|bún|cơm', 'Ăn uống'],
+        ['đổ xăng|xăng|gửi xe|taxi|grab bike', 'Đi lại / Xăng xe'],
+        ['tiền điện|tiền nước|tiền mạng|internet', 'Hóa đơn / Điện nước'],
+        ['cà phê|cafe|trà sữa|xem phim', 'Giải trí / Cà phê']
+    ].filter(([words]) => has(words));
+    if (rules.length !== 1) return null;
+    const note = t.replace(money[0], ' ').replace(/(?<!\p{L})(chi|hết|hôm nay)(?!\p{L})/gu, ' ').replace(/\s+/g, ' ').trim();
+    return {
+        intent: 'create',
+        transaction: { type: 'expense', amount: Number(money[1]) * 1000, category: rules[0][1], date: getTodayStr(), note }
+    };
+}
+
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+}
+
+function buildAssistantPrompt(rawInput, normalizedText, isAudio = false) {
+    const today = getTodayStr();
+    const expenseCats = CATEGORIES.expense.map(c => c.name).join(', ');
+    const incomeCats = CATEGORIES.income.map(c => c.name).join(', ');
+    const currentDraft = parsedAiData ? JSON.stringify(parsedAiData) : 'null';
+
+    return `Bạn là trợ lý tài chính cá nhân giao tiếp bằng giọng nói tiếng Việt.
+Ngày hôm nay: ${today}.
+Danh mục chi hợp lệ: ${expenseCats}.
+Danh mục thu hợp lệ: ${incomeCats}.
+Phiếu nháp đang chờ xác nhận hiện tại: ${currentDraft}.
+${isAudio
+    ? 'Hãy nghe kỹ file âm thanh đính kèm để chép lại câu nói và bóc tách ý định.'
+    : `Câu gốc người dùng nói: "${rawInput}"\nCâu đã chuẩn hóa đơn vị tiền: "${normalizedText}"`}
+
+Quy tắc nghe và hiểu:
+- Người dùng nói tiếng Việt, có thể giọng Bắc, Trung hoặc Nam, nói nhanh, chen từ tiếng Anh (Grab, Shopee, cafe).
+- "transcript" chép đúng lời nghe được, đủ dấu, không thêm bớt.
+- Tiền: k/nghìn/ngàn/cành = 1.000; lít/xị = 100.000; củ/chai = 1.000.000; tỷ = 1.000.000.000.
+- "triệu rưỡi" = 1.500.000; "2 triệu 3" = 2.300.000; "trăm rưỡi" = 150.000; "hai lăm nghìn" = 25.000; "một trăm hai" (nói về tiền) = 120.000.
+- Phân biệt đơn vị hàng hoá với tiền: "2 chai bia 40k" là 40.000; "đổ 2 lít xăng" không phải 200.000.
+- Hiểu ngày tương đối: hôm qua, hôm kia, thứ Hai tuần trước.
+- Nếu đang có phiếu nháp và người dùng sửa ("không, 50 nghìn", "đổi sang ăn uống"): intent = update, giữ nguyên các trường khác. Chỉ dùng confirm khi đồng ý mà không sửa gì.
+- Không nghe rõ, chỉ có tiếng ồn hoặc im lặng: intent = chat, confidence = low, KHÔNG được đoán.
+
+Trả về DUY NHẤT JSON:
+{
+  "transcript": "câu người dùng nói",
+  "intent": "create|update|confirm|cancel|chat",
+  "confidence": "high|medium|low",
+  "transaction": {"type":"expense|income","amount":number,"category":"string","date":"YYYY-MM-DD","note":"string"},
+  "reply": "câu tiếng Việt ngắn gọn đọc xác nhận trước khi lưu"
+}`;
+}
+
+async function applyAssistantResult(result, model, fallbackNote = '') {
+    if (result.transcript) {
+        document.getElementById('voiceText').value = result.transcript;
+    }
+    const today = getTodayStr();
+    const intent = result.intent || 'create';
+
+    if (intent === 'confirm' && parsedAiData) {
+        await saveAiTransaction(true);
+        return;
+    }
+    if (intent === 'cancel') {
+        parsedAiData = null;
+        awaitingConfirm = false;
+        document.getElementById('aiPreview').classList.add('hidden');
+        const reply = result.reply || 'Đã hủy phiếu.';
+        document.getElementById('voiceStatus').textContent = reply;
+        speakVietnamese(reply, () => { if (assistantMode) startListening(); });
+        return;
+    }
+    if ((intent === 'create' || intent === 'update') && result.transaction) {
+        const obj = result.transaction;
+        const type = obj.type === 'income' ? 'income' : 'expense';
+        const validCats = CATEGORIES[type].map(c => c.name);
+        parsedAiData = {
+            type,
+            amount: normalizeAmount(obj.amount),
+            category: validCats.includes(obj.category) ? obj.category : 'Khác',
+            date: /^\d{4}-\d{2}-\d{2}$/.test(String(obj.date || '')) ? obj.date : today,
+            note: String(obj.note || result.transcript || fallbackNote).trim()
+        };
+        awaitingConfirm = true;
+        renderAiPreview(parsedAiData);
+
+        const labelType = type === 'income' ? 'khoản thu' : 'khoản chi';
+        const suspicious = parsedAiData.amount === 0 || parsedAiData.amount > 50000000 || result.confidence === 'low';
+        const reply = suspicious
+            ? `Mình nghe chưa chắc số tiền ${formatMoneySpeech(parsedAiData.amount)} cho ${parsedAiData.note}. Bạn nói lại số tiền hoặc nói xác nhận nếu đúng nhé.`
+            : (result.reply || `Bạn muốn ghi ${labelType} ${parsedAiData.note}, số tiền ${formatMoneySpeech(parsedAiData.amount)}, đúng không? Nói xác nhận để lưu nhé.`);
+
+        document.getElementById('voiceStatus').textContent = `${reply} (${model})`;
+        speakVietnamese(reply, () => { if (assistantMode) startListening(); });
+        return;
     }
 
-    throw lastError || new Error('Không gọi được Gemini API');
+    const reply = result.reply || 'Mình chưa nghe rõ giao dịch, bạn nói lại giúp mình nhé.';
+    document.getElementById('voiceStatus').textContent = reply;
+    speakVietnamese(reply, () => { if (assistantMode) startListening(); });
+}
+
+async function analyzeAudioWithGemini(blob, mimeType) {
+    if (!geminiApiKey) {
+        closeVoiceModal();
+        openSettings();
+        return showToast('Vui lòng nhập Gemini API Key trước!');
+    }
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang nghe âm thanh...`;
+    document.getElementById('voiceStatus').textContent = 'Đang gửi âm thanh cho Gemini...';
+    try {
+        const base64Audio = await blobToBase64(blob);
+        const parts = [
+            { text: buildAssistantPrompt('', '', true) },
+            { inlineData: { mimeType, data: base64Audio } }
+        ];
+        const { data, model } = await callGeminiParts(geminiApiKey, parts);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Gemini không trả về nội dung phân tích.');
+        await applyAssistantResult(extractJsonObject(rawText), model);
+    } catch (err) {
+        showToast('Lỗi AI: ' + err.message);
+        document.getElementById('voiceStatus').textContent = 'Lỗi: ' + err.message;
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Phân tích bằng Gemini AI`;
+    }
 }
 
 async function analyzeWithGemini(overrideText = null) {
     const rawInput = (overrideText ?? document.getElementById('voiceText').value).trim();
     const text = preprocessVietnameseVoice(rawInput);
     if (!text) return showToast('Vui lòng nói hoặc nhập nội dung!');
+    const local = parseSimple(text);
+    if (local) return applyAssistantResult(local, 'xử lý tức thì', rawInput);
     if (!geminiApiKey) {
         closeVoiceModal();
         openSettings();
@@ -698,76 +975,11 @@ async function analyzeWithGemini(overrideText = null) {
     btn.disabled = true;
     btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Trợ lý đang xử lý...`;
 
-    const today = getTodayStr();
-    const expenseCats = CATEGORIES.expense.map(c => c.name).join(', ');
-    const incomeCats = CATEGORIES.income.map(c => c.name).join(', ');
-    const currentDraft = parsedAiData ? JSON.stringify(parsedAiData) : 'null';
-
-    const prompt = `Bạn là trợ lý tài chính cá nhân giao tiếp bằng giọng nói tiếng Việt.
-Ngày hôm nay: ${today}.
-Danh mục chi hợp lệ: ${expenseCats}.
-Danh mục thu hợp lệ: ${incomeCats}.
-Phiếu nháp đang chờ xác nhận hiện tại: ${currentDraft}.
-Câu gốc người dùng nói: "${rawInput}"
-Câu đã chuẩn hóa đơn vị tiền: "${text}"
-
-Trả về DUY NHẤT JSON:
-{
-  "intent": "create|update|confirm|cancel|chat",
-  "confidence": "high|medium|low",
-  "transaction": {"type":"expense|income","amount":number,"category":"string","date":"YYYY-MM-DD","note":"string"},
-  "reply": "câu tiếng Việt ngắn gọn đọc xác nhận trước khi lưu"
-}`;
-
     try {
-        const { data, model } = await callGeminiGenerateContent(geminiApiKey, prompt);
+        const { data, model } = await callGeminiParts(geminiApiKey, [{ text: buildAssistantPrompt(rawInput, text, false) }]);
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!rawText) throw new Error('Gemini không trả về nội dung phân tích.');
-
-        const result = extractJsonObject(rawText);
-        const intent = result.intent || 'create';
-
-        if (intent === 'confirm' && parsedAiData) {
-            await saveAiTransaction(true);
-            return;
-        }
-        if (intent === 'cancel') {
-            parsedAiData = null;
-            awaitingConfirm = false;
-            document.getElementById('aiPreview').classList.add('hidden');
-            const reply = result.reply || 'Đã hủy phiếu.';
-            document.getElementById('voiceStatus').textContent = reply;
-            speakVietnamese(reply, () => { if (assistantMode) startListening(); });
-            return;
-        }
-        if ((intent === 'create' || intent === 'update') && result.transaction) {
-            const obj = result.transaction;
-            const type = obj.type === 'income' ? 'income' : 'expense';
-            const validCats = CATEGORIES[type].map(c => c.name);
-            parsedAiData = {
-                type,
-                amount: normalizeAmount(obj.amount),
-                category: validCats.includes(obj.category) ? obj.category : 'Khác',
-                date: /^\d{4}-\d{2}-\d{2}$/.test(String(obj.date || '')) ? obj.date : today,
-                note: String(obj.note || rawInput).trim()
-            };
-            awaitingConfirm = true;
-            renderAiPreview(parsedAiData);
-
-            const labelType = type === 'income' ? 'khoản thu' : 'khoản chi';
-            const suspicious = parsedAiData.amount === 0 || parsedAiData.amount > 50000000 || result.confidence === 'low';
-            const reply = suspicious
-                ? `Mình nghe chưa chắc số tiền ${formatMoneySpeech(parsedAiData.amount)} cho ${parsedAiData.note}. Bạn nói lại số tiền hoặc nói xác nhận nếu đúng nhé.`
-                : (result.reply || `Bạn muốn ghi ${labelType} ${parsedAiData.note}, số tiền ${formatMoneySpeech(parsedAiData.amount)}, đúng không? Nói xác nhận để lưu nhé.`);
-
-            document.getElementById('voiceStatus').textContent = `${reply} (${model})`;
-            speakVietnamese(reply, () => { if (assistantMode) startListening(); });
-            return;
-        }
-
-        const reply = result.reply || 'Mình chưa nghe rõ giao dịch, bạn nói lại giúp mình nhé.';
-        document.getElementById('voiceStatus').textContent = reply;
-        speakVietnamese(reply, () => { if (assistantMode) startListening(); });
+        await applyAssistantResult(extractJsonObject(rawText), model, rawInput);
     } catch (err) {
         showToast('Lỗi AI: ' + err.message);
         document.getElementById('voiceStatus').textContent = 'Lỗi: ' + err.message;
