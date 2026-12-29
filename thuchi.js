@@ -5,12 +5,14 @@ const FIREBASE_CONFIG = {
 const DB_ROOT = 'thuchi';
 const CACHE_TX_KEY = 'qltc_cache_transactions';
 const CACHE_API_KEY = 'qltc_cache_gemini_key';
+const CACHE_PROXY_KEY = 'qltc_cache_gemini_proxy';
+const CACHE_MODE_KEY = 'qltc_cache_voice_mode';
 
 const GEMINI_MODELS = [
-    'gemini-3.8-flash',
     'gemini-3.6-flash',
     'gemini-3.5-flash-lite',
-    'gemini-3.1-flash-lite'
+    'gemini-3.1-flash-lite',
+    'gemini-3.8-flash'
 ];
 
 const CATEGORIES = {
@@ -35,31 +37,29 @@ const CATEGORIES = {
 let db = null;
 let transactions = [];
 let geminiApiKey = '';
+let geminiProxyUrl = '';
+let voiceCaptureMode = 'auto'; // 'auto' | 'audio' | 'speech'
 let currentMonth = new Date().getMonth();
 let currentYear = new Date().getFullYear();
 let currentFilter = 'all';
 let parsedAiData = null;
-let discoveredModelsCache = null;
 
 // ===== TRẠNG THÁI TRỢ LÝ GIỌNG NÓI =====
 let assistantMode = false;
 let awaitingConfirm = false;
 let isSpeaking = false;
+let isStarting = false;
+let isAnalyzingAi = false;
 let silenceTimer = null;
+let preferredModel = null;
 
-// ===== AUDIO RECORDER (GỬI ÂM THANH GỐC CHO GEMINI) =====
-const PREFER_GEMINI_AUDIO = true;
+// ===== AUDIO RECORDER =====
 let mediaRecorder = null;
 let audioChunks = [];
 let activeAudioStream = null;
+let silenceMonitor = null;
 
-function canUseGeminiAudio() {
-    return PREFER_GEMINI_AUDIO
-        && Boolean(geminiApiKey)
-        && Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
-}
-
-// ===== SPEECH RECOGNITION (FALLBACK KHI KHÔNG DÙNG ĐƯỢC MEDIARECORDER) =====
+// ===== SPEECH RECOGNITION =====
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isRecording = false;
@@ -68,39 +68,31 @@ if (SpeechRecognition) {
     recognition = new SpeechRecognition();
     recognition.lang = 'vi-VN';
     recognition.interimResults = true;
-    recognition.continuous = true;
+    recognition.continuous = false;
 
     recognition.onresult = (event) => {
-        let finalText = '';
-        let interimText = '';
+        let combined = '';
         for (let i = 0; i < event.results.length; i++) {
-            const chunk = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalText += chunk + ' ';
-            else interimText += chunk;
+            combined += event.results[i][0].transcript + ' ';
         }
-        const combined = (finalText + interimText).replace(/\s+/g, ' ').trim();
-        document.getElementById('voiceText').value = combined;
-
-        clearTimeout(silenceTimer);
-        silenceTimer = setTimeout(() => {
-            if (isRecording && recognition) recognition.stop();
-        }, 2000);
+        document.getElementById('voiceText').value = combined.replace(/\s+/g, ' ').trim();
     };
     recognition.onend = () => {
         clearTimeout(silenceTimer);
-        stopRecordingUI();
+        stopRecordingUI('Đã dừng thu âm. Đang xử lý...');
         const spoken = document.getElementById('voiceText').value.trim();
         if (assistantMode && spoken && !isSpeaking) {
             handleAssistantTurn(spoken);
         } else if (!spoken) {
-            document.getElementById('voiceStatus').textContent = 'Chưa nghe được, bạn bấm micro để nói lại.';
+            document.getElementById('voiceStatus').textContent = 'Chưa nghe được, bấm micro để nói lại.';
         }
     };
     recognition.onerror = (event) => {
         clearTimeout(silenceTimer);
-        stopRecordingUI();
-        document.getElementById('voiceStatus').textContent = 'Chưa nghe được, bạn bấm micro để nói lại.';
-        if (event.error !== 'no-speech' && event.error !== 'aborted') showToast('Không thể nhận diện giọng nói: ' + event.error);
+        stopRecordingUI('Chưa nghe được, bấm micro để nói lại.');
+        if (event.error !== 'no-speech' && event.error !== 'aborted') {
+            showToast('Không thể nhận diện giọng nói: ' + event.error);
+        }
     };
 }
 
@@ -164,6 +156,15 @@ function initFirebase() {
                 writeCache(CACHE_API_KEY, key);
             }
             document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
+            updateCaptureModeBadge();
+        });
+
+        db.ref(`${DB_ROOT}/settings/geminiProxy`).on('value', (snap) => {
+            const proxy = String(snap.val() || '').trim();
+            if (proxy) {
+                geminiProxyUrl = proxy;
+                writeCache(CACHE_PROXY_KEY, proxy);
+            }
         });
     } catch (err) {
         setSyncBadge('Local Only', false);
@@ -175,7 +176,12 @@ function initFirebase() {
 function init() {
     transactions = readCache(CACHE_TX_KEY, []);
     geminiApiKey = String(readCache(CACHE_API_KEY, '') || '').trim();
+    geminiProxyUrl = String(readCache(CACHE_PROXY_KEY, '') || '').trim();
+    const savedMode = readCache(CACHE_MODE_KEY, 'auto');
+    if (['auto', 'audio', 'speech'].includes(savedMode)) voiceCaptureMode = savedMode;
+
     document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
+    updateCaptureModeBadge();
     updateMonthLabel();
     renderAll();
     initFirebase();
@@ -374,11 +380,7 @@ function renderStatsGroup(type, list, elementId, barColor) {
 // ===== CRUD WITH FIREBASE =====
 async function upsertTransaction(tx) {
     const id = String(tx.id || Date.now());
-    const payload = {
-        ...tx,
-        id,
-        amount: Math.max(0, Math.round(Number(tx.amount) || 0))
-    };
+    const payload = { ...tx, id, amount: Math.max(0, Math.round(Number(tx.amount) || 0)) };
     if (db) {
         await db.ref(`${DB_ROOT}/transactions/${id}`).set(payload);
     } else {
@@ -453,9 +455,8 @@ function editTransaction(id) {
 async function deleteTransaction(id) {
     if (!confirm('Bạn có chắc muốn xóa giao dịch này?')) return;
     try {
-        if (db) {
-            await db.ref(`${DB_ROOT}/transactions/${id}`).remove();
-        } else {
+        if (db) await db.ref(`${DB_ROOT}/transactions/${id}`).remove();
+        else {
             transactions = transactions.filter(t => String(t.id) !== String(id));
             writeCache(CACHE_TX_KEY, transactions);
             renderAll();
@@ -464,6 +465,37 @@ async function deleteTransaction(id) {
     } catch (err) {
         showToast('Lỗi xóa phiếu: ' + err.message);
     }
+}
+
+// ===== VOICE CAPTURE MODES =====
+function hasMediaRecorder() {
+    return Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+}
+
+function shouldUseAudioGemini() {
+    if (voiceCaptureMode === 'speech') return false;
+    if (!hasMediaRecorder()) return false;
+    if (voiceCaptureMode === 'audio') return true;
+    return Boolean(geminiApiKey || geminiProxyUrl);
+}
+
+function updateCaptureModeBadge() {
+    const el = document.getElementById('captureModeBadge');
+    if (!el) return;
+    const labels = {
+        auto: shouldUseAudioGemini() ? 'Chế độ: Tự động (Audio Gemini)' : 'Chế độ: Tự động (Speech)',
+        audio: 'Chế độ: Audio Gemini',
+        speech: 'Chế độ: Speech trình duyệt'
+    };
+    el.textContent = labels[voiceCaptureMode] || labels.auto;
+}
+
+function cycleCaptureMode() {
+    const order = ['auto', 'audio', 'speech'];
+    voiceCaptureMode = order[(order.indexOf(voiceCaptureMode) + 1) % order.length];
+    writeCache(CACHE_MODE_KEY, voiceCaptureMode);
+    updateCaptureModeBadge();
+    showToast('Đã đổi chế độ nghe');
 }
 
 // ===== VOICE ASSISTANT & GEMINI AI =====
@@ -496,17 +528,11 @@ function openVoiceModal() {
     parsedAiData = null;
     awaitingConfirm = false;
     assistantMode = true;
+    updateCaptureModeBadge();
 
-    const welcome = canUseGeminiAudio()
-        ? 'Mời bạn nói giao dịch cần ghi, nói xong im lặng khoảng 2 giây mình sẽ tự gửi.'
-        : 'Mời bạn nói giao dịch cần ghi, nói xong mình sẽ tự gửi.';
+    const welcome = 'Mời bạn nói giao dịch cần ghi. Nói xong im lặng ~2s hoặc bấm Dừng & Gửi.';
     document.getElementById('voiceStatus').textContent = welcome;
-
-    if (canUseGeminiAudio()) {
-        speakVietnamese(welcome, () => {
-            if (assistantMode) startListening();
-        });
-    } else if (SpeechRecognition) {
+    if (shouldUseAudioGemini() || SpeechRecognition) {
         isSpeaking = false;
         startListening();
     } else {
@@ -526,35 +552,42 @@ function closeVoiceModal() {
 function setMicRecordingUI(active, statusText) {
     isRecording = active;
     const micBtn = document.getElementById('micBtn');
+    const sendBtn = document.getElementById('sendAudioNowBtn');
     if (active) {
         micBtn.classList.add('bg-rose-500', 'pulse-ring');
         micBtn.classList.remove('bg-brand-600');
+        sendBtn?.classList.remove('hidden');
     } else {
         micBtn.classList.remove('bg-rose-500', 'pulse-ring');
         micBtn.classList.add('bg-brand-600');
+        sendBtn?.classList.add('hidden');
     }
     if (statusText) document.getElementById('voiceStatus').textContent = statusText;
 }
 
+function clearSilenceMonitor() {
+    if (silenceMonitor) {
+        clearInterval(silenceMonitor.timer);
+        silenceMonitor.ctx?.close?.().catch(() => {});
+        silenceMonitor = null;
+    }
+}
+
 function stopActiveRecording(shouldProcess = true) {
     clearTimeout(silenceTimer);
+    clearSilenceMonitor();
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
         mediaRecorder._shouldProcess = shouldProcess;
-        mediaRecorder.stop();
-    }
-    if (activeAudioStream) {
-        activeAudioStream.getTracks().forEach(t => t.stop());
-        activeAudioStream = null;
+        try { mediaRecorder.stop(); } catch {}
     }
     if (recognition && isRecording) {
         try { recognition.stop(); } catch {}
     }
-    setMicRecordingUI(false, shouldProcess ? 'Đã dừng thu âm. Đang xử lý...' : '');
+    setMicRecordingUI(false, shouldProcess ? 'Đã dừng thu âm. Đang xử lý...' : 'Đã dừng.');
 }
 
-let isStarting = false;
-
 function watchSilence(stream, recorder) {
+    clearSilenceMonitor();
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     const ctx = new Ctx();
@@ -565,10 +598,10 @@ function watchSilence(stream, recorder) {
     const buf = new Float32Array(analyser.fftSize);
     const startedAt = Date.now();
     let floor = 0.02, voiced = 0, lastVoice = 0;
+
     const timer = setInterval(() => {
-        if (recorder.state !== 'recording') {
-            clearInterval(timer);
-            ctx.close().catch(() => {});
+        if (!recorder || recorder.state !== 'recording') {
+            clearSilenceMonitor();
             return;
         }
         analyser.getFloatTimeDomainData(buf);
@@ -576,18 +609,22 @@ function watchSilence(stream, recorder) {
         if (rms > 0) floor = Math.min(floor, rms);
         const now = Date.now();
         if (rms > Math.max(0.015, floor * 3)) { voiced++; lastVoice = now; }
-        if ((voiced >= 3 && now - lastVoice > 2200) || now - startedAt > 30000) stopActiveRecording(true);
-    }, 100);
+        if ((voiced >= 3 && now - lastVoice > 2200) || now - startedAt > 30000) {
+            stopActiveRecording(true);
+        }
+    }, 120);
+
+    silenceMonitor = { ctx, timer };
 }
 
 async function startListening() {
-    if (isSpeaking || isRecording || isStarting) return;
+    if (isSpeaking || isRecording || isStarting || isAnalyzingAi) return;
     isStarting = true;
     try { await beginCapture(); } finally { isStarting = false; }
 }
 
 async function beginCapture() {
-    if (canUseGeminiAudio()) {
+    if (shouldUseAudioGemini()) {
         try {
             audioChunks = [];
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -608,6 +645,7 @@ async function beginCapture() {
                 if (e.data && e.data.size > 0) audioChunks.push(e.data);
             };
             mediaRecorder.onstop = async () => {
+                clearSilenceMonitor();
                 const shouldProcess = mediaRecorder._shouldProcess;
                 const cleanMime = mediaRecorder._mimeType;
                 stream.getTracks().forEach(t => t.stop());
@@ -625,8 +663,8 @@ async function beginCapture() {
             mediaRecorder.start(250);
             watchSilence(stream, mediaRecorder);
             setMicRecordingUI(true, awaitingConfirm
-                ? 'Đang thu âm xác nhận... Nói xong im lặng ~2s hoặc bấm micro để gửi.'
-                : 'Đang thu âm... Nói xong im lặng ~2s hoặc bấm micro để gửi.');
+                ? 'Đang thu âm xác nhận... Nói xong im lặng ~2s hoặc bấm Dừng & Gửi.'
+                : 'Đang thu âm... Nói xong im lặng ~2s hoặc bấm Dừng & Gửi.');
             return;
         } catch (err) {
             console.warn('MediaRecorder fallback to SpeechRecognition:', err);
@@ -646,7 +684,7 @@ async function beginCapture() {
 }
 
 function toggleRecording() {
-    if (!canUseGeminiAudio() && !SpeechRecognition) {
+    if (!shouldUseAudioGemini() && !SpeechRecognition) {
         return showToast('Trình duyệt không hỗ trợ thu âm trực tiếp');
     }
     if (isRecording) {
@@ -659,8 +697,8 @@ function toggleRecording() {
     }
 }
 
-function stopRecordingUI() {
-    setMicRecordingUI(false, 'Đã dừng thu âm. Đang xử lý...');
+function stopRecordingUI(text = 'Đã dừng thu âm. Đang xử lý...') {
+    setMicRecordingUI(false, text);
 }
 
 function detectQuickIntent(text) {
@@ -684,7 +722,7 @@ async function handleAssistantTurn(userText) {
         document.getElementById('aiPreview').classList.add('hidden');
         const msg = 'Đã hủy phiếu. Bạn muốn ghi giao dịch khác không?';
         document.getElementById('voiceStatus').textContent = msg;
-        speakVietnamese(msg, () => { if (assistantMode) startListening(); });
+        speakVietnamese(msg);
         return;
     }
     await analyzeWithGemini(userText);
@@ -721,83 +759,83 @@ function extractJsonObject(rawText) {
         .trim();
     const start = clean.indexOf('{');
     const end = clean.lastIndexOf('}');
-    if (start === -1 || end === -1) {
-        throw new Error('Không đọc được JSON từ phản hồi Gemini.');
-    }
+    if (start === -1 || end === -1) throw new Error('Không đọc được JSON từ phản hồi Gemini.');
     return JSON.parse(clean.slice(start, end + 1));
 }
 
-async function discoverGeminiModels(apiKey) {
-    if (Array.isArray(discoveredModelsCache) && discoveredModelsCache.length) {
-        return discoveredModelsCache;
+function buildGeminiEndpoint(model, apiKey) {
+    const cleanModel = encodeURIComponent(String(model || '').trim());
+    const rawProxy = String(geminiProxyUrl || '').trim();
+    if (/^https?:\/\//i.test(rawProxy) && !rawProxy.includes('{') && !rawProxy.includes('%7B')) {
+        const base = rawProxy.replace(/\/+$/, '');
+        return `${base}/v1beta/models/${cleanModel}:generateContent`;
     }
-    try {
-        const res = await fetch(
-            `[https://generativelanguage.googleapis.com/v1beta/models?key=$](https://generativelanguage.googleapis.com/v1beta/models?key=$){encodeURIComponent(apiKey)}`
-        );
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !Array.isArray(data.models)) return [];
-
-        const list = data.models
-            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-            .map(m => String(m.name || '').replace(/^models\//, ''))
-            .filter(Boolean)
-            .sort((a, b) => {
-                const score = (name) => (name.includes('flash') ? 0 : 1) + (name.includes('lite') ? 0.5 : 0);
-                return score(a) - score(b);
-            });
-
-        discoveredModelsCache = list;
-        return list;
-    } catch (err) {
-        console.warn('ListModels failed:', err);
-        return [];
-    }
+    return `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
 }
 
 async function callGeminiParts(apiKey, parts) {
     const cleanKey = String(apiKey || '').trim();
-    if (!cleanKey) throw new Error('Thiếu Gemini API Key');
+    if (!cleanKey && !geminiProxyUrl) throw new Error('Thiếu Gemini API Key');
+    if (isAnalyzingAi) throw new Error('AI đang xử lý, vui lòng đợi...');
 
-    const retryable = [404, 429, 500, 502, 503, 504];
-    let lastError = null;
-
+    isAnalyzingAi = true;
+    const retryable = [429, 500, 502, 503, 504];
     const timeout = parts.some(p => p.inlineData) ? 18000 : 9000;
-    const models = GEMINI_MODELS;
+    const orderedModels = preferredModel
+        ? [preferredModel, ...GEMINI_MODELS.filter(m => m !== preferredModel)]
+        : GEMINI_MODELS;
 
-    for (const model of models) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-        const abort = new AbortController();
-        const timer = setTimeout(() => abort.abort(), timeout);
-        const generationConfig = { responseMimeType: 'application/json' };
-        if (model === 'gemini-3.8-flash') generationConfig.thinkingConfig = { thinkingLevel: 'low' };
-        const body = JSON.stringify({ contents: [{ parts }], generationConfig });
-        try {
-            const res = await fetch(`${endpoint}?key=${encodeURIComponent(cleanKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body,
-                signal: abort.signal
-            });
-            const rawBody = await res.text();
-            let data = {};
-            try { data = rawBody ? JSON.parse(rawBody) : {}; } catch {}
-            if (res.ok) {
-                return { data, model };
+    try {
+        let lastError = null;
+        for (const model of orderedModels.slice(0, 2)) {
+            const url = buildGeminiEndpoint(model, cleanKey);
+            const abort = new AbortController();
+            const timer = setTimeout(() => abort.abort(), timeout);
+            const generationConfig = { responseMimeType: 'application/json' };
+            if (model === 'gemini-3.8-flash') generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (cleanKey) headers['x-goog-api-key'] = cleanKey;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ contents: [{ parts }], generationConfig }),
+                    signal: abort.signal
+                });
+                const rawBody = await res.text();
+                let data = {};
+                try { data = rawBody ? JSON.parse(rawBody) : {}; } catch {}
+
+                if (res.ok) {
+                    preferredModel = model;
+                    return { data, model };
+                }
+
+                const isHtml405 = res.status === 405 && /<title>\s*405\s+Not\s+Allowed/i.test(rawBody);
+                const msg = isHtml405
+                    ? 'Request POST bị chặn 405 (kiểm tra URL/proxy/SW)'
+                    : (data?.error?.message || rawBody.slice(0, 160) || `HTTP ${res.status}`);
+
+                console.warn('[Gemini]', { model, status: res.status, url, msg });
+                const error = new Error(`HTTP ${res.status} (${model}): ${msg}`);
+                if (!retryable.includes(res.status)) throw error;
+                lastError = error;
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    lastError = new Error(`Máy chủ AI phản hồi quá chậm (${model}).`);
+                } else {
+                    throw err;
+                }
+            } finally {
+                clearTimeout(timer);
             }
-            console.warn('[Gemini]', { model, status: res.status, rawBody: rawBody.slice(0, 240) });
-            const error = new Error(`HTTP ${res.status} (${model}): ${data?.error?.message || rawBody.slice(0, 160)}`);
-            if (!retryable.includes(res.status)) throw error;
-            if (res.status !== 404 || !lastError) lastError = error;
-        } catch (err) {
-            if (err.name !== 'AbortError') throw err;
-            lastError = new Error('Máy chủ AI phản hồi quá chậm, bạn thử lại sau nhé.');
-        } finally {
-            clearTimeout(timer);
         }
-        document.getElementById('voiceStatus').textContent = 'Máy chủ AI đang bận, đang đổi model...';
+        throw lastError || new Error('Không có model Gemini nào khả dụng.');
+    } finally {
+        isAnalyzingAi = false;
     }
-    throw lastError || new Error('Không có model Gemini nào khả dụng.');
 }
 
 function parseSimple(text) {
@@ -845,14 +883,12 @@ ${isAudio
     : `Câu gốc người dùng nói: "${rawInput}"\nCâu đã chuẩn hóa đơn vị tiền: "${normalizedText}"`}
 
 Quy tắc nghe và hiểu:
-- Người dùng nói tiếng Việt, có thể giọng Bắc, Trung hoặc Nam, nói nhanh, chen từ tiếng Anh (Grab, Shopee, cafe).
-- "transcript" chép đúng lời nghe được, đủ dấu, không thêm bớt.
-- Tiền: k/nghìn/ngàn/cành = 1.000; lít/xị = 100.000; củ/chai = 1.000.000; tỷ = 1.000.000.000.
-- "triệu rưỡi" = 1.500.000; "2 triệu 3" = 2.300.000; "trăm rưỡi" = 150.000; "hai lăm nghìn" = 25.000; "một trăm hai" (nói về tiền) = 120.000.
-- Phân biệt đơn vị hàng hoá với tiền: "2 chai bia 40k" là 40.000; "đổ 2 lít xăng" không phải 200.000.
-- Hiểu ngày tương đối: hôm qua, hôm kia, thứ Hai tuần trước.
-- Nếu đang có phiếu nháp và người dùng sửa ("không, 50 nghìn", "đổi sang ăn uống"): intent = update, giữ nguyên các trường khác. Chỉ dùng confirm khi đồng ý mà không sửa gì.
-- Không nghe rõ, chỉ có tiếng ồn hoặc im lặng: intent = chat, confidence = low, KHÔNG được đoán.
+- Tiếng Việt giọng Bắc, Trung, Nam, có thể chen từ tiếng Anh (Grab, Shopee, cafe).
+- "transcript" chép đúng lời nghe được, đủ dấu.
+- Đơn vị tiền: k/nghìn/ngàn/cành = 1.000; lít/xị = 100.000; củ/chai = 1.000.000; tỷ = 1.000.000.000.
+- Phân biệt hàng hóa với tiền ("2 chai bia 40k" -> 40.000; "đổ 2 lít xăng" không phải 200.000).
+- Nếu đang có phiếu nháp và người dùng sửa: intent = update, giữ nguyên các trường khác. Chỉ dùng confirm khi đồng ý.
+- Không nghe rõ: intent = chat, confidence = low.
 
 Trả về DUY NHẤT JSON:
 {
@@ -865,9 +901,7 @@ Trả về DUY NHẤT JSON:
 }
 
 async function applyAssistantResult(result, model, fallbackNote = '') {
-    if (result.transcript) {
-        document.getElementById('voiceText').value = result.transcript;
-    }
+    if (result.transcript) document.getElementById('voiceText').value = result.transcript;
     const today = getTodayStr();
     const intent = result.intent || 'create';
 
@@ -881,7 +915,7 @@ async function applyAssistantResult(result, model, fallbackNote = '') {
         document.getElementById('aiPreview').classList.add('hidden');
         const reply = result.reply || 'Đã hủy phiếu.';
         document.getElementById('voiceStatus').textContent = reply;
-        speakVietnamese(reply, () => { if (assistantMode) startListening(); });
+        speakVietnamese(reply);
         return;
     }
     if ((intent === 'create' || intent === 'update') && result.transaction) {
@@ -901,21 +935,21 @@ async function applyAssistantResult(result, model, fallbackNote = '') {
         const labelType = type === 'income' ? 'khoản thu' : 'khoản chi';
         const suspicious = parsedAiData.amount === 0 || parsedAiData.amount > 50000000 || result.confidence === 'low';
         const reply = suspicious
-            ? `Mình nghe chưa chắc số tiền ${formatMoneySpeech(parsedAiData.amount)} cho ${parsedAiData.note}. Bạn nói lại số tiền hoặc nói xác nhận nếu đúng nhé.`
-            : (result.reply || `Bạn muốn ghi ${labelType} ${parsedAiData.note}, số tiền ${formatMoneySpeech(parsedAiData.amount)}, đúng không? Nói xác nhận để lưu nhé.`);
+            ? `Mình nghe chưa chắc số tiền ${formatMoneySpeech(parsedAiData.amount)} cho ${parsedAiData.note}. Bấm micro để nói lại hoặc bấm Lưu phiếu.`
+            : (result.reply || `Bạn muốn ghi ${labelType} ${parsedAiData.note}, số tiền ${formatMoneySpeech(parsedAiData.amount)}, đúng không?`);
 
         document.getElementById('voiceStatus').textContent = `${reply} (${model})`;
-        speakVietnamese(reply, () => { if (assistantMode) startListening(); });
+        speakVietnamese(reply);
         return;
     }
 
     const reply = result.reply || 'Mình chưa nghe rõ giao dịch, bạn nói lại giúp mình nhé.';
     document.getElementById('voiceStatus').textContent = reply;
-    speakVietnamese(reply, () => { if (assistantMode) startListening(); });
+    speakVietnamese(reply);
 }
 
 async function analyzeAudioWithGemini(blob, mimeType) {
-    if (!geminiApiKey) {
+    if (!geminiApiKey && !geminiProxyUrl) {
         closeVoiceModal();
         openSettings();
         return showToast('Vui lòng nhập Gemini API Key trước!');
@@ -949,7 +983,7 @@ async function analyzeWithGemini(overrideText = null) {
     if (!text) return showToast('Vui lòng nói hoặc nhập nội dung!');
     const local = parseSimple(text);
     if (local) return applyAssistantResult(local, 'xử lý tức thì', rawInput);
-    if (!geminiApiKey) {
+    if (!geminiApiKey && !geminiProxyUrl) {
         closeVoiceModal();
         openSettings();
         return showToast('Vui lòng nhập Gemini API Key trước!');
@@ -966,24 +1000,11 @@ async function analyzeWithGemini(overrideText = null) {
         await applyAssistantResult(extractJsonObject(rawText), model, rawInput);
     } catch (err) {
         showToast('Lỗi AI: ' + err.message);
-        const draft = draftWithoutAI(text);
-        if (draft) await applyAssistantResult(draft, 'nháp không qua AI', rawInput);
-        else document.getElementById('voiceStatus').textContent = 'Lỗi: ' + err.message;
+        document.getElementById('voiceStatus').textContent = 'Lỗi: ' + err.message;
     } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Phân tích bằng Gemini AI`;
     }
-}
-
-function draftWithoutAI(text) {
-    const nums = text.match(/\d+([.,]\d+)*/g) || [];
-    if (parsedAiData || nums.length !== 1 || /[.,]/.test(nums[0]) || /(triệu|rưỡi|củ|tỷ|lương|thưởng|nhận|\d\s?tr(?!\p{L}))/iu.test(text)) return null;
-    const n = Number(nums[0]);
-    return {
-        intent: 'create',
-        confidence: 'low',
-        transaction: { type: 'expense', amount: n < 1000 ? n * 1000 : n, category: 'Khác', date: getTodayStr(), note: text }
-    };
 }
 
 async function saveAiTransaction(fromVoice = false) {
@@ -997,11 +1018,8 @@ async function saveAiTransaction(fromVoice = false) {
         const doneMsg = `Đã lưu ${saved.type === 'income' ? 'khoản thu' : 'khoản chi'} ${saved.note} ${formatMoneySpeech(saved.amount)}.`;
         showToast(doneMsg);
         document.getElementById('voiceStatus').textContent = doneMsg;
-        if (fromVoice) {
-            speakVietnamese(doneMsg, () => closeVoiceModal());
-        } else {
-            closeVoiceModal();
-        }
+        if (fromVoice) speakVietnamese(doneMsg, () => closeVoiceModal());
+        else closeVoiceModal();
     } catch (err) {
         showToast('Lỗi lưu phiếu AI: ' + err.message);
     }
@@ -1017,6 +1035,7 @@ function editAiTransaction() {
 // ===== SETTINGS & BACKUP =====
 function openSettings() {
     document.getElementById('apiKeyInput').value = geminiApiKey;
+    document.getElementById('proxyUrlInput').value = geminiProxyUrl;
     document.getElementById('settingsModal').classList.remove('hidden');
 }
 
@@ -1024,12 +1043,19 @@ function closeSettings() { document.getElementById('settingsModal').classList.ad
 
 async function saveSettings() {
     const nextKey = document.getElementById('apiKeyInput').value.trim();
-    if (nextKey !== geminiApiKey) discoveredModelsCache = null;
+    const nextProxy = document.getElementById('proxyUrlInput').value.trim();
+    if (nextKey !== geminiApiKey || nextProxy !== geminiProxyUrl) preferredModel = null;
     geminiApiKey = nextKey;
+    geminiProxyUrl = nextProxy;
     writeCache(CACHE_API_KEY, geminiApiKey);
+    writeCache(CACHE_PROXY_KEY, geminiProxyUrl);
     try {
-        if (db) await db.ref(`${DB_ROOT}/settings/geminiKey`).set(geminiApiKey);
+        if (db) {
+            await db.ref(`${DB_ROOT}/settings/geminiKey`).set(geminiApiKey);
+            await db.ref(`${DB_ROOT}/settings/geminiProxy`).set(geminiProxyUrl);
+        }
         document.getElementById('apiWarning').classList.toggle('hidden', !!geminiApiKey);
+        updateCaptureModeBadge();
         closeSettings();
         showToast('Đã lưu cấu hình lên Firebase!');
     } catch (err) {
